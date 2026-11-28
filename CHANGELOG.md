@@ -5,6 +5,14 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.32.0](https://github.com/monoone-dev/surface-one/compare/v0.31.4...v0.32.0) (2026-11-28)
+
+
+### Features
+
+* **markdown:** render mermaid diagrams safely in markdown ([8c33f90](https://github.com/monoone-dev/surface-one/commit/8c33f9001084611275495ae5c34fabf84912df93))
+* **markdown:** render mermaid diagrams safely in markdown ([bb37b68](https://github.com/monoone-dev/surface-one/commit/bb37b6804070d101bec4925a2accf927830a34ea))
+
 ## [0.31.4](https://github.com/monoone-dev/surface-one/compare/v0.31.3...v0.31.4) (2026-11-15)
 
 
