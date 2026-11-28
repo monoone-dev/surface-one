@@ -9,6 +9,7 @@
 export const VERSION = "0.31.4";
 
 export * from "./components";
+export * from "./context/mermaid";
 export * from "./context/messages";
 export { useSoneLogoAssetBase } from "./context/logo-assets";
 export * from "./provider";

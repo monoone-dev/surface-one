@@ -28,6 +28,57 @@ export const SNIPPETS: Record<string, { lang: string; code: string }> = {
     lang: "bash",
     code: "npx expo install @surface-one/react-native react-native-svg",
   },
+  mermaidAngular: {
+    lang: "ts",
+    code: `// npm install mermaid
+import { provideSoneMermaid } from "@surface-one/angular/markdown";
+
+bootstrapApplication(App, {
+  providers: [provideSoneMermaid(() => import("mermaid"))],
+});`,
+  },
+  mermaidVue: {
+    lang: "ts",
+    code: `// npm install mermaid
+import { SurfaceOne } from "@surface-one/vue";
+
+app.use(SurfaceOne, { mermaid: () => import("mermaid") });
+// or, on its own: provideSoneMermaid(app, () => import("mermaid"))`,
+  },
+  mermaidReact: {
+    lang: "tsx",
+    code: `// npm install mermaid
+import { SurfaceOneProvider } from "@surface-one/react";
+
+const loadMermaid = () => import("mermaid");
+
+<SurfaceOneProvider mermaid={loadMermaid}>{children}</SurfaceOneProvider>;`,
+  },
+  mermaidReactNative: {
+    lang: "tsx",
+    code: `// DiagramCanvas.tsx — an Expo DOM component
+"use dom";
+import mermaid from "mermaid";
+import type { DOMProps } from "expo/dom";
+import {
+  SoneDiagramDomCanvas,
+  type SoneDiagramCanvasProps,
+} from "@surface-one/react-native/diagram-canvas";
+
+export default function DiagramCanvas(
+  props: SoneDiagramCanvasProps & { dom?: DOMProps },
+) {
+  return <SoneDiagramDomCanvas {...props} mermaid={async () => mermaid} />;
+}
+
+// In your markdown view, for a code block with the language "mermaid":
+<SoneMermaidDiagram
+  source={token.text}
+  renderCanvas={(props) => (
+    <DiagramCanvas {...props} dom={{ matchContents: true }} />
+  )}
+/>;`,
+  },
   reactNativeProvider: {
     lang: "tsx",
     code: `import { SurfaceOneProvider, SoneButton } from "@surface-one/react-native";

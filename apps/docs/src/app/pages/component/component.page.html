@@ -103,6 +103,29 @@
           </section>
         }
 
+        @if (slug() === "markdown") {
+          <section aria-labelledby="diagrams">
+            <h2 id="diagrams">{{ i18n.m().components.diagrams.title }}</h2>
+            <p [innerHTML]="diagrams().intro"></p>
+            @switch (framework()) {
+              @case ("angular") {
+                <docs-code [code]="mermaid.angular.code" lang="ts" />
+              }
+              @case ("vue") {
+                <docs-code [code]="mermaid.vue.code" lang="ts" />
+              }
+              @case ("react") {
+                <docs-code [code]="mermaid.react.code" lang="tsx" />
+              }
+            }
+            <p [innerHTML]="diagrams().types"></p>
+            <p [innerHTML]="diagrams().safety"></p>
+            <h3>React Native</h3>
+            <p [innerHTML]="diagrams().native"></p>
+            <docs-code [code]="mermaid.native.code" lang="tsx" />
+          </section>
+        }
+
         <section aria-labelledby="import">
           <h2 id="import">{{ i18n.m().components.page.import }}</h2>
           @switch (framework()) {
@@ -321,6 +344,13 @@
           <li>
             <a [routerLink]="[]" fragment="usage">{{
               i18n.m().components.page.usage
+            }}</a>
+          </li>
+        }
+        @if (slug() === "markdown") {
+          <li>
+            <a [routerLink]="[]" fragment="diagrams">{{
+              i18n.m().components.diagrams.title
             }}</a>
           </li>
         }

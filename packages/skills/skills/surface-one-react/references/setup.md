@@ -141,6 +141,12 @@ the rest. `live` swaps the textarea for a live-preview editor built on CodeMirro
 `@lezer/{common,highlight,markdown}` for it (optional peer dependencies too). It loads on demand
 after mount, so the server renders only its empty host; `preloadLiveMarkdown()` starts it early.
 
+`SoneMarkdown` draws ` ```mermaid ` blocks once the app hands it Mermaid:
+`<SurfaceOneProvider mermaid={loadMermaid}>` with
+`const loadMermaid = () => import("mermaid")` kept outside the component; without that they stay
+code blocks. Install `mermaid` 11.15.0 or newer. The source is treated as untrusted and the rules
+are those of `@surface-one/angular`.
+
 ## Sidebar
 
 `SoneSidebarWrapper` holds the sidebar state for its subtree (open or collapsed, the dragged

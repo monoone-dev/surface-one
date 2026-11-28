@@ -293,12 +293,69 @@
   font-size: var(--prose-code-size);
 }
 
+/* Mermaid diagrams (`provideSoneMermaid`): framed like a code block, wide ones scroll.
+   The drawing's own colours are read from the tokens when it is drawn. */
+.markdown .markdown-diagram {
+  margin: var(--prose-block-gap) 0;
+}
+.markdown .markdown-diagram > .markdown-code,
+.markdown .markdown-diagram-source > .markdown-code {
+  margin: 0;
+}
+.markdown .markdown-diagram-notice {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--text-primary);
+  font-size: var(--prose-code-size);
+}
+.markdown .markdown-diagram-scroll {
+  overflow-x: auto;
+  padding: var(--space-4);
+  border: var(--border-width-thin) solid var(--prose-pre-border);
+  border-radius: var(--radius-md);
+  background: var(--prose-pre-bg);
+  line-height: normal;
+  overflow-wrap: normal;
+}
+.markdown .markdown-diagram-scroll-hint {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+}
+.markdown .markdown-diagram-scroll:focus-visible,
+.markdown .markdown-diagram-source > summary:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+  box-shadow: var(--focus-ring);
+}
+.markdown .markdown-diagram-source > summary {
+  width: fit-content;
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-1);
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.markdown .markdown-diagram-source > summary:hover {
+  color: var(--text-primary);
+}
+.markdown .markdown-diagram-source[open] > summary {
+  margin-bottom: var(--space-1);
+}
+
 /* Forced colours (Windows High Contrast) drop the box-shadow focus rings above; the
    transparent outline each of those rules also draws is painted instead, in the system
    highlight colour. */
 @media (forced-colors: active) {
   .markdown a:focus-visible,
-  .markdown .markdown-task-box:focus-visible {
+  .markdown .markdown-task-box:focus-visible,
+  .markdown .markdown-diagram-scroll:focus-visible,
+  .markdown .markdown-diagram-source > summary:focus-visible {
     outline-color: Highlight;
   }
 }

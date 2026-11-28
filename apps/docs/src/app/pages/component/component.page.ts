@@ -25,6 +25,7 @@ import {
   type UsageTab,
 } from "../../shared/usage-tabs.component";
 import { inlineMarkup } from "../../i18n/inline";
+import { SNIPPETS } from "../../i18n/snippets";
 import { pageSeo, trail } from "../../seo/page-seo";
 import { CodeBlockComponent } from "../../shared/code-block.component";
 import { FrameworkService } from "../../shared/framework.service";
@@ -96,6 +97,23 @@ export default class ComponentPage {
     inlineMarkup(this.i18n.m().components.page.nextNote, this.i18n.code()),
   );
   protected readonly reactReadme = `${SITE.repository}/tree/main/packages/react#readme`;
+  /** The setup samples and prose of the Markdown page's diagram section. */
+  protected readonly mermaid = {
+    angular: SNIPPETS["mermaidAngular"]!,
+    vue: SNIPPETS["mermaidVue"]!,
+    react: SNIPPETS["mermaidReact"]!,
+    native: SNIPPETS["mermaidReactNative"]!,
+  };
+  protected readonly diagrams = computed(() => {
+    const m = this.i18n.m().components.diagrams;
+    const code = this.i18n.code();
+    return {
+      intro: inlineMarkup(m.intro, code),
+      types: inlineMarkup(m.types, code),
+      safety: inlineMarkup(m.safety, code),
+      native: inlineMarkup(m.native, code),
+    };
+  });
   protected readonly entry = computed(() => entryBySlug(this.slug()));
   /** The Angular / Vue / React / React Native indicator under the page header. */
   protected readonly availability = computed(() => {

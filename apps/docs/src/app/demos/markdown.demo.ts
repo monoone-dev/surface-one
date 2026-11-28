@@ -6,6 +6,7 @@ import {
 import {
   SoneMarkdownComponent,
   SoneMarkdownEditorComponent,
+  provideSoneMermaid,
 } from "@surface-one/angular/markdown";
 
 const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
@@ -26,6 +27,7 @@ const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
     [minRows]="5"
     [(value)]="draft"
   />
+  <sone-markdown data-testid="markdown-diagrams" [source]="lecture" />
 </div>`;
 
 export const code = TEMPLATE;
@@ -38,6 +40,8 @@ export const code = TEMPLATE;
     SoneMarkdownComponent,
     SoneMarkdownEditorComponent,
   ],
+  // Usually set once for the app; see “Diagrams” on the Markdown page.
+  providers: [provideSoneMermaid(() => import("mermaid"))],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: TEMPLATE,
 })
@@ -59,6 +63,66 @@ export default class MarkdownDemo {
   );
 
   readonly draft = signal(
-    "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\nSelect text and press **⌘B** to bold it.",
+    "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\n```mermaid\nflowchart LR\n    Plan --> Review --> Ship\n```\n\nSelect text and press **⌘B** to bold it.",
   );
+
+  readonly lecture = [
+    "### Lecture notes: retrying a payment",
+    "",
+    "A slow answer is not a failed one, so the retry carries the same key.",
+    "",
+    "```mermaid",
+    "flowchart TD",
+    '    A["Customer pays"] --> B{"Provider answers?"}',
+    '    B -->|"in time"| C["One charge"]',
+    '    B -->|"too slow"| D["Retry with the same key"]',
+    "    D --> C",
+    "```",
+    "",
+    "```mermaid",
+    "sequenceDiagram",
+    "    participant C as Checkout",
+    "    participant P as Provider",
+    "    C->>P: charge, key 42",
+    "    Note over P: slow, not dead",
+    "    C->>P: retry, key 42",
+    "    P-->>C: one charge",
+    "```",
+    "",
+    "```mermaid",
+    "mindmap",
+    "  root((Safe retries))",
+    "    Idempotency",
+    "      One key per purchase",
+    "      Provider remembers it",
+    "    Timeouts",
+    "      Slow is not failed",
+    "    Checks",
+    "      Daily report",
+    "```",
+    "",
+    "```mermaid",
+    "timeline",
+    "    title Rollout",
+    "    Week 1 : Keys in checkout",
+    "    Week 2 : Provider stores them",
+    "    Week 3 : Retries switched on",
+    "```",
+    "",
+    "A diagram with a mistake keeps its source:",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    "    A[Charge --> B[Done]",
+    "```",
+    "",
+    "Charts of numbers are not drawn:",
+    "",
+    "```mermaid",
+    "gantt",
+    "    title Rollout",
+    "    section Work",
+    "    Keys :a1, 2026-11-30, 5d",
+    "```",
+  ].join("\n");
 }

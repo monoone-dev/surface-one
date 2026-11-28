@@ -890,7 +890,7 @@ Render and write markdown.
 
 ### Markdown & Editor
 
-Render GitHub-flavoured markdown as prose, and edit it with a toolbar, live preview and split view.
+Render GitHub-flavoured markdown as prose, and edit it with a toolbar, live preview and split view. Mermaid blocks can be drawn as diagrams.
 
 - Import: `import { SoneFloatingDockDirective, SoneMarkdownComponent, SoneMarkdownEditorComponent, SoneMarkdownEditorFooterDirective, SoneMarkdownEditorToolsDirective, SoneMarkdownPreviewDirective } from "@surface-one/angular/markdown";`
 - Selectors: `[soneFloatingDock]`, `sone-markdown`, `sone-markdown-editor`, `[soneMarkdownEditorFooter]`, `[soneMarkdownEditorTools]`, `ng-template[soneMarkdownPreview]`

@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { provide, ref } from "vue";
 import {
+  SONE_MERMAID,
   SoneField,
   SoneFieldLabel,
   SoneMarkdown,
   SoneMarkdownEditor,
 } from "@surface-one/vue";
+
+// Usually set once for the app: provideSoneMermaid(app, () => import("mermaid"))
+provide(SONE_MERMAID, () => import("mermaid"));
 
 const note = ref(
   [
@@ -24,8 +28,68 @@ const note = ref(
 );
 
 const draft = ref(
-  "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\nSelect text and press **⌘B** to bold it.",
+  "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\n```mermaid\nflowchart LR\n    Plan --> Review --> Ship\n```\n\nSelect text and press **⌘B** to bold it.",
 );
+
+const lecture = [
+  "### Lecture notes: retrying a payment",
+  "",
+  "A slow answer is not a failed one, so the retry carries the same key.",
+  "",
+  "```mermaid",
+  "flowchart TD",
+  '    A["Customer pays"] --> B{"Provider answers?"}',
+  '    B -->|"in time"| C["One charge"]',
+  '    B -->|"too slow"| D["Retry with the same key"]',
+  "    D --> C",
+  "```",
+  "",
+  "```mermaid",
+  "sequenceDiagram",
+  "    participant C as Checkout",
+  "    participant P as Provider",
+  "    C->>P: charge, key 42",
+  "    Note over P: slow, not dead",
+  "    C->>P: retry, key 42",
+  "    P-->>C: one charge",
+  "```",
+  "",
+  "```mermaid",
+  "mindmap",
+  "  root((Safe retries))",
+  "    Idempotency",
+  "      One key per purchase",
+  "      Provider remembers it",
+  "    Timeouts",
+  "      Slow is not failed",
+  "    Checks",
+  "      Daily report",
+  "```",
+  "",
+  "```mermaid",
+  "timeline",
+  "    title Rollout",
+  "    Week 1 : Keys in checkout",
+  "    Week 2 : Provider stores them",
+  "    Week 3 : Retries switched on",
+  "```",
+  "",
+  "A diagram with a mistake keeps its source:",
+  "",
+  "```mermaid",
+  "flowchart LR",
+  "    A[Charge --> B[Done]",
+  "```",
+  "",
+  "Charts of numbers are not drawn:",
+  "",
+  "```mermaid",
+  "gantt",
+  "    title Rollout",
+  "    section Work",
+  "    Keys :a1, 2026-11-30, 5d",
+  "```",
+].join("\n");
 </script>
 
 <template>
@@ -41,5 +105,6 @@ const draft = ref(
       placeholder="Write in markdown…"
       :min-rows="5"
     />
+    <SoneMarkdown data-testid="markdown-diagrams" :source="lecture" />
   </div>
 </template>

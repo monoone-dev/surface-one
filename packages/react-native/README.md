@@ -146,6 +146,42 @@ flow, the resizable panels, the AI chat and the editor) have no React Native twi
 landing-page blocks (the page hero, the page section, the pricing plans, the site header and the page footer) are web only. The scroll area has none on purpose: a React Native
 `ScrollView` already scrolls with the platform's own thin indicators.
 
+## Mermaid diagrams
+
+There is no markdown component, but `SoneMermaidDiagram` draws one ` ```mermaid ` block for
+the app's own markdown view. Mermaid needs a DOM, so you pass it a canvas. On a phone that is an
+Expo DOM component around `SoneDiagramDomCanvas` (install `mermaid` 11.15.0 or newer and
+`dompurify`):
+
+```tsx
+// DiagramCanvas.tsx
+"use dom";
+import mermaid from "mermaid";
+import type { DOMProps } from "expo/dom";
+import {
+  SoneDiagramDomCanvas,
+  type SoneDiagramCanvasProps,
+} from "@surface-one/react-native/diagram-canvas";
+
+export default function DiagramCanvas(
+  props: SoneDiagramCanvasProps & { dom?: DOMProps },
+) {
+  return <SoneDiagramDomCanvas {...props} mermaid={async () => mermaid} />;
+}
+
+// In the markdown view, for a code block with the language "mermaid":
+<SoneMermaidDiagram
+  source={token.text}
+  renderCanvas={(props) => (
+    <DiagramCanvas {...props} dom={{ matchContents: true }} />
+  )}
+/>;
+```
+
+Without `renderCanvas`, for a kind that is not drawn, for content that is not allowed and for
+diagrams with mistakes, the source is shown with a note. Verified through react-native-web; not
+yet on a device or simulator.
+
 ## Development
 
 ```bash

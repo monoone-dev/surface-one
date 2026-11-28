@@ -223,6 +223,17 @@ export const en = {
         pipe: "Pipe",
       },
     },
+    diagrams: {
+      title: "Diagrams",
+      intro:
+        "A `mermaid` code block is drawn as a diagram once the app hands SurfaceOne its Mermaid; without that it stays a code block. Install `mermaid` 11.15.0 or newer and add the loader once. Mermaid is loaded only when a diagram is on the page.",
+      types:
+        "Drawn: flowcharts, sequence, state, entity relationship and class diagrams, mind maps and timelines. Other kinds (such as `gantt` and charts of numbers), content that is not allowed and diagrams with mistakes show their source with a short note.",
+      safety:
+        "The source is treated as untrusted: Mermaid runs in `strict` mode without HTML in labels, directives and styling statements are removed, anything that could fetch a file is refused and the drawing is cleaned again before it reaches the page. In the editor a diagram stays editable code and is drawn in the preview.",
+      native:
+        "React Native has no `sone-markdown`: use `SoneMermaidDiagram` for the `mermaid` blocks of your own markdown view. Mermaid needs a DOM, so you pass it a canvas — on a phone an Expo DOM component around `SoneDiagramDomCanvas` (install `mermaid` and `dompurify`).",
+    },
     entries: {
       sidebar:
         "A collapsible application sidebar with header, groups, menus, badges, a rail and an inset content area — shadcn/ui Sidebar for Angular.",
@@ -420,7 +431,7 @@ export const en = {
       marker:
         "A status line in a thread such as “Thinking…” or “Searched 4 notes”.",
       markdown:
-        "Render GitHub-flavoured markdown as prose, and edit it with a toolbar, live preview and split view.",
+        "Render GitHub-flavoured markdown as prose, and edit it with a toolbar, live preview and split view. Mermaid blocks can be drawn as diagrams.",
       "audio-player":
         "A slim recording player with skip, progress, time and playback speed.",
       recording:
@@ -497,7 +508,7 @@ export const en = {
           { h2: "1. Install the packages" },
           { code: "install" },
           {
-            p: "The markdown entry point also needs its optional peers (`marked`, `dompurify` and the `@codemirror/*` packages). Install them only if you import `@surface-one/angular/markdown`.",
+            p: "The markdown entry point also needs its optional peers (`marked`, `dompurify` and the `@codemirror/*` packages). Install them only if you import `@surface-one/angular/markdown`. Add `mermaid` only if you want [diagrams](/components/markdown).",
           },
           { h2: "2. Load the styles" },
           {
@@ -568,7 +579,7 @@ export const en = {
             ],
           },
           {
-            note: "Forms, overlays, display and data components are covered. The web-only families (sidebar, menus, tooltips, tables, markdown, flow, the AI chat and the editor) are not.",
+            note: "Forms, overlays, display and data components are covered. The web-only families (sidebar, menus, tooltips, tables, markdown, flow, the AI chat and the editor) are not. For `mermaid` blocks there is `SoneMermaidDiagram`.",
           },
         ]),
       },

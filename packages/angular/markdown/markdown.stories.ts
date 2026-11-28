@@ -1,9 +1,15 @@
 import { signal } from "@angular/core";
-import { type Meta, type StoryObj, moduleMetadata } from "@storybook/angular";
+import {
+  type Meta,
+  type StoryObj,
+  applicationConfig,
+  moduleMetadata,
+} from "@storybook/angular";
 import { interval, take } from "rxjs";
 
 import { SoneButtonDirective } from "@surface-one/angular/button";
 import { type MarkdownSize, SoneMarkdownComponent } from "./markdown.component";
+import { provideSoneMermaid } from "./markdown-mermaid";
 
 const PIXEL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAwCAIAAABVDSmEAAAAhElEQVR42u3QURGAIAAFMHKagAQkIIEJSEACE5iANhqB983tbglWrvZt1UAL9MAdGIEZeAJvYAWKaNGiRYsWLVq0aNGiRYsWLVq0aNGiRYsWLVq0aNGiRYsWLVq0aNGiRYsWLVq0aNGiRYsWLVq0aNGiRYsWLVq0aNGiRYsWLVq06BOifz5OPbN3N7I0AAAAAElFTkSuQmCC";
@@ -117,6 +123,28 @@ export const CodeAndTable: Story = {
     source:
       "```rust\npub fn meeting_is_unlocked(state: &AppState, id: &str) -> Result<bool> {\n    // gate every read\n    Ok(state.unlocked_folders.lock()?.contains(id))\n}\n```\n\n" +
       "| Provider | Local | Needs consent |\n| --- | :---: | :---: |\n| on-device | yes | no |\n| ollama (loopback) | yes | no |\n| anthropic | no | yes |",
+  },
+};
+
+/** With `provideSoneMermaid`, ```mermaid blocks are drawn; the rest keep their source. */
+export const Diagrams: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [provideSoneMermaid(() => import("mermaid"))],
+    }),
+  ],
+  args: {
+    source: [
+      "```mermaid\nflowchart LR\n  A[Record] --> B[Transcribe] --> C[Study note]\n```",
+      "```mermaid\nsequenceDiagram\n  App->>Server: upload\n  Server-->>App: note\n```",
+      "```mermaid\nstateDiagram-v2\n  [*] --> Queued\n  Queued --> Running\n  Running --> [*]\n```",
+      "```mermaid\nerDiagram\n  NOTE ||--o{ DIAGRAM : has\n```",
+      "```mermaid\nclassDiagram\n  Note <|-- StudyNote\n  Note : +title\n```",
+      "```mermaid\nmindmap\n  root((Lecture))\n    Terms\n    Examples\n```",
+      "```mermaid\ntimeline\n  Monday : Draft\n  Friday : Review\n```",
+      "A mistake:\n\n```mermaid\nflowchart LR\n  A[open --> B\n```",
+      'Not drawn:\n\n```mermaid\npie\n  "yes" : 3\n```',
+    ].join("\n\n"),
   },
 };
 
