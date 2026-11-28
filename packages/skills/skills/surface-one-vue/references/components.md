@@ -784,9 +784,9 @@ Render and write markdown.
 
 ### Markdown & Editor
 
-Render GitHub-flavoured markdown as prose, and edit it with a toolbar, live preview and split view.
+Render GitHub-flavoured markdown as prose, and edit it with a toolbar, live preview and split view. Mermaid blocks can be drawn as diagrams.
 
-- Import: `import { SoneMarkdown, SoneMarkdownEditor } from "@surface-one/vue";`
+- Import: `import { SONE_MERMAID, SoneMarkdown, SoneMarkdownEditor } from "@surface-one/vue";`
 - Docs: https://monoone.dev/surface-one/components/markdown/
 
 ## Media

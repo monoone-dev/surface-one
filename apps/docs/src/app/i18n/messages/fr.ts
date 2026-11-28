@@ -212,6 +212,17 @@ export const fr: Messages = {
         pipe: "Pipe",
       },
     },
+    diagrams: {
+      title: "Diagrammes",
+      intro:
+        "Un bloc de code `mermaid` est dessiné en diagramme dès que l’application fournit son Mermaid à SurfaceOne ; sinon il reste un bloc de code. Installez `mermaid` 11.15.0 ou plus récent et ajoutez le chargeur une fois. Mermaid n’est chargé que lorsqu’un diagramme est sur la page.",
+      types:
+        "Sont dessinés : organigrammes, diagrammes de séquence, d’états, entité-association et de classes, cartes mentales et frises chronologiques. Les autres types (comme `gantt` et les graphiques chiffrés), les contenus non autorisés et les diagrammes erronés affichent leur source avec une courte note.",
+      safety:
+        "La source est traitée comme non fiable : Mermaid s’exécute en mode `strict` sans HTML dans les libellés, les directives et les instructions de style sont supprimées, tout ce qui pourrait télécharger un fichier est refusé et le dessin est nettoyé à nouveau avant d’atteindre la page. Dans l’éditeur, un diagramme reste du code modifiable et il est dessiné dans l’aperçu.",
+      native:
+        "React Native n’a pas de `sone-markdown` : utilisez `SoneMermaidDiagram` pour les blocs `mermaid` de votre propre vue markdown. Mermaid a besoin d’un DOM, vous lui passez donc une zone de dessin — sur téléphone, un composant DOM Expo autour de `SoneDiagramDomCanvas` (installez `mermaid` et `dompurify`).",
+    },
     entries: {
       sidebar:
         "Une barre latérale d’application repliable avec en-tête, groupes, menus, badges, rail et zone de contenu en retrait — le Sidebar de shadcn/ui pour Angular.",
@@ -413,7 +424,7 @@ export const fr: Messages = {
       marker:
         "Une ligne d’état dans un fil, comme « Réflexion… » ou « 4 notes consultées ».",
       markdown:
-        "Affiche du markdown GitHub sous forme de texte mis en forme et permet de l’éditer avec barre d’outils, aperçu en direct et vue partagée.",
+        "Affiche du markdown GitHub sous forme de texte mis en forme et permet de l’éditer avec barre d’outils, aperçu en direct et vue partagée. Les blocs Mermaid peuvent être dessinés en diagrammes.",
       "audio-player":
         "Un lecteur d’enregistrement compact avec saut, progression, durée et vitesse de lecture.",
       recording:
@@ -492,7 +503,7 @@ export const fr: Messages = {
           { h2: "1. Installer les packages" },
           { code: "install" },
           {
-            p: "Le point d’entrée markdown nécessite aussi ses dépendances pair facultatives (`marked`, `dompurify` et les packages `@codemirror/*`). Installez-les uniquement si vous importez `@surface-one/angular/markdown`.",
+            p: "Le point d’entrée markdown nécessite aussi ses dépendances pair facultatives (`marked`, `dompurify` et les packages `@codemirror/*`). Installez-les uniquement si vous importez `@surface-one/angular/markdown`. Ajoutez `mermaid` seulement si vous voulez des [diagrammes](/components/markdown).",
           },
           { h2: "2. Charger les styles" },
           {
@@ -563,7 +574,7 @@ export const fr: Messages = {
             ],
           },
           {
-            note: "Les formulaires, les overlays, les composants d’affichage et de données sont couverts. Les familles propres au web (sidebar, menus, tooltips, tableaux, markdown, flow, le chat IA et l’éditeur) ne le sont pas.",
+            note: "Les formulaires, les overlays, les composants d’affichage et de données sont couverts. Les familles propres au web (sidebar, menus, tooltips, tableaux, markdown, flow, le chat IA et l’éditeur) ne le sont pas. Pour les blocs `mermaid`, il y a `SoneMermaidDiagram`.",
           },
         ],
       },

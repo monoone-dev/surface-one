@@ -3,6 +3,10 @@ import type { App, Component, Plugin } from "vue";
 import { SONE_COMPONENT_NAMES } from "./component-names";
 import * as components from "./components";
 import {
+  provideSoneMermaid,
+  type SoneMermaidLoader,
+} from "./composables/mermaid";
+import {
   provideSoneMessages,
   type SoneMessagesInput,
 } from "./composables/messages";
@@ -16,6 +20,8 @@ export interface SurfaceOneOptions {
   readonly messages?: SoneMessagesInput;
   /** Where `SoneLogo` loads the brand SVGs from (default `/brand/`). */
   readonly logoAssetBase?: string;
+  /** `() => import("mermaid")`: draws ```mermaid blocks in `SoneMarkdown`. */
+  readonly mermaid?: SoneMermaidLoader;
 }
 
 /**
@@ -33,5 +39,6 @@ export const SurfaceOne: Plugin<[SurfaceOneOptions?]> = {
     if (options.messages) provideSoneMessages(app, options.messages);
     if (options.logoAssetBase)
       provideSoneLogoAssets(app, options.logoAssetBase);
+    if (options.mermaid) provideSoneMermaid(app, options.mermaid);
   },
 };

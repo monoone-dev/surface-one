@@ -5,6 +5,11 @@ import {
   type MarkdownToolbarLabelKey,
   type TabStripStatus,
 } from "./angular";
+import {
+  SONE_DIAGRAM_LABELS_EN,
+  type SoneDiagramLabels,
+  type SoneDiagramType,
+} from "./diagram";
 
 /**
  * The few strings the components say themselves (the Angular package marks the same
@@ -150,6 +155,19 @@ export interface SoneMessages {
   readonly markdownImageBlocked: (alt: string) => string;
   /** Markdown: a task box's accessible name. */
   readonly markdownTask: string;
+  /** A ```mermaid diagram: its kind, its text alternative and the disclosure holding its source. */
+  readonly markdownDiagramType: (type: SoneDiagramType) => string;
+  readonly markdownDiagramDescription: (
+    type: string,
+    content: string,
+  ) => string;
+  readonly markdownDiagramSource: string;
+  readonly markdownDiagramScrollHint: string;
+  /** Said above the source of a diagram that is not drawn. */
+  readonly markdownDiagramUnsupported: (kind: string) => string;
+  readonly markdownDiagramBlocked: string;
+  readonly markdownDiagramError: string;
+  readonly markdownDiagramUnavailable: string;
   /** A toast's close button. */
   readonly dismissNotification: string;
   /** A secret field: its status label, the set / unset badges and the buttons. */
@@ -505,6 +523,14 @@ export const SONE_DEFAULT_MESSAGES: SoneMessages = {
   markdownImage: "Image",
   markdownImageBlocked: (alt) => `${alt} — image not loaded`,
   markdownTask: "Task",
+  markdownDiagramType: (type) => SONE_DIAGRAM_LABELS_EN.types[type],
+  markdownDiagramDescription: SONE_DIAGRAM_LABELS_EN.description,
+  markdownDiagramSource: SONE_DIAGRAM_LABELS_EN.source,
+  markdownDiagramScrollHint: SONE_DIAGRAM_LABELS_EN.scrollHint,
+  markdownDiagramUnsupported: SONE_DIAGRAM_LABELS_EN.unsupported,
+  markdownDiagramBlocked: SONE_DIAGRAM_LABELS_EN.blocked,
+  markdownDiagramError: SONE_DIAGRAM_LABELS_EN.error,
+  markdownDiagramUnavailable: SONE_DIAGRAM_LABELS_EN.unavailable,
   sidebarCollapsedHint: "Click to expand",
   dismissNotification: "Dismiss notification",
   secretStatus: "Status",
@@ -683,3 +709,20 @@ export const SONE_DEFAULT_MESSAGES: SoneMessages = {
   sourceListCount: (count) => (count === 1 ? "1 source" : `${count} sources`),
   chatAttachmentRemove: (title) => `Remove ${title}`,
 };
+
+/** The diagram strings as the shared diagram code takes them. */
+export function diagramLabels(messages: SoneMessages): SoneDiagramLabels {
+  const types = Object.keys(SONE_DIAGRAM_LABELS_EN.types) as SoneDiagramType[];
+  return {
+    types: Object.fromEntries(
+      types.map((type) => [type, messages.markdownDiagramType(type)]),
+    ) as Record<SoneDiagramType, string>,
+    description: messages.markdownDiagramDescription,
+    source: messages.markdownDiagramSource,
+    scrollHint: messages.markdownDiagramScrollHint,
+    unsupported: messages.markdownDiagramUnsupported,
+    blocked: messages.markdownDiagramBlocked,
+    error: messages.markdownDiagramError,
+    unavailable: messages.markdownDiagramUnavailable,
+  };
+}

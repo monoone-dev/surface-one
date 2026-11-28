@@ -10,7 +10,7 @@ Add SurfaceOne to an Angular 22 application in three steps.
 npm install @surface-one/angular @surface-one/tokens
 ```
 
-The markdown entry point also needs its optional peers (`marked`, `dompurify` and the `@codemirror/*` packages). Install them only if you import `@surface-one/angular/markdown`.
+The markdown entry point also needs its optional peers (`marked`, `dompurify` and the `@codemirror/*` packages). Install them only if you import `@surface-one/angular/markdown`. Add `mermaid` only if you want [diagrams](/components/markdown).
 
 ## 2. Load the styles
 

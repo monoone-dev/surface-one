@@ -11,6 +11,7 @@ export const VERSION = "0.31.4";
 
 export * from "./components";
 export * from "./component-names";
+export * from "./composables/mermaid";
 export * from "./composables/messages";
 export { useOverlay, type OverlayOptions } from "./composables/overlay";
 export * from "./directives/tooltip";

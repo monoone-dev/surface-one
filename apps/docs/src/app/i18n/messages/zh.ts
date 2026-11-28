@@ -203,6 +203,17 @@ export const zh: Messages = {
         pipe: "管道",
       },
     },
+    diagrams: {
+      title: "图表",
+      intro:
+        "当应用把自己的 Mermaid 交给 SurfaceOne 后，`mermaid` 代码块会被绘制为图表；否则仍显示为代码块。请安装 11.15.0 或更高版本的 `mermaid`，并添加一次加载器。只有页面上出现图表时才会加载 Mermaid。",
+      types:
+        "可绘制：流程图、时序图、状态图、实体关系图、类图、思维导图和时间线。其他类型（如 `gantt` 和数值图表）、不允许的内容以及有错误的图表会显示源码并附简短说明。",
+      safety:
+        "源码按不可信内容处理：Mermaid 以 `strict` 模式运行，标签中不含 HTML；指令和样式语句会被移除；任何可能加载文件的内容都会被拒绝；绘图在进入页面前还会再次清理。在编辑器中，图表保持为可编辑代码，并在预览中绘制。",
+      native:
+        "React Native 没有 `sone-markdown`：请在自己的 Markdown 视图中用 `SoneMermaidDiagram` 处理 `mermaid` 代码块。Mermaid 需要 DOM，因此要传入一个画布——在手机上是包裹 `SoneDiagramDomCanvas` 的 Expo DOM 组件（需安装 `mermaid` 和 `dompurify`）。",
+    },
     entries: {
       sidebar:
         "可折叠的应用侧边栏，包含头部、分组、菜单、徽章、导轨和内嵌内容区——Angular 版的 shadcn/ui Sidebar。",
@@ -377,7 +388,7 @@ export const zh: Messages = {
       bubble: "消息的对话气泡，提供 default、secondary、muted 和 ghost 变体。",
       marker: "会话中的状态行，例如“正在思考…”或“已搜索 4 条笔记”。",
       markdown:
-        "将 GitHub 风格的 Markdown 渲染为正文，并通过工具栏、实时预览和分屏视图进行编辑。",
+        "将 GitHub 风格的 Markdown 渲染为正文，并通过工具栏、实时预览和分屏视图进行编辑。Mermaid 代码块可绘制为图表。",
       "audio-player": "精简的录音播放器，支持跳转、进度、时间和播放速度。",
       recording:
         "用于录制界面的录制按钮、麦克风开关、音量表、状态球、计时器、录制指示器和处理状态。",
@@ -451,7 +462,7 @@ export const zh: Messages = {
           { h2: "1. 安装包" },
           { code: "install" },
           {
-            p: "Markdown 入口点还需要其可选的对等依赖（`marked`、`dompurify` 以及 `@codemirror/*` 包）。只有在导入 `@surface-one/angular/markdown` 时才需要安装它们。",
+            p: "Markdown 入口点还需要其可选的对等依赖（`marked`、`dompurify` 以及 `@codemirror/*` 包）。只有在导入 `@surface-one/angular/markdown` 时才需要安装它们。只有需要[图表](/components/markdown)时才安装 `mermaid`。",
           },
           { h2: "2. 加载样式" },
           {
@@ -520,7 +531,7 @@ export const zh: Messages = {
             ],
           },
           {
-            note: "已覆盖表单、浮层、展示和数据组件。仅限 Web 的组件系列（sidebar、菜单、工具提示、表格、markdown、flow、AI 聊天和编辑器）不在其列。",
+            note: "已覆盖表单、浮层、展示和数据组件。仅限 Web 的组件系列（sidebar、菜单、工具提示、表格、markdown、flow、AI 聊天和编辑器）不在其列。`mermaid` 代码块可使用 `SoneMermaidDiagram`。",
           },
         ],
       },

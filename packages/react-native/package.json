@@ -26,6 +26,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./diagram-canvas": {
+      "types": "./dist/diagram-canvas.d.ts",
+      "import": "./dist/diagram-canvas.js"
+    },
     "./skins": {
       "types": "./dist/skins.d.ts",
       "import": "./dist/skins.js"
@@ -49,7 +53,17 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-native": ">=0.78.0",
-    "react-native-svg": ">=15.0.0"
+    "react-native-svg": ">=15.0.0",
+    "dompurify": "^3.4.0",
+    "mermaid": ">=11.15.0 <13"
+  },
+  "peerDependenciesMeta": {
+    "dompurify": {
+      "optional": true
+    },
+    "mermaid": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"

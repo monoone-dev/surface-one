@@ -2,15 +2,26 @@
 
 import {
   createElement,
+  useCallback,
+  useContext,
+  useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
   type HTMLAttributes,
   type Ref,
   type ReactElement,
 } from "react";
 
-import { renderBlocks, type MarkdownLabels } from "@surface-one/core";
+import {
+  createDiagramController,
+  diagramLabels,
+  renderBlocks,
+  type MarkdownLabels,
+  type SoneDiagramController,
+} from "@surface-one/core";
 
+import { SoneMermaidContext } from "../../context/mermaid";
 import { useSoneMessages } from "../../context/messages";
 import { cx } from "../../utils/part";
 
@@ -43,13 +54,15 @@ function useHydrated(): boolean {
 /**
  * `<sone-markdown>` — read-only markdown, rendered block by block and sanitized with
  * DOMPurify. Without a DOM there is no sanitizer, so the server renders the empty host
- * and the browser fills it in after hydration.
+ * and the browser fills it in after hydration. With a Mermaid loader
+ * (`<SurfaceOneProvider mermaid>`), ```mermaid blocks are drawn as diagrams.
  */
 export function SoneMarkdown({
   source,
   size = "default",
   breaks = true,
   className,
+  ref,
   ...rest
 }: SoneMarkdownProps): ReactElement {
   const messages = useSoneMessages();
@@ -74,11 +87,38 @@ export function SoneMarkdown({
       hydrated ? renderBlocks(source ?? "", { breaks, labels }, cache) : [],
     [hydrated, source, breaks, labels, cache],
   );
+
+  const load = useContext(SoneMermaidContext);
+  const host = useRef<HTMLElement | null>(null);
+  const diagrams = useRef<SoneDiagramController | null>(null);
+  const strings = useMemo(() => diagramLabels(messages), [messages]);
+  useEffect(() => {
+    if (!load || !host.current) return;
+    diagrams.current ??= createDiagramController(host.current);
+    diagrams.current.sync({ load, labels: strings });
+  }, [load, blocks, strings]);
+  useEffect(
+    () => () => {
+      diagrams.current?.destroy();
+      diagrams.current = null;
+    },
+    [],
+  );
+  const setHost = useCallback(
+    (element: HTMLElement | null) => {
+      host.current = element;
+      if (typeof ref === "function") return ref(element);
+      if (ref) ref.current = element;
+    },
+    [ref],
+  );
+
   return createElement(
     "sone-markdown",
     {
       "data-slot": "markdown",
       "data-size": size,
+      ref: setHost,
       ...rest,
       className: cx("markdown", className),
     },

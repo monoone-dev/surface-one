@@ -2,6 +2,7 @@
 
 import type { ReactNode, ReactElement } from "react";
 
+import { SoneMermaidContext, type SoneMermaidLoader } from "./context/mermaid";
 import { SoneMessagesProvider, type SoneMessages } from "./context/messages";
 import {
   SoneLogoAssetsContext,
@@ -13,6 +14,8 @@ export interface SurfaceOneProviderProps {
   readonly messages?: Partial<SoneMessages>;
   /** Where `SoneLogo` loads the brand SVGs from (default `/brand/`). */
   readonly logoAssetBase?: string;
+  /** `() => import("mermaid")`: draws ```mermaid blocks in `SoneMarkdown`. */
+  readonly mermaid?: SoneMermaidLoader;
   readonly children?: ReactNode;
 }
 
@@ -25,6 +28,7 @@ export interface SurfaceOneProviderProps {
 export function SurfaceOneProvider({
   messages,
   logoAssetBase,
+  mermaid,
   children,
 }: SurfaceOneProviderProps): ReactElement {
   let tree = children;
@@ -33,6 +37,12 @@ export function SurfaceOneProvider({
       <SoneLogoAssetsContext.Provider value={normalizeAssetBase(logoAssetBase)}>
         {tree}
       </SoneLogoAssetsContext.Provider>
+    );
+  if (mermaid)
+    tree = (
+      <SoneMermaidContext.Provider value={mermaid}>
+        {tree}
+      </SoneMermaidContext.Provider>
     );
   if (messages)
     tree = (

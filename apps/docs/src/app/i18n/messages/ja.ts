@@ -211,6 +211,17 @@ export const ja: Messages = {
         pipe: "パイプ",
       },
     },
+    diagrams: {
+      title: "ダイアグラム",
+      intro:
+        "アプリが Mermaid を SurfaceOne に渡すと、`mermaid` のコードブロックはダイアグラムとして描画されます。渡さない場合はコードブロックのままです。`mermaid` 11.15.0 以降をインストールし、ローダーを一度追加してください。Mermaid はページにダイアグラムがあるときだけ読み込まれます。",
+      types:
+        "描画できるのは、フローチャート、シーケンス図、状態遷移図、ER 図、クラス図、マインドマップ、タイムラインです。その他の種類（`gantt` や数値グラフなど）、許可されていない内容、誤りのある図は、短い説明とともにソースを表示します。",
+      safety:
+        "ソースは信頼できないものとして扱います。Mermaid は `strict` モードで動作し、ラベルに HTML は使いません。ディレクティブとスタイル指定は取り除き、ファイルを取得し得る内容は拒否し、描画結果はページに入る前にもう一度無害化します。エディターではダイアグラムは編集可能なコードのままで、プレビューで描画されます。",
+      native:
+        "React Native には `sone-markdown` がありません。独自の Markdown ビューの `mermaid` ブロックには `SoneMermaidDiagram` を使ってください。Mermaid には DOM が必要なため、キャンバスを渡します。端末では `SoneDiagramDomCanvas` を包んだ Expo DOM コンポーネントです（`mermaid` と `dompurify` をインストールしてください）。",
+    },
     entries: {
       sidebar:
         "ヘッダー、グループ、メニュー、バッジ、レール、インセットのコンテンツ領域を備えた折りたたみ可能なアプリケーションサイドバー。Angular 版の shadcn/ui Sidebar です。",
@@ -411,7 +422,7 @@ export const ja: Messages = {
       marker:
         "「考え中…」や「4 件のノートを検索しました」のような、スレッド内のステータス行。",
       markdown:
-        "GitHub Flavored Markdown を本文として表示し、ツールバー、ライブプレビュー、分割ビューで編集できます。",
+        "GitHub Flavored Markdown を本文として表示し、ツールバー、ライブプレビュー、分割ビューで編集できます。Mermaid ブロックはダイアグラムとして描画できます。",
       "audio-player":
         "スキップ、進捗、時間、再生速度を備えたスリムな録音プレーヤー。",
       recording:
@@ -489,7 +500,7 @@ export const ja: Messages = {
           { h2: "1. パッケージをインストールする" },
           { code: "install" },
           {
-            p: "Markdown のエントリーポイントには、オプションのピア依存関係（`marked`、`dompurify`、`@codemirror/*` パッケージ）も必要です。これらは `@surface-one/angular/markdown` をインポートする場合にのみインストールしてください。",
+            p: "Markdown のエントリーポイントには、オプションのピア依存関係（`marked`、`dompurify`、`@codemirror/*` パッケージ）も必要です。これらは `@surface-one/angular/markdown` をインポートする場合にのみインストールしてください。[ダイアグラム](/components/markdown)が必要な場合にのみ `mermaid` を追加してください。",
           },
           { h2: "2. スタイルを読み込む" },
           {
@@ -560,7 +571,7 @@ export const ja: Messages = {
             ],
           },
           {
-            note: "フォーム、オーバーレイ、表示系およびデータ系のコンポーネントに対応しています。Web 専用のファミリー（sidebar、メニュー、ツールチップ、テーブル、markdown、flow、AI チャット、エディター）は対象外です。",
+            note: "フォーム、オーバーレイ、表示系およびデータ系のコンポーネントに対応しています。Web 専用のファミリー（sidebar、メニュー、ツールチップ、テーブル、markdown、flow、AI チャット、エディター）は対象外です。`mermaid` ブロックには `SoneMermaidDiagram` を使えます。",
           },
         ],
       },

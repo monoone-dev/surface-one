@@ -66,3 +66,4 @@ export * from "./toast";
 export * from "./toggle-group";
 export * from "./tooltip";
 export * from "./mark";
+export * from "./mermaid-diagram";
