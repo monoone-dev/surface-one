@@ -260,6 +260,71 @@ function decorateLink(
   }
 }
 
+class CodeLangWidget extends WidgetType {
+  constructor(private readonly lang: string) {
+    super();
+  }
+
+  override eq(other: CodeLangWidget): boolean {
+    return other.lang === this.lang;
+  }
+
+  override toDOM(): HTMLElement {
+    const label = document.createElement("span");
+    label.className = "cm-md-code-lang";
+    label.textContent = this.lang;
+    return label;
+  }
+}
+
+// A code block reads as one framed box. Away from the caret a fenced block folds its fences: the
+// opening one shows only its language, the closing one is blank; on the caret both come back.
+function decorateCodeBlock(
+  view: EditorView,
+  node: SyntaxNode,
+  fenced: boolean,
+  out: Range<Decoration>[],
+): void {
+  const { state } = view;
+  const first = state.doc.lineAt(node.from).number;
+  const last = state.doc.lineAt(node.to).number;
+  const marks = fenced ? node.getChildren("CodeMark") : [];
+  const closed = marks.length >= 2;
+  const folded =
+    marks.length > 0 && !touchesSelection(view, node.from, node.to);
+  for (let n = first; n <= last; n++) {
+    const fence = fenced && (n === first || (closed && n === last));
+    let cls = "cm-md-codeblock";
+    if (n === first) cls += " cm-md-code-start";
+    if (n === last) cls += " cm-md-code-end";
+    if (fence)
+      cls += folded ? " cm-md-fence cm-md-fence-folded" : " cm-md-fence";
+    out.push(lineClass(cls).range(state.doc.line(n).from));
+  }
+  if (!folded) {
+    return;
+  }
+  const open = marks[0];
+  const openLine = state.doc.lineAt(open.from);
+  const info = node.getChild("CodeInfo");
+  const lang = info
+    ? (state.doc.sliceString(info.from, info.to).trim().split(/\s+/)[0] ?? "")
+    : "";
+  out.push(
+    (lang
+      ? Decoration.replace({ widget: new CodeLangWidget(lang) })
+      : hidden
+    ).range(open.from, openLine.to),
+  );
+  if (closed) {
+    const close = marks[marks.length - 1];
+    const closeLine = state.doc.lineAt(close.from);
+    if (closeLine.number !== openLine.number) {
+      out.push(hidden.range(close.from, closeLine.to));
+    }
+  }
+}
+
 // Under the caret the source line is revealed ABOVE the still-rendered image, so revealing it adds one
 // line instead of removing the image's whole height.
 function decorateImage(
@@ -361,21 +426,10 @@ function buildDecorations(view: EditorView, tree: Tree): DecorationSet {
             decorateImage(view, node, out);
             return false;
           case "FencedCode":
-          case "CodeBlock": {
+          case "CodeBlock":
             codeRanges.push([ref.from, ref.to]);
-            const first = state.doc.lineAt(ref.from).number;
-            const last = state.doc.lineAt(ref.to).number;
-            for (let n = first; n <= last; n++) {
-              const line = state.doc.line(n);
-              const edge = name === "FencedCode" && (n === first || n === last);
-              out.push(
-                lineClass(
-                  edge ? "cm-md-codeblock cm-md-fence" : "cm-md-codeblock",
-                ).range(line.from),
-              );
-            }
+            decorateCodeBlock(view, node, name === "FencedCode", out);
             return false;
-          }
           case "Blockquote": {
             const first = state.doc.lineAt(ref.from).number;
             const last = state.doc.lineAt(ref.to).number;

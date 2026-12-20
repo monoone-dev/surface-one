@@ -411,13 +411,34 @@
 }
 .markdown-editor-live .cm-md-codeblock {
   padding-inline: var(--space-4);
-  background: var(--surface-input);
+  border-inline: var(--border-width-thin) solid var(--prose-pre-border);
+  background: var(--prose-pre-bg);
   font-family: var(--font-mono);
   font-size: var(--prose-code-size);
   line-height: var(--prose-code-leading);
 }
+.markdown-editor-live .cm-md-code-start {
+  padding-top: var(--space-2);
+  border-top: var(--border-width-thin) solid var(--prose-pre-border);
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
+}
+.markdown-editor-live .cm-md-code-end {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--prose-pre-border);
+  border-end-start-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
 .markdown-editor-live .cm-md-fence {
   color: var(--text-secondary);
+}
+.markdown-editor-live .cm-md-fence-folded {
+  text-align: end;
+}
+.markdown-editor-live .cm-md-code-lang {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  user-select: none;
 }
 .markdown-editor-live .cm-md-listmark {
   color: var(--prose-ol-marker);
