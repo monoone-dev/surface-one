@@ -5,6 +5,14 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.33.0](https://github.com/monoone-dev/surface-one/compare/v0.32.0...v0.33.0) (2026-12-20)
+
+
+### Features
+
+* **markdown:** render live code blocks as a framed box with folded fences ([27a0d88](https://github.com/monoone-dev/surface-one/commit/27a0d8852f7a3ce480dc3c58ea2e73ee09fa54aa))
+* **markdown:** render live code blocks as a framed box with folded fences ([87149dc](https://github.com/monoone-dev/surface-one/commit/87149dcbf6994be6a823f267e79e064575621878))
+
 ## [0.32.0](https://github.com/monoone-dev/surface-one/compare/v0.31.4...v0.32.0) (2026-11-28)
 
 
