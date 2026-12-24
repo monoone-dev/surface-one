@@ -8,7 +8,7 @@
   display: block;
   flex: none;
   min-width: 0;
-  padding-left: calc(var(--tree-row-depth) * var(--tree-row-indent));
+  padding-inline-start: calc(var(--tree-row-depth) * var(--tree-row-indent));
 }
 
 .row-box {
@@ -82,7 +82,12 @@
 .caret--leaf:hover {
   background: transparent;
 }
-.caret.is-open svg {
+/* A closed caret points the way the text runs: → in left-to-right, ← in right-to-left. */
+:host-context([dir="rtl"]) .caret svg {
+  transform: rotate(180deg);
+}
+.caret.is-open svg,
+:host-context([dir="rtl"]) .caret.is-open svg {
   transform: rotate(90deg);
 }
 .caret:focus-visible {
@@ -106,7 +111,7 @@
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .row-main:focus-visible {

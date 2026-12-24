@@ -1,24 +1,26 @@
+import { isPlatformBrowser } from "@angular/common";
 import {
   DestroyRef,
   Directive,
   ElementRef,
   EnvironmentInjector,
+  PLATFORM_ID,
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
   forwardRef,
   inject,
   input,
   model,
   signal,
+  untracked,
 } from "@angular/core";
 
 import {
   SONE_TREE,
-  TREE_EDITABLE_SELECTOR,
-  createTypeaheadBuffer,
-  treeKeydown,
-  treeTabStop,
+  createTreeGroup,
+  treeRowStop,
   type SoneTreeHost,
   type SoneTreeItemRef,
 } from "@surface-one/angular/core";
@@ -63,11 +65,13 @@ const NAV_KEYS = new Set([
 })
 export class SoneTreeDirective implements SoneTreeHost {
   private readonly items = signal<readonly SoneTreeItemRef[]>([]);
-  private readonly focused = signal<SoneTreeItemRef | null>(null);
-  private readonly typeahead = createTypeaheadBuffer();
+  /** The Tab stop and the keys, on UI SDK. */
+  private readonly group = createTreeGroup<SoneTreeItemRef>();
+  private readonly stop = signal<SoneTreeItemRef | null>(null);
   // An environment injector makes afterNextRender schedule a render by itself, so a key
   // that changes nothing (→ on a leaf) cannot leave the hold waiting forever.
   private readonly injector = inject(EnvironmentInjector);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   /** A structure key was handled and its render has not happened yet. */
   private structurePending = false;
 
@@ -77,9 +81,18 @@ export class SoneTreeDirective implements SoneTreeHost {
     const hold = (event: Event): void =>
       this.holdUntilRendered(event as KeyboardEvent);
     host.addEventListener("keydown", hold, true);
-    inject(DestroyRef).onDestroy(() =>
-      host.removeEventListener("keydown", hold, true),
+    const unsubscribe = this.group.subscribe(() =>
+      this.stop.set(this.group.stop()),
     );
+    inject(DestroyRef).onDestroy(() => {
+      unsubscribe();
+      host.removeEventListener("keydown", hold, true);
+    });
+    // The selected row takes the Tab stop until a row has had focus.
+    effect(() => {
+      for (const item of this.items()) item.selected();
+      if (this.browser) untracked(() => this.group.sync());
+    });
   }
 
   /** The rows in document order. */
@@ -94,57 +107,31 @@ export class SoneTreeDirective implements SoneTreeHost {
 
   /** The row Tab lands on: the last focused one, else the selected one, else the first. */
   readonly tabStop = computed(() =>
-    treeTabStop(this.orderedItems(), this.focused(), (item) => item.selected()),
+    treeRowStop(this.orderedItems(), this.stop()),
   );
 
   register(item: SoneTreeItemRef): () => void {
+    const leave = this.browser
+      ? this.group.add(item, () => item.element)
+      : null;
     this.items.update((items) => [...items, item]);
     return () => {
+      leave?.();
       this.items.update((items) => items.filter((i) => i !== item));
-      if (this.focused() === item) this.focused.set(null);
     };
   }
 
   /** Moves focus to `item` (and makes it the Tab stop). */
   focusItem(item: SoneTreeItemRef): void {
-    this.focused.set(item);
-    item.element.focus();
+    this.group.focus(item);
   }
 
   protected onFocusIn(event: FocusEvent): void {
-    const item = this.itemFor(event.target);
-    if (item) this.focused.set(item);
+    this.group.focused(event.target);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (
-      event.defaultPrevented ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey
-    )
-      return;
-    const target = event.target;
-    // Keys typed into a field, or meant for a control with its own popup (a row
-    // menu), stay theirs.
-    if (
-      !(target instanceof Element) ||
-      target.closest(TREE_EDITABLE_SELECTOR) ||
-      target.closest("[aria-haspopup]")
-    )
-      return;
-    const item = this.itemFor(target);
-    if (!item) return;
-    const items = this.orderedItems();
-    const { handled, next } = treeKeydown(
-      event,
-      items,
-      items.indexOf(item),
-      this.typeahead,
-    );
-    if (!handled) return;
-    event.preventDefault();
-    if (next) this.focusItem(next);
+    this.group.keyDown(event);
   }
 
   private holdUntilRendered(event: KeyboardEvent): void {
@@ -184,21 +171,6 @@ export class SoneTreeDirective implements SoneTreeHost {
         injector: this.injector,
       });
     }
-  }
-
-  private itemFor(target: EventTarget | null): SoneTreeItemRef | null {
-    if (!(target instanceof Node)) return null;
-    // The innermost row holding the target.
-    let best: SoneTreeItemRef | null = null;
-    for (const item of this.items()) {
-      if (
-        item.element.contains(target) &&
-        (!best || best.element.contains(item.element))
-      ) {
-        best = item;
-      }
-    }
-    return best;
   }
 }
 
