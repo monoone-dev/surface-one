@@ -96,3 +96,122 @@
 .sone-table tbody tr.is-muted {
   color: var(--text-tertiary);
 }
+
+/* `wrap`: rows grow with their text and the columns fit their content; a table that still
+   does not fit scrolls in the host. */
+:host([data-wrap]) .sone-table {
+  table-layout: auto;
+}
+:host([data-wrap]) .sone-table tbody td {
+  padding-block: var(--space-2);
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+/* `stacked`: in a narrow container every row is a card, one line per cell, with the
+   cell's `data-label` in front of its content. */
+:host([data-stacked]) {
+  container: sone-table / inline-size;
+}
+@container sone-table (max-width: 36rem) {
+  :host([data-stacked]) .sone-table {
+    display: flex;
+    flex-direction: column;
+  }
+  :host([data-stacked]) .sone-table-caption {
+    display: block;
+    order: 1;
+  }
+
+  /* The heads stay for screen readers; one with a control (a sort button) stays visible. */
+  :host([data-stacked]) .sone-table thead {
+    display: block;
+  }
+  :host([data-stacked]) .sone-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  :host([data-stacked]) .sone-table thead th {
+    display: block;
+    height: auto;
+    padding: 0 0 var(--space-2);
+    border-bottom: 0;
+    overflow: visible;
+  }
+  :host([data-stacked])
+    .sone-table
+    thead
+    th:not(:has(button, a, input, select)) {
+    position: absolute;
+    max-width: 1px;
+    height: 1px;
+    padding: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  :host([data-stacked]) .sone-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  :host([data-stacked]) .sone-table tbody tr {
+    display: block;
+    height: auto;
+    padding: var(--space-2) 0;
+    border: var(--border-width-thin) solid var(--border);
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition);
+  }
+  :host([data-stacked]) .sone-table tbody td {
+    display: flow-root;
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: normal;
+  }
+  :host([data-stacked]) .sone-table tbody td[data-label] {
+    padding-left: calc(var(--space-3) + 38cqi);
+  }
+  :host([data-stacked]) .sone-table tbody td[data-label]::before {
+    content: attr(data-label);
+    float: left;
+    box-sizing: border-box;
+    width: 38cqi;
+    margin-left: -38cqi;
+    padding-right: var(--space-3);
+    color: var(--text-secondary);
+  }
+
+  /* The hover wash covers the card, not each of its lines. */
+  :host([data-stacked]) .sone-table tbody tr:hover > td,
+  :host([data-stacked]) .sone-table tbody tr:has([aria-expanded="true"]) > td {
+    background: transparent;
+  }
+  :host([data-stacked])
+    .sone-table
+    tbody
+    tr:not([data-state="selected"], .sone-table-empty):is(
+      :hover,
+      :has([aria-expanded="true"])
+    ) {
+    background: var(--table-row-hover-bg);
+  }
+
+  :host([data-stacked]) .sone-table tbody tr.sone-table-empty td {
+    display: grid;
+    place-items: center;
+  }
+}
+/* The column headers already name the cell for screen readers: its label is silent there. */
+@supports (content: "a" / "") {
+  @container sone-table (max-width: 36rem) {
+    :host([data-stacked]) .sone-table tbody td[data-label]::before {
+      content: attr(data-label) / "";
+    }
+  }
+}

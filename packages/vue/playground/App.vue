@@ -344,6 +344,8 @@ const rows = [
           { key: 'status', header: 'Status' },
         ]"
         caption="Workspaces"
+        wrap
+        stacked
       >
         <template #cell-status="{ row }">
           <SoneBadge

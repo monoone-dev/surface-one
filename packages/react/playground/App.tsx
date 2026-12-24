@@ -396,6 +396,8 @@ export function App() {
           rowKey={(r) => r.id}
           columns={COLUMNS}
           caption="Workspaces"
+          wrap
+          stacked
         />
         <SoneSeparator />
         <div>
