@@ -3,10 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  Injector,
   LOCALE_ID,
   PLATFORM_ID,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   forwardRef,
@@ -20,7 +20,11 @@ import {
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 
 import { SoneButtonDirective } from "@surface-one/angular/button";
-import { SoneValueAccessor, soneId } from "@surface-one/angular/core";
+import {
+  SoneValueAccessor,
+  createDateGridFocus,
+  soneId,
+} from "@surface-one/angular/core";
 import { SoneIconComponent } from "@surface-one/angular/icon";
 
 import {
@@ -132,14 +136,20 @@ export class SoneCalendarComponent extends SoneValueAccessor<SoneCalendarValue> 
   protected readonly captionId = soneId("sone-calendar-caption");
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
   private readonly appLocale = inject(LOCALE_ID);
   private readonly clientToday = signal<string | null>(null);
   /** The roving Tab stop's date, once the user moved it. */
   private readonly focused = signal<string | null>(null);
 
+  /** Moves focus over the days, on UI SDK. */
+  private readonly gridFocus = createDateGridFocus();
+
   constructor() {
     super();
+    afterRenderEffect(() => {
+      this.weeks();
+      this.gridFocus.sync(this.host);
+    });
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       afterNextRender(() => this.clientToday.set(todayIsoDate()));
     }
@@ -267,21 +277,17 @@ export class SoneCalendarComponent extends SoneValueAccessor<SoneCalendarValue> 
   protected onKeydown(event: KeyboardEvent): void {
     const from = this.tabStop();
     if (!from || this.isDisabled()) return;
-    const target = calendarKeyTarget(event.key, from, {
-      shiftKey: event.shiftKey,
-      weekStartsOn: this.weekStartsOn(),
-      min: this.min(),
-      max: this.max(),
-      rtl: this.host.closest("[dir]")?.getAttribute("dir") === "rtl",
-    });
+    const target = this.gridFocus.keyDown(event, from, (rtl) =>
+      calendarKeyTarget(event.key, from, {
+        shiftKey: event.shiftKey,
+        weekStartsOn: this.weekStartsOn(),
+        min: this.min(),
+        max: this.max(),
+        rtl,
+      }),
+    );
     if (target === null) return;
-    event.preventDefault();
     this.focused.set(target);
     this.month.set(isoMonth(target));
-    afterNextRender(
-      () =>
-        this.host.querySelector<HTMLElement>(`[data-iso="${target}"]`)?.focus(),
-      { injector: this.injector },
-    );
   }
 }
