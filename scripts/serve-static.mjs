@@ -5,7 +5,7 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
-const root = resolve(process.argv[2] ?? "dist/docs/browser");
+const root = resolve(process.argv[2] ?? "dist/site");
 const port = Number(process.argv[3] ?? 4310);
 const base = (process.argv[4] ?? "/").replace(/\/?$/, "/");
 const TYPES = {

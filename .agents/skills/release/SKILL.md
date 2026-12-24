@@ -41,7 +41,7 @@ squash-merged, the PR title is the commit that counts (`pr-description` skill).
    server reads the same entries (`get_docs`, `/docs/angular/releases/v…`).
 
 The changelog page is English only (a note says so in the other eight locales); its intro copy is
-`changelog` in `apps/docs/src/app/i18n/messages/*.ts`.
+`changelog` in `apps/site/i18n/locales/*.json`.
 
 A dry run: Actions → Release → Run workflow (dry run on). A pre-release: version `x.y.z-next.1` set
 with `node scripts/release-version.mjs`, a tag pushed by hand, and dist-tag `next` from the manual

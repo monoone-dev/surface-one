@@ -1,9 +1,8 @@
-// After `ng build docs`: the static-host files the prerender does not write —
-// sitemap.xml (with hreflang alternates for all nine locales), robots.txt, the
-// 404.html fallback, and the removal of the CSR shell a static host never needs.
+// After `nuxt generate`: copies the prerendered site to dist/site and adds the static-host
+// files the prerender does not write — sitemap.xml (with hreflang alternates for all nine
+// locales), robots.txt, llms.txt and llms-full.txt.
 import {
-  copyFileSync,
-  existsSync,
+  cpSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -11,13 +10,21 @@ import {
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 
-import { DOCS_APP, abs, readText, siteUrl, walk } from "./lib/repo.mjs";
+import {
+  SITE_APP,
+  SITE_OUT,
+  abs,
+  readText,
+  siteUrl,
+  walk,
+} from "./lib/repo.mjs";
 
-// The Nuxt site passes its own output folder; without one this is the Angular build.
-const out = abs(process.argv[2] ?? "dist/docs/browser");
+const out = abs(SITE_OUT);
+rmSync(out, { recursive: true, force: true });
+cpSync(abs(`${SITE_APP}/.output/public`), out, { recursive: true });
 const SITE_URL = siteUrl();
 const locales = [
-  ...readText(`${DOCS_APP}/i18n/locales.ts`).matchAll(
+  ...readText(`${SITE_APP}/libs/model/languages.ts`).matchAll(
     /code:\s*["'](\w+)["'],\s*tag:\s*["']([\w-]+)["']/g,
   ),
 ].map((m) => ({ code: m[1], tag: m[2] }));
@@ -104,15 +111,9 @@ writeFileSync(
   ].join("\n\n---\n\n"),
 );
 
-const notFound = join(out, "404/index.html");
-if (existsSync(notFound)) {
-  copyFileSync(notFound, join(out, "404.html"));
-  rmSync(join(out, "404"), { recursive: true });
-}
-rmSync(join(out, "index.csr.html"), { force: true });
 // Source maps are for local debugging, not for the published site.
 for (const f of readdirSync(out)) if (f.endsWith(".map")) rmSync(join(out, f));
 
 console.log(
-  `postbuild: ${neutral.size} pages × ${locales.length} locales in sitemap.xml, robots.txt, 404.html`,
+  `postbuild: ${neutral.size} pages × ${locales.length} locales in sitemap.xml, robots.txt, llms.txt → ${SITE_OUT}/`,
 );

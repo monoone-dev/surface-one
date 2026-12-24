@@ -54,7 +54,7 @@ such in both package READMEs.
   states. The same prop names as React (`onPress` for `onClick`, `style` for `className`). Requested
   tests go in `packages/react-native/test/` (react-native-web); list it in the package README.
 
-## 4. Docs site — `apps/docs/src/app/`
+## 4. Demos (`apps/docs/src/app/`) and the docs page (`apps/site/`)
 
 - `catalog/catalog.ts`: add `{ slug, name, category }` in the right Nuxt UI category.
 - `demos/<slug>.demo.ts`: `const TEMPLATE`, `export const code = TEMPLATE`, default-exported
@@ -64,8 +64,9 @@ such in both package READMEs.
 <Name>Demo()` importing from `@surface-one/react`), shown byte for byte under "Code" and
   compiled and rendered by `npm run test:vue` / `npm run test:react`; the MCP server serves all
   three (`get_component_docs` with `framework`).
-- `i18n/messages/<locale>.ts`: `components.entries.<slug>` in ALL nine locales (en, pl, es, it, fr,
-  pt, de, zh, ja) — the build fails on a missing key. See the `docs-i18n` skill.
+- `apps/site/content/<locale>/components/<slug>.md` in ALL nine locales (en, pl, es, it, fr, pt,
+  de, zh, ja): copy a neighbour, keep `category` and `order` equal across locales and translate
+  `description` — the build fails on a missing page. See the `docs-i18n` skill.
 
 ## 5. Generated data — never hand-edit
 
@@ -84,6 +85,7 @@ npm run typecheck:react && npm run test:react
 npm run typecheck:react-native && npm run test:react-native
 npm run test:mcp
 npm run build:site
+npm run typecheck:site
 npm run test:a11y
 ```
 

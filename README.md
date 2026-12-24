@@ -160,7 +160,7 @@ run the same way — `npx -y @monoone-dev/surface-one-angular-mcp@latest` and
 
 ## Documentation
 
-- **Docs site** (`apps/docs`) — Home, Components, Guide, Theme, Templates and Changelog, in English,
+- **Docs site** (`apps/site`, Nuxt) — Home, Components, Guide, Theme, Templates and Changelog, in English,
   Polski, Español, Italiano, Français, Português, Deutsch, 简体中文 and 日本語. Fully prerendered for
   SEO, tested with axe-core in light and dark mode.
 - **Storybook** — every component and token page; published under `/storybook/` of the docs site.
@@ -184,9 +184,9 @@ npm ci                 # installs, wires the git hooks and runs npm run generate
 npm start              # docs on http://localhost:4200
 npm run storybook      # Storybook on http://localhost:6006
 npm run generate       # every generated file: API, changelog, templates, MCP data, Vue/React/React Native files
-npm run typecheck      # strict template type-check of the docs and demos
+npm run typecheck      # strict template type-check of the Angular demos and templates
 npm run build          # generate → tokens → library → Vue → React → React Native → docs
-npm run build:site     # build + Storybook into dist/docs/browser
+npm run build:site     # build + Storybook into dist/site
 npm run test:a11y      # axe-core over the built site
 npm run lint:styles    # stylelint: token rules over every .css / .scss / .vue <style>
 npm run format:check   # prettier
