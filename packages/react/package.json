@@ -41,6 +41,10 @@
     "playground": "npm run generate && vite --config playground/vite.config.ts",
     "test": "npm run generate && vitest run"
   },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26"
+  },
   "peerDependencies": {
     "@surface-one/tokens": "^0.34.0",
     "react": "^19.0.0",

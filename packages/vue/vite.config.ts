@@ -13,6 +13,8 @@ export default defineConfig(
     entries: { index: "index.ts", "nuxt/module": "nuxt/module.ts" },
     external: [
       /^vue($|\/)/,
+      // A real dependency: one copy per app, shared with the app's own UI SDK parts.
+      /^@ui-sdk\//,
       // The optional peers of the markdown viewer and the (live) editor.
       /^marked$/,
       /^dompurify$/,

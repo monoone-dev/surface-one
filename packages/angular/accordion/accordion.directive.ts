@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
-  ElementRef,
   booleanAttribute,
   computed,
   inject,
@@ -10,9 +9,18 @@ import {
   model,
   numberAttribute,
 } from "@angular/core";
-import { rovingFocusTarget, soneId } from "@surface-one/angular/core";
+import {
+  usePart,
+  usePrimitive,
+  type PrimitiveHandle,
+} from "@ui-sdk/angular/primitive";
+import { soneId } from "@surface-one/angular/core";
 import { SoneIconComponent } from "@surface-one/angular/icon";
 
+import {
+  accordionPrimitive,
+  type AccordionPrimitive,
+} from "./accordion.primitive";
 import {
   isAccordionItemOpen,
   toggleAccordionValue,
@@ -31,13 +39,7 @@ const state = (open: boolean) => (open ? "open" : "closed");
 @Directive({
   selector: "[soneAccordion], sone-accordion",
   exportAs: "soneAccordion",
-  host: {
-    class: "accordion",
-    "data-slot": "accordion",
-    "data-orientation": "vertical",
-    "[attr.data-disabled]": "disabled() ? '' : null",
-    "(keydown)": "onKeydown($event)",
-  },
+  host: { class: "accordion" },
 })
 export class SoneAccordionDirective {
   /** `single`: one item open at a time; `multiple`: any number. */
@@ -49,8 +51,21 @@ export class SoneAccordionDirective {
   /** The open item values: a value (or `null`) when `single`, a list when `multiple`. */
   readonly value = model<AccordionValue>(null);
 
-  private readonly host =
-    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** @internal The UI SDK instance the parts render from. */
+  readonly handle: PrimitiveHandle<AccordionPrimitive> = usePrimitive(
+    accordionPrimitive,
+    () => ({
+      value: this.value(),
+      onValueChange: (value) => this.value.set(value),
+      type: this.type(),
+      collapsible: this.collapsible(),
+      disabled: this.disabled(),
+    }),
+  );
+
+  constructor() {
+    usePart(this.handle, "root");
+  }
 
   isOpen(item: string): boolean {
     return isAccordionItemOpen(this.value(), item);
@@ -65,32 +80,13 @@ export class SoneAccordionDirective {
     );
     if (next !== this.value()) this.value.set(next);
   }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    const target = event.target as HTMLElement | null;
-    if (!target?.classList.contains("accordion-trigger")) return;
-    const triggers = Array.from(
-      this.host.querySelectorAll<HTMLButtonElement>("button.accordion-trigger"),
-    ).filter(
-      (el) =>
-        !el.disabled && el.closest('[data-slot="accordion"]') === this.host,
-    );
-    const at = triggers.indexOf(target as HTMLButtonElement);
-    if (at < 0) return;
-    rovingFocusTarget(event, triggers, at, { paging: false })?.focus();
-  }
 }
 
 /** `[soneAccordionItem]` / `<sone-accordion-item>` — one section: a trigger and its content. */
 @Directive({
   selector: "[soneAccordionItem], sone-accordion-item",
   exportAs: "soneAccordionItem",
-  host: {
-    class: "accordion-item",
-    "data-slot": "accordion-item",
-    "[attr.data-state]": "state()",
-    "[attr.data-disabled]": "isDisabled() ? '' : null",
-  },
+  host: { class: "accordion-item" },
 })
 export class SoneAccordionItemDirective {
   private readonly root = inject(SoneAccordionDirective);
@@ -100,15 +96,38 @@ export class SoneAccordionItemDirective {
   readonly value = input<string>(this.uid);
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  readonly triggerId = `${this.uid}-trigger`;
-  readonly contentId = `${this.uid}-content`;
-
   readonly open = computed(() => this.root.isOpen(this.value()));
   readonly isDisabled = computed(() => this.disabled() || this.root.disabled());
   readonly state = computed(() => state(this.open()));
 
+  /** @internal What the item's parts tell the primitive. */
+  readonly part = () => ({ value: this.value(), disabled: this.disabled() });
+  /** @internal */
+  readonly handle: PrimitiveHandle<AccordionPrimitive> = this.root.handle;
+
+  constructor() {
+    usePart(this.handle, "item", this.part);
+  }
+
+  get triggerId(): string {
+    return this.handle.api.triggerId(this.value());
+  }
+
+  get contentId(): string {
+    return this.handle.api.contentId(this.value());
+  }
+
   toggle(): void {
     if (!this.isDisabled()) this.root.toggle(this.value());
+  }
+}
+
+/** The button of `<sone-accordion-trigger>`: opens and closes the item, arrow keys move between the triggers. */
+@Directive({ selector: "button[soneAccordionTriggerButton]" })
+class SoneAccordionTriggerButtonDirective {
+  constructor() {
+    const item = inject(SoneAccordionItemDirective);
+    usePart(item.handle, "trigger", item.part);
   }
 }
 
@@ -118,39 +137,34 @@ export class SoneAccordionItemDirective {
  */
 @Component({
   selector: "sone-accordion-trigger",
-  imports: [SoneIconComponent],
+  imports: [SoneAccordionTriggerButtonDirective, SoneIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: "accordion-header",
-    "data-slot": "accordion-header",
-    role: "heading",
-    "[attr.aria-level]": "level()",
-    "[attr.data-state]": "item.state()",
-  },
+  host: { class: "accordion-header" },
   templateUrl: "./accordion-trigger.component.html",
 })
 export class SoneAccordionTriggerComponent {
-  protected readonly item = inject(SoneAccordionItemDirective);
   /** The heading level of the trigger (`aria-level`). */
   readonly level = input(3, { transform: numberAttribute });
+
+  constructor() {
+    const item = inject(SoneAccordionItemDirective);
+    usePart(item.handle, "header", () => ({
+      ...item.part(),
+      level: this.level(),
+    }));
+  }
 }
 
 /** `[soneAccordionContent]` / `<sone-accordion-content>` — the region the trigger shows. */
 @Directive({
   selector: "[soneAccordionContent], sone-accordion-content",
-  host: {
-    class: "accordion-content",
-    "data-slot": "accordion-content",
-    role: "region",
-    "[id]": "item.contentId",
-    "[attr.aria-labelledby]": "item.triggerId",
-    "[attr.data-state]": "item.state()",
-    "[attr.data-disabled]": "item.isDisabled() ? '' : null",
-    "[hidden]": "!item.open()",
-  },
+  host: { class: "accordion-content" },
 })
 export class SoneAccordionContentDirective {
-  protected readonly item = inject(SoneAccordionItemDirective);
+  constructor() {
+    const item = inject(SoneAccordionItemDirective);
+    usePart(item.handle, "content", item.part);
+  }
 }
 
 /** `[soneAccordionIcon]` — your own icon in place of the chevron; it turns when open. */

@@ -2,52 +2,33 @@
 
 import {
   createContext,
-  createElement,
   useContext,
   useId,
   useMemo,
   type ElementType,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
 } from "react";
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 
+import type { AccordionType, AccordionValue } from "@surface-one/core";
 import {
-  isAccordionItemOpen,
-  moveGroupFocus,
-  toggleAccordionValue,
-  type AccordionType,
-  type AccordionValue,
-} from "@surface-one/core";
+  accordionPrimitive,
+  type AccordionPartProps,
+} from "@surface-one/core/accordion-primitive";
 
-import { useControllable } from "@surface-one/core/react/controllable";
-import { cx, definePart, flag, type PolymorphicProps } from "../../utils/part";
+import { cx, definePart, type PolymorphicProps } from "../../utils/part";
+import { renderPart } from "../../utils/ui-sdk";
 import { SoneIcon } from "../icon/icon";
 
 export type { AccordionType, AccordionValue };
 
-interface AccordionContext {
-  readonly disabled: boolean;
-  isOpen(item: string): boolean;
-  toggle(item: string): void;
-}
+const ACCORDION = createContext(false);
+const ITEM = createContext<AccordionPartProps | null>(null);
 
-interface AccordionItemContext {
-  readonly open: boolean;
-  readonly disabled: boolean;
-  readonly triggerId: string;
-  readonly contentId: string;
-  toggle(): void;
-}
-
-const ACCORDION = createContext<AccordionContext | null>(null);
-const ITEM = createContext<AccordionItemContext | null>(null);
-
-const state = (open: boolean) => (open ? "open" : "closed");
-
-function useItem(part: string): AccordionItemContext {
+function useItem(part: string): AccordionPartProps {
   const item = useContext(ITEM);
   if (!item) throw new Error(`${part} needs a SoneAccordionItem`);
   return item;
@@ -71,48 +52,31 @@ export interface SoneAccordionOwnProps {
  */
 export function SoneAccordion<E extends ElementType = "div">({
   as,
-  value: valueProp,
+  value,
   defaultValue = null,
   onValueChange,
   type = "single",
   collapsible = false,
   disabled = false,
   className,
-  onKeyDown,
   ...rest
 }: PolymorphicProps<E, SoneAccordionOwnProps>): ReactElement {
-  const [value, setValue] = useControllable(
-    valueProp,
+  const accordion = usePrimitive(accordionPrimitive, {
+    value,
     defaultValue,
-    onValueChange,
-  );
-  const context = useMemo<AccordionContext>(
-    () => ({
-      disabled,
-      isOpen: (item) => isAccordionItemOpen(value, item),
-      toggle: (item) =>
-        setValue(toggleAccordionValue(value, item, type, collapsible)),
-    }),
-    [disabled, value, setValue, type, collapsible],
-  );
+    onValueChange: (next) => onValueChange?.(next),
+    type,
+    collapsible,
+    disabled,
+  });
   return (
-    <ACCORDION.Provider value={context}>
-      {createElement(as ?? "div", {
-        "data-slot": "accordion",
-        "data-orientation": "vertical",
-        "data-disabled": flag(disabled),
-        ...rest,
-        className: cx("accordion", className as string | undefined),
-        onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-          (
-            onKeyDown as ((e: KeyboardEvent<HTMLElement>) => void) | undefined
-          )?.(event);
-          const target = event.target as HTMLElement;
-          if (target.closest('[data-slot="accordion"]') !== event.currentTarget)
-            return;
-          moveGroupFocus(event.currentTarget, "accordion-trigger", true, event);
-        },
-      })}
+    <ACCORDION.Provider value={true}>
+      {usePart(
+        accordion,
+        "root",
+        {},
+        renderPart(as ?? "div", cx("accordion", className), rest),
+      )}
     </ACCORDION.Provider>
   );
 }
@@ -127,38 +91,23 @@ export interface SoneAccordionItemOwnProps {
 export function SoneAccordionItem<E extends ElementType = "div">({
   as,
   value: valueProp,
-  disabled: disabledProp = false,
+  disabled = false,
   className,
   ...rest
 }: PolymorphicProps<E, SoneAccordionItemOwnProps>): ReactElement {
-  const root = useContext(ACCORDION);
-  if (!root) throw new Error("SoneAccordionItem needs a SoneAccordion");
+  if (!useContext(ACCORDION))
+    throw new Error("SoneAccordionItem needs a SoneAccordion");
   const uid = `sone-accordion-item-${useId()}`;
   const value = valueProp ?? uid;
-  const open = root.isOpen(value);
-  const disabled = disabledProp || root.disabled;
-  const { toggle } = root;
-  const context = useMemo<AccordionItemContext>(
-    () => ({
-      open,
-      disabled,
-      triggerId: `${uid}-trigger`,
-      contentId: `${uid}-content`,
-      toggle: () => {
-        if (!disabled) toggle(value);
-      },
-    }),
-    [open, disabled, uid, toggle, value],
-  );
+  const item = useMemo(() => ({ value, disabled }), [value, disabled]);
   return (
-    <ITEM.Provider value={context}>
-      {createElement(as ?? "div", {
-        "data-slot": "accordion-item",
-        "data-state": state(open),
-        "data-disabled": flag(disabled),
-        ...rest,
-        className: cx("accordion-item", className as string | undefined),
-      })}
+    <ITEM.Provider value={item}>
+      {usePart(
+        accordionPrimitive,
+        "item",
+        item,
+        renderPart(as ?? "div", cx("accordion-item", className), rest),
+      )}
     </ITEM.Provider>
   );
 }
@@ -182,41 +131,39 @@ export function SoneAccordionTrigger({
   children,
   className,
   ...rest
-}: SoneAccordionTriggerProps): ReactElement {
+}: SoneAccordionTriggerProps): ReactElement | null {
   const item = useItem("SoneAccordionTrigger");
-  return createElement(
-    "sone-accordion-trigger",
+  const button = usePart(
+    accordionPrimitive,
+    "trigger",
+    item,
     {
-      "data-slot": "accordion-header",
-      role: "heading",
-      "aria-level": level,
-      "data-state": state(item.open),
-      ...rest,
-      className: cx("accordion-header", className),
+      className: "accordion-trigger",
+      children: (
+        <>
+          <span className="accordion-trigger-label">{children}</span>
+          {icon ?? (
+            <span
+              className="accordion-icon"
+              data-slot="accordion-trigger-icon"
+              aria-hidden="true"
+            >
+              <SoneIcon icon="chevron-down" />
+            </span>
+          )}
+        </>
+      ),
     },
-    <button
-      type="button"
-      className="accordion-trigger"
-      data-slot="accordion-trigger"
-      id={item.triggerId}
-      aria-controls={item.contentId}
-      aria-expanded={item.open}
-      data-state={state(item.open)}
-      data-disabled={flag(item.disabled)}
-      disabled={item.disabled}
-      onClick={item.toggle}
-    >
-      <span className="accordion-trigger-label">{children}</span>
-      {icon ?? (
-        <span
-          className="accordion-icon"
-          data-slot="accordion-trigger-icon"
-          aria-hidden="true"
-        >
-          <SoneIcon icon="chevron-down" />
-        </span>
-      )}
-    </button>,
+    "button",
+  );
+  return usePart(
+    accordionPrimitive,
+    "header",
+    { ...item, level },
+    renderPart("sone-accordion-trigger", cx("accordion-header", className), {
+      ...rest,
+      children: button,
+    }),
   );
 }
 
@@ -225,19 +172,16 @@ export function SoneAccordionContent<E extends ElementType = "div">({
   as,
   className,
   ...rest
-}: PolymorphicProps<E>): ReactElement {
+}: PolymorphicProps<E>): ReactElement | null {
   const item = useItem("SoneAccordionContent");
-  return createElement(as ?? "div", {
-    "data-slot": "accordion-content",
-    role: "region",
-    ...rest,
-    className: cx("accordion-content", className as string | undefined),
-    id: item.contentId,
-    "aria-labelledby": item.triggerId,
-    "data-state": state(item.open),
-    "data-disabled": flag(item.disabled),
-    hidden: !item.open,
-  });
+  // The trigger points at the content by the id the accordion makes.
+  const { id: _id, ...props } = rest as { id?: string };
+  return usePart(
+    accordionPrimitive,
+    "content",
+    item,
+    renderPart(as ?? "div", cx("accordion-content", className), props),
+  );
 }
 
 /** `[soneAccordionIcon]` — your own icon in place of the chevron (the trigger's `icon`). */
