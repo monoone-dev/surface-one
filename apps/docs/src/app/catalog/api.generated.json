@@ -13829,7 +13829,7 @@
         "kind": "directive",
         "selector": "[soneToggleGroup]",
         "exportAs": "",
-        "description": "`[soneToggleGroup]` — a set of toggle buttons; arrow keys move between them. Without `type`, each item takes its own `pressed`. With `type=\"single\"` or `\"multiple\"` the group presses the items that carry a `value`, two-way through `[(value)]`, and becomes one Tab stop (roving tabindex: the last focused item, else the first pressed one); items keep `aria-pressed`.",
+        "description": "`[soneToggleGroup]` — a set of toggle buttons; arrow keys move between them. Without `type`, each item takes its own `pressed`. With `type=\"single\"` or `\"multiple\"` the group presses the items that carry a `value`, two-way through `[(value)]`, and becomes one Tab stop (roving tabindex: the last focused item, else the first pressed one, else the first enabled one); items keep `aria-pressed`.",
         "file": "packages/angular/toggle-group/toggle-group.directive.ts",
         "inputs": [
           {

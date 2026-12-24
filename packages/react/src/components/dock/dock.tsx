@@ -2,24 +2,18 @@
 
 import {
   createContext,
-  createElement,
-  useCallback,
   useContext,
-  useLayoutEffect,
+  useId,
   useMemo,
-  useReducer,
-  useRef,
-  useState,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactNode,
   type Ref,
-  type RefObject,
   type ReactElement,
 } from "react";
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 
-import { inDocumentOrder } from "@surface-one/core";
+import { dockPrimitive } from "@surface-one/core/dock-primitive";
 
 import { useSoneMessages } from "../../context/messages";
 import {
@@ -29,6 +23,7 @@ import {
 } from "../../tooltip/tooltip";
 import { cx, definePart, flag } from "../../utils/part";
 import { mergeRefs } from "../../utils/refs";
+import { renderPart, type PartOwner } from "../../utils/ui-sdk";
 
 export type DockPosition = "top" | "bottom" | "left" | "right";
 export type DockAlign = "start" | "center" | "end";
@@ -42,26 +37,14 @@ const TOOLTIP_SIDE: Record<DockPosition, TooltipSide> = {
   right: "left",
 };
 
-/** One registered tool, as the dock sees it. */
-interface DockItemRef {
-  readonly el: RefObject<HTMLButtonElement | null>;
-  disabled: boolean;
-  active: boolean | undefined;
-}
-
-/** What a dock item reads from the dock it sits in (the Angular `SONE_DOCK`). */
+/** What a dock item reads from the dock it sits in, next to its UI SDK instance. */
 interface SoneDockContext {
   readonly orientation: "horizontal" | "vertical";
   readonly tooltipSide: TooltipSide;
-  /** The item that holds the dock's single Tab stop (`null` until the items mount). */
-  readonly tabStop: DockItemRef | null;
-  register(item: DockItemRef): () => void;
-  /** An item's `disabled` / `active` changed. */
-  changed(): void;
-  focused(item: DockItemRef): void;
 }
 
 const DockContext = createContext<SoneDockContext | null>(null);
+const STANDALONE = { standalone: true };
 
 export interface SoneDockProps extends HTMLAttributes<HTMLElement> {
   /** The edge it docks to. */
@@ -87,94 +70,32 @@ export function SoneDock({
   align = "center",
   size = "default",
   floating = true,
-  onKeyDown,
-  children,
   ...rest
 }: SoneDockProps): ReactElement {
   const m = useSoneMessages();
-  const items = useRef<DockItemRef[]>([]);
-  const [current, setCurrent] = useState<DockItemRef | null>(null);
-  const [version, bump] = useReducer((n: number) => n + 1, 0);
-
   const orientation =
     position === "left" || position === "right" ? "vertical" : "horizontal";
-
-  const enabled = (): DockItemRef[] =>
-    inDocumentOrder(items.current, (i) => i.el.current).filter(
-      (i) => !i.disabled,
-    );
-
-  // The last focused tool, else the active one, else the first.
-  const tabStop = useMemo<DockItemRef | null>(() => {
-    const list = enabled();
-    if (current && list.includes(current)) return current;
-    return list.find((i) => i.active) ?? list[0] ?? null;
-    // `version` stands for the registered items, which live in a ref.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, version]);
-
-  const register = useCallback((item: DockItemRef) => {
-    items.current = [...items.current, item];
-    bump();
-    return () => {
-      items.current = items.current.filter((i) => i !== item);
-      bump();
-    };
-  }, []);
-
+  const dock = usePrimitive(dockPrimitive, { orientation });
   const context = useMemo<SoneDockContext>(
-    () => ({
-      orientation,
-      tooltipSide: TOOLTIP_SIDE[position],
-      tabStop,
-      register,
-      changed: bump,
-      focused: setCurrent,
-    }),
-    [orientation, position, tabStop, register],
+    () => ({ orientation, tooltipSide: TOOLTIP_SIDE[position] }),
+    [orientation, position],
   );
-
-  const onKeydown = (e: KeyboardEvent<HTMLElement>): void => {
-    onKeyDown?.(e);
-    const vertical = orientation === "vertical";
-    const rtl =
-      !vertical &&
-      e.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
-    const prev = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
-    const next = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-    const list = enabled();
-    if (!list.length) return;
-    const at = list.findIndex((i) => i.el.current === e.target);
-    let to: number;
-    if (e.key === prev) to = at <= 0 ? list.length - 1 : at - 1;
-    else if (e.key === next) to = at === list.length - 1 ? 0 : at + 1;
-    else if (e.key === "Home") to = 0;
-    else if (e.key === "End") to = list.length - 1;
-    else return;
-    e.preventDefault();
-    const item = list[to]!;
-    setCurrent(item);
-    item.el.current?.focus();
-  };
-
   return (
     <DockContext.Provider value={context}>
-      {createElement(
-        "sone-dock",
-        {
-          "data-slot": "dock",
-          role: "toolbar",
+      {usePart(
+        dock,
+        "root",
+        {},
+        renderPart("sone-dock", rest.className, {
           "aria-label": m.dockLabel,
           "aria-orientation": orientation,
+          "data-orientation": orientation,
           "data-position": position,
           "data-align": align,
-          "data-orientation": orientation,
           "data-size": size,
           "data-floating": flag(floating),
           ...rest,
-          onKeyDown: onKeydown,
-        },
-        children,
+        }),
       )}
     </DockContext.Provider>
   );
@@ -192,13 +113,8 @@ export interface SoneDockItemProps extends ButtonHTMLAttributes<HTMLButtonElemen
   readonly ref?: Ref<HTMLButtonElement>;
 }
 
-/**
- * `button[soneDockItem]` — one tool of a dock: an icon button named by `label`,
- * which is also its tooltip (with the `shortcut`, if any). `active` makes it a
- * toggle (`aria-pressed`): the current drawing tool. Leave it unset for a plain
- * action (zoom, undo).
- */
-export function SoneDockItem({
+function DockItemPart({
+  owner,
   label,
   shortcut = null,
   active,
@@ -206,25 +122,17 @@ export function SoneDockItem({
   tooltipDisabled = false,
   tooltipAlign = "center",
   className,
-  onFocus,
   ref,
-  children,
   ...rest
-}: SoneDockItemProps): ReactElement {
+}: SoneDockItemProps & {
+  readonly owner: PartOwner<typeof dockPrimitive>;
+}): ReactElement | null {
   const dock = useContext(DockContext);
-  const el = useRef<HTMLButtonElement | null>(null);
-  const [item] = useState<DockItemRef>(() => ({ el, disabled, active }));
-
-  const register = dock?.register;
-  useLayoutEffect(() => register?.(item), [register, item]);
-  const changed = dock?.changed;
-  useLayoutEffect(() => {
-    if (item.disabled === disabled && item.active === active) return;
-    item.disabled = disabled;
-    item.active = active;
-    changed?.();
-  }, [item, disabled, active, changed]);
-
+  const value = useId();
+  const item = useMemo(
+    () => ({ value, active, disabled }),
+    [value, active, disabled],
+  );
   const tooltip = shortcut ? `${label} (${shortcut})` : label;
   const tooltipRef = useSoneTooltip<HTMLButtonElement>({
     text: tooltip,
@@ -233,33 +141,39 @@ export function SoneDockItem({
     disabled: tooltipDisabled,
   });
   const merged = useMemo(
-    () => mergeRefs<HTMLButtonElement>(el, tooltipRef, ref),
+    () => mergeRefs<HTMLButtonElement>(tooltipRef, ref),
     [tooltipRef, ref],
   );
+  return usePart(
+    owner,
+    "item",
+    item,
+    renderPart("button", cx("dock-item", className), {
+      "aria-label": label,
+      "aria-keyshortcuts": shortcut ?? undefined,
+      "data-tooltip": tooltip,
+      ...rest,
+      ref: merged,
+    }),
+  );
+}
 
-  const tabIndex = dock?.tabStop ? (dock.tabStop === item ? 0 : -1) : undefined;
+function LoneDockItem(props: SoneDockItemProps): ReactElement {
+  const own = usePrimitive(dockPrimitive, STANDALONE);
+  return <DockItemPart owner={own} {...props} />;
+}
 
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={active === undefined ? undefined : active}
-      aria-keyshortcuts={shortcut ?? undefined}
-      data-tooltip={tooltip}
-      data-active={flag(!!active)}
-      tabIndex={tabIndex}
-      disabled={disabled}
-      {...rest}
-      ref={merged}
-      className={cx("dock-item", className)}
-      data-slot="dock-item"
-      onFocus={(e) => {
-        onFocus?.(e);
-        if (dock) dock.focused(item);
-      }}
-    >
-      {children}
-    </button>
+/**
+ * `button[soneDockItem]` — one tool of a dock: an icon button named by `label`,
+ * which is also its tooltip (with the `shortcut`, if any). `active` makes it a
+ * toggle (`aria-pressed`): the current drawing tool. Leave it unset for a plain
+ * action (zoom, undo).
+ */
+export function SoneDockItem(props: SoneDockItemProps): ReactElement {
+  return useContext(DockContext) ? (
+    <DockItemPart owner={dockPrimitive} {...props} />
+  ) : (
+    <LoneDockItem {...props} />
   );
 }
 

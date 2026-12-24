@@ -1,40 +1,29 @@
 import {
-  computed,
   defineComponent,
   getCurrentInstance,
   inject,
-  onBeforeUnmount,
-  onMounted,
   provide,
-  ref,
-  shallowReactive,
-  shallowRef,
+  useId,
   type InjectionKey,
   type PropType,
-  type ShallowRef,
   type VNode,
 } from "vue";
+import { usePrimitive, type PrimitiveHandle } from "@ui-sdk/vue/primitive";
 
 import {
-  asProp,
-  definePart,
-  flag,
-  renderAs,
-  toElement,
-} from "../../utils/part";
+  choicePrimitive,
+  type ChoicePrimitive,
+} from "@surface-one/core/choice-card-primitive";
+
+import { asProp, definePart, renderAs } from "../../utils/part";
+import { partAttrs } from "../../utils/ui-sdk";
 import { flatten, hasPart } from "../../utils/vnodes";
 
 export type ChoiceOrientation = "vertical" | "horizontal";
 
-interface ChoiceCardEntry {
-  readonly el: ShallowRef<HTMLElement | null>;
-  readonly selected: () => boolean;
-}
-
 interface ChoiceGroupContext {
-  register(card: ChoiceCardEntry): void;
-  unregister(card: ChoiceCardEntry): void;
-  readonly tabStop: () => ChoiceCardEntry | undefined;
+  /** The UI SDK instance the cards render from. */
+  readonly group: PrimitiveHandle<ChoicePrimitive>;
   /** The tab stop among the cards the group's own slot renders, known while rendering. */
   readonly renderedStop: () => VNode | undefined;
 }
@@ -45,17 +34,6 @@ const CHOICE_GROUP: InjectionKey<ChoiceGroupContext> =
 /** A boolean prop as written in a template: `selected`, `:selected="true"` or `selected=""`. */
 const isOn = (value: unknown): boolean =>
   value === true || value === "" || value === "true";
-
-// Read from the DOM at event time on purpose: owners bind the native `disabled`
-// (or a disabled `<fieldset>` wraps the set).
-function isDisabled(el: HTMLElement | null): boolean {
-  return (
-    !!el &&
-    (el.matches(":disabled") || el.getAttribute("aria-disabled") === "true")
-  );
-}
-
-const KEYS = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"];
 
 /**
  * `[soneChoiceGroup]` — a `radiogroup` of choice cards: one Tab stop (the checked
@@ -71,67 +49,11 @@ export const SoneChoiceGroup = defineComponent({
     },
   },
   setup(props, { slots }) {
-    const cards = shallowReactive<ChoiceCardEntry[]>([]);
-    const inDomOrder = (): ChoiceCardEntry[] =>
-      [...cards].sort((a, b) =>
-        a.el.value && b.el.value
-          ? a.el.value.compareDocumentPosition(b.el.value) &
-            Node.DOCUMENT_POSITION_FOLLOWING
-            ? -1
-            : 1
-          : 0,
-      );
-    // The checked card, else the first ENABLED one — a disabled first card would
-    // leave the group with no reachable Tab stop.
-    const tabStop = computed(() => {
-      const all = inDomOrder();
-      return (
-        all.find((c) => c.selected()) ??
-        all.find((c) => !isDisabled(c.el.value)) ??
-        all[0]
-      );
-    });
+    const group = usePrimitive(choicePrimitive, () => ({
+      orientation: props.orientation,
+    }));
     let renderedStop: VNode | undefined;
-    provide(CHOICE_GROUP, {
-      register: (card) => void cards.push(card),
-      unregister: (card) => {
-        const i = cards.indexOf(card);
-        if (i >= 0) cards.splice(i, 1);
-      },
-      tabStop: () => tabStop.value,
-      renderedStop: () => renderedStop,
-    });
-
-    const onKeydown = (event: KeyboardEvent): void => {
-      if (!KEYS.includes(event.key)) return;
-      const enabled = inDomOrder().filter((c) => !isDisabled(c.el.value));
-      if (enabled.length === 0) return;
-      const current = enabled.findIndex(
-        (c) => !!c.el.value?.contains(event.target as Node),
-      );
-      let next: number;
-      switch (event.key) {
-        case "Home":
-          next = 0;
-          break;
-        case "End":
-          next = enabled.length - 1;
-          break;
-        case "ArrowDown":
-        case "ArrowRight":
-          next = current < 0 ? 0 : (current + 1) % enabled.length;
-          break;
-        default:
-          next =
-            current < 0
-              ? enabled.length - 1
-              : (current - 1 + enabled.length) % enabled.length;
-      }
-      event.preventDefault();
-      const target = enabled[next];
-      target?.el.value?.focus();
-      if (target && !target.selected()) target.el.value?.click();
-    };
+    provide(CHOICE_GROUP, { group, renderedStop: () => renderedStop });
 
     return () => {
       const children = slots.default?.() ?? [];
@@ -142,16 +64,9 @@ export const SoneChoiceGroup = defineComponent({
         own.find((v) => isOn(v.props?.["selected"])) ??
         own.find((v) => !isOn(v.props?.["disabled"])) ??
         own[0];
-      return renderAs(
-        props.as ?? "div",
-        {
-          role: "radiogroup",
-          "data-slot": "choice-group",
-          "aria-orientation": props.orientation ?? undefined,
-          onKeydown,
-        },
-        { default: () => children },
-      );
+      return renderAs(props.as ?? "div", group.slot("group"), {
+        default: () => children,
+      });
     };
   },
 });
@@ -171,43 +86,33 @@ export const SoneChoiceCard = defineComponent({
     },
   },
   setup(props, { slots, attrs }) {
-    const group = inject(CHOICE_GROUP, null);
-    const el = shallowRef<HTMLElement | null>(null);
-    const entry: ChoiceCardEntry = { el, selected: () => props.selected };
-    group?.register(entry);
-    onBeforeUnmount(() => group?.unregister(entry));
+    const context = inject(CHOICE_GROUP, null);
+    const group =
+      context?.group ??
+      usePrimitive(choicePrimitive, () => ({ standalone: true }));
+    const value = useId();
     const instance = getCurrentInstance();
-    const mounted = ref(false);
-    onMounted(() => (mounted.value = true));
-
-    const isTabStop = (): boolean => {
-      if (!group) return false;
-      // Until mounted (server render, hydration) the group's render-time answer;
-      // then the registered cards in DOM order, which also sees nested cards.
-      const stop = mounted.value ? undefined : group.renderedStop();
-      return stop ? stop === instance?.vnode : group.tabStop() === entry;
-    };
 
     return () => {
-      const role = group ? "radio" : (attrs["role"] as string | undefined);
-      const isRadio = role === "radio";
+      const role = context ? "radio" : (attrs["role"] as string | undefined);
       const children = slots.default?.() ?? [];
       return renderAs(
         props.as ?? "button",
-        {
-          ref: (r: unknown) => (el.value = toElement(r)),
-          class: "choice-card",
-          "data-slot": "choice-card",
-          role,
-          "data-state": props.selected ? "checked" : "unchecked",
-          "data-orientation": props.orientation,
-          "data-with-indicator": flag(
-            hasPart(flatten(children), SoneChoiceCardIndicator),
-          ),
-          "aria-checked": isRadio ? String(props.selected) : undefined,
-          "aria-pressed": isRadio ? undefined : String(props.selected),
-          tabindex: group ? (isTabStop() ? 0 : -1) : undefined,
-        },
+        partAttrs(
+          group,
+          "card",
+          {
+            value,
+            selected: props.selected,
+            orientation: props.orientation,
+            indicator: hasPart(flatten(children), SoneChoiceCardIndicator),
+            radio: role === "radio",
+            disabled: isOn(attrs["disabled"]),
+            // The server cannot see the page: the group's render-time answer.
+            first: !!context && context.renderedStop() === instance?.vnode,
+          },
+          { class: "choice-card" },
+        ),
         { default: () => children },
       );
     };

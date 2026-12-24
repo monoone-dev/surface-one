@@ -6,8 +6,11 @@ import {
   inject,
   input,
 } from "@angular/core";
+import { usePart, usePrimitive } from "@ui-sdk/angular/primitive";
+import { soneId } from "@surface-one/angular/core";
 import { SoneTooltipDirective } from "@surface-one/angular/tooltip";
 
+import { dockPrimitive } from "./dock.primitive";
 import { SONE_DOCK } from "./dock.tokens";
 
 /**
@@ -25,16 +28,9 @@ import { SONE_DOCK } from "./dock.tokens";
   ],
   host: {
     class: "dock-item",
-    "data-slot": "dock-item",
-    "[attr.type]": "'button'",
     "[attr.aria-label]": "label()",
-    "[attr.aria-pressed]": "active() === undefined ? null : !!active()",
     "[attr.aria-keyshortcuts]": "shortcut()",
     "[attr.data-tooltip]": "tooltip()",
-    "[attr.data-active]": "active() ? '' : null",
-    "[attr.tabindex]": "tabIndex()",
-    "[disabled]": "disabled()",
-    "(focus)": "dock?.focused(this)",
   },
 })
 export class SoneDockItemDirective {
@@ -54,9 +50,18 @@ export class SoneDockItemDirective {
     return key ? `${this.label()} (${key})` : this.label();
   });
 
-  readonly tabIndex = computed(() =>
-    this.dock ? (this.dock.tabStop() === this ? 0 : -1) : null,
-  );
+  constructor() {
+    const uid = soneId("sone-dock-item");
+    const handle =
+      this.dock?.handle ??
+      usePrimitive(dockPrimitive, () => ({ standalone: true }));
+    usePart(handle, "item", () => ({
+      value: uid,
+      active: this.active(),
+      disabled: this.disabled(),
+      first: this.dock ? this.dock.first() === this : undefined,
+    }));
+  }
 }
 
 /** A labelled run of related tools (`role="group"`). */

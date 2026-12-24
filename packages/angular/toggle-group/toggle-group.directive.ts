@@ -1,7 +1,5 @@
-import { DOCUMENT } from "@angular/common";
 import {
   Directive,
-  ElementRef,
   HostAttributeToken,
   booleanAttribute,
   computed,
@@ -9,9 +7,20 @@ import {
   input,
   model,
   numberAttribute,
-  signal,
 } from "@angular/core";
-import { rovingFocusTarget } from "@surface-one/angular/core";
+import {
+  usePart,
+  usePrimitive,
+  type PrimitiveHandle,
+} from "@ui-sdk/angular/primitive";
+import { soneId } from "@surface-one/angular/core";
+
+import {
+  tabsPrimitive,
+  toggleGroupPrimitive,
+  type TabsPrimitive,
+  type ToggleGroupPrimitive,
+} from "./toggle-group.primitive";
 
 export type ToggleVariant = "default" | "outline" | "dashed";
 export type ToggleSize = "sm" | "default" | "lg";
@@ -24,54 +33,27 @@ export type ToggleGroupValue = string | readonly string[] | null;
 const toList = (v: ToggleGroupValue | undefined): readonly string[] =>
   v == null ? [] : typeof v === "string" ? [v] : v;
 
-function moveFocus(
-  host: HTMLElement,
-  active: Element | null,
-  slot: string,
-  vertical: boolean,
-  e: KeyboardEvent,
-): void {
-  const items = Array.from(
-    host.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`),
-  ).filter(
-    (el) =>
-      !(el as HTMLButtonElement).disabled &&
-      el.getAttribute("aria-disabled") !== "true",
-  );
-  const at = items.indexOf(active as HTMLElement);
-  if (at < 0 || items.length < 2) return;
-  rovingFocusTarget(e, items, at, {
-    orientation: vertical ? "vertical" : "horizontal",
-    paging: false,
-  })?.focus();
-}
-
 /**
  * `[soneToggleGroup]` — a set of toggle buttons; arrow keys move between them.
  *
  * Without `type`, each item takes its own `pressed`. With `type="single"` or
  * `"multiple"` the group presses the items that carry a `value`, two-way through
  * `[(value)]`, and becomes one Tab stop (roving tabindex: the last focused item, else
- * the first pressed one); items keep `aria-pressed`.
+ * the first pressed one, else the first enabled one); items keep `aria-pressed`.
  */
 @Directive({
   selector: "[soneToggleGroup]",
   host: {
     class: "toggle-group",
-    "data-slot": "toggle-group",
     "[attr.role]": "roleOut()",
     "[attr.data-variant]": "variant()",
     "[attr.data-size]": "size()",
     "[attr.data-spacing]": "spacing()",
-    "[attr.data-orientation]": "orientation()",
     "[attr.data-stretch]": "stretch() ? '' : null",
     "[style.--toggle-group-spacing]": "spacing()",
-    "(keydown)": "onKeydown($event)",
   },
 })
 export class SoneToggleGroupDirective {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly doc = inject(DOCUMENT);
   readonly variant = input<ToggleVariant>("default");
   readonly size = input<ToggleSize>("default");
   readonly spacing = input(0, {
@@ -94,14 +76,21 @@ export class SoneToggleGroupDirective {
     () => this.authoredRole ?? (this.type() ? "group" : null),
   );
 
-  /** The value of the item that last had focus: the group's Tab stop. */
-  private readonly focusedValue = signal<string | null>(null);
+  /** @internal The UI SDK instance the items render from. */
+  readonly handle: PrimitiveHandle<ToggleGroupPrimitive> = usePrimitive(
+    toggleGroupPrimitive,
+    () => ({
+      value: this.value(),
+      onValueChange: (value) => this.value.set(value),
+      type: this.type(),
+      orientation: this.orientation(),
+      disabled: this.disabled(),
+    }),
+  );
 
-  /** The item value that takes `tabindex="0"`, or `null` (every item in the Tab order). */
-  readonly tabStop = computed<string | null>(() => {
-    if (!this.type()) return null;
-    return this.focusedValue() ?? toList(this.value())[0] ?? null;
-  });
+  constructor() {
+    usePart(this.handle, "root");
+  }
 
   isOn(value: string): boolean {
     return toList(this.value()).includes(value);
@@ -117,20 +106,6 @@ export class SoneToggleGroupDirective {
       this.value.set(on ? null : value);
     }
   }
-
-  focused(value: string | null): void {
-    if (value !== null) this.focusedValue.set(value);
-  }
-
-  protected onKeydown(e: KeyboardEvent): void {
-    moveFocus(
-      this.host.nativeElement,
-      this.doc.activeElement,
-      "toggle-group-item",
-      this.orientation() === "vertical",
-      e,
-    );
-  }
 }
 
 /** `[soneToggleGroupItem]` — takes its variant, size and (with a `value` in a typed group) pressed state from the group. */
@@ -138,52 +113,31 @@ export class SoneToggleGroupDirective {
   selector: "[soneToggleGroupItem]",
   host: {
     class: "toggle",
-    "data-slot": "toggle-group-item",
-    "[attr.data-variant]": "variantOut()",
-    "[attr.data-size]": "sizeOut()",
-    "[attr.data-state]": "on() ? 'on' : 'off'",
-    "[attr.aria-pressed]": "on()",
-    "[attr.disabled]": "isDisabled() ? '' : null",
-    "[attr.tabindex]": "tabIndex()",
-    "(click)": "onClick()",
-    "(focus)": "group?.focused(value())",
+    "[attr.data-variant]": "group?.variant() ?? 'default'",
+    "[attr.data-size]": "group?.size() ?? 'default'",
   },
 })
 export class SoneToggleGroupItemDirective {
   protected readonly group = inject(SoneToggleGroupDirective, {
     optional: true,
   });
+  private readonly uid = soneId("sone-toggle-group-item");
   readonly pressed = input(false, { transform: booleanAttribute });
   /** Its value in a group with `type`: the group presses it. */
   readonly value = input<string | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** Pressed by the group (a typed group and a `value`), else by `pressed`. */
-  protected readonly on = computed(() => {
-    const value = this.value();
-    return this.group?.type() && value !== null
-      ? this.group.isOn(value)
-      : this.pressed();
-  });
-  protected readonly isDisabled = computed(
-    () => this.disabled() || !!this.group?.disabled(),
-  );
-  protected readonly tabIndex = computed(() => {
-    const stop = this.group?.tabStop() ?? null;
-    if (stop === null) return null;
-    return this.value() === stop ? 0 : -1;
-  });
-
-  protected onClick(): void {
-    const value = this.value();
-    if (this.group?.type() && value !== null && !this.isDisabled()) {
-      this.group.toggle(value);
-    }
+  constructor() {
+    // Outside a group the item is one of its own: no `type`, so `pressed` decides.
+    const handle =
+      this.group?.handle ?? usePrimitive(toggleGroupPrimitive, () => ({}));
+    usePart(handle, "item", () => ({
+      value: this.value() ?? this.uid,
+      unnamed: this.value() === null,
+      pressed: this.pressed(),
+      disabled: this.disabled(),
+    }));
   }
-  protected readonly variantOut = computed(
-    () => this.group?.variant() ?? "default",
-  );
-  protected readonly sizeOut = computed(() => this.group?.size() ?? "default");
 }
 
 @Directive({
@@ -209,18 +163,13 @@ export type TabsVariant = "default" | "line";
   selector: "[soneTabsList]",
   host: {
     class: "tabs-list",
-    "data-slot": "tabs-list",
     "[attr.data-variant]": "variant()",
-    "[attr.data-orientation]": "orientation()",
     "[attr.data-stretch]": "stretch() ? '' : null",
     "[attr.aria-orientation]":
       "isTablist && orientation() === 'vertical' ? 'vertical' : null",
-    "(keydown)": "onKeydown($event)",
   },
 })
 export class SoneTabsListDirective {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly doc = inject(DOCUMENT);
   /** `aria-orientation` is only valid on a real `role="tablist"`. */
   protected readonly isTablist =
     inject(new HostAttributeToken("role"), { optional: true }) === "tablist";
@@ -229,14 +178,14 @@ export class SoneTabsListDirective {
   /** Fill the container's width, every trigger an equal share. */
   readonly stretch = input(false, { transform: booleanAttribute });
 
-  protected onKeydown(e: KeyboardEvent): void {
-    moveFocus(
-      this.host.nativeElement,
-      this.doc.activeElement,
-      "tabs-trigger",
-      this.orientation() === "vertical",
-      e,
-    );
+  /** @internal The UI SDK instance the triggers render from. */
+  readonly handle: PrimitiveHandle<TabsPrimitive> = usePrimitive(
+    tabsPrimitive,
+    () => ({ orientation: this.orientation() }),
+  );
+
+  constructor() {
+    usePart(this.handle, "list");
   }
 }
 
@@ -244,20 +193,26 @@ export class SoneTabsListDirective {
   selector: "[soneTabsTrigger]",
   host: {
     class: "tabs-trigger",
-    "data-slot": "tabs-trigger",
-    "[attr.data-state]": "active() ? 'active' : 'inactive'",
-    "[attr.aria-selected]": "isTab ? active() : null",
-    // A tablist is one Tab stop (WAI-ARIA Tabs): the active tab; arrows move between tabs.
-    "[attr.tabindex]": "isTab ? (active() ? 0 : -1) : null",
-    "[attr.aria-pressed]": "isTab ? null : active()",
     "[attr.data-icon]": "icon() ? '' : null",
   },
 })
 export class SoneTabsTriggerDirective {
+  private readonly uid = soneId("sone-tabs-trigger");
   protected readonly isTab =
     inject(new HostAttributeToken("role"), { optional: true }) === "tab";
   readonly active = input(false, { transform: booleanAttribute });
   readonly icon = input(false, { transform: booleanAttribute });
+
+  constructor() {
+    const list = inject(SoneTabsListDirective, { optional: true });
+    const handle =
+      list?.handle ?? usePrimitive(tabsPrimitive, () => ({ standalone: true }));
+    usePart(handle, "trigger", () => ({
+      value: this.uid,
+      active: this.active(),
+      tab: this.isTab,
+    }));
+  }
 }
 
 export const SONE_TOGGLE_PARTS = [

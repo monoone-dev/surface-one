@@ -1,17 +1,23 @@
 import {
-  computed,
   defineComponent,
   inject,
   provide,
-  ref,
+  useId,
   type InjectionKey,
   type PropType,
 } from "vue";
+import { usePrimitive, type PrimitiveHandle } from "@ui-sdk/vue/primitive";
 
-import { moveGroupFocus } from "@surface-one/core";
+import {
+  tabsPrimitive,
+  toggleGroupPrimitive,
+  type TabsPrimitive,
+  type ToggleGroupPrimitive,
+} from "@surface-one/core/toggle-group-primitive";
 
 import { useModel } from "../../utils/model";
 import { asProp, renderAs, flag } from "../../utils/part";
+import { partAttrs } from "../../utils/ui-sdk";
 
 export type ToggleVariant = "default" | "outline" | "dashed";
 export type ToggleSize = "sm" | "default" | "lg";
@@ -22,22 +28,17 @@ export type ToggleGroupType = "single" | "multiple";
 /** The group's value: the pressed item's value (`single`) or the pressed values (`multiple`). */
 export type ToggleGroupValue = string | readonly string[] | null;
 
-const toList = (v: ToggleGroupValue | undefined): readonly string[] =>
-  v == null ? [] : typeof v === "string" ? [v] : v;
-
 interface ToggleGroupContext {
   readonly variant: () => ToggleVariant;
   readonly size: () => ToggleSize;
-  readonly type: () => ToggleGroupType | null;
-  readonly disabled: () => boolean;
-  readonly tabStop: () => string | null;
-  readonly isOn: (value: string) => boolean;
-  readonly toggle: (value: string) => void;
-  readonly focused: (value: string) => void;
+  /** The UI SDK instance the items render from. */
+  readonly group: PrimitiveHandle<ToggleGroupPrimitive>;
 }
 
 const TOGGLE_GROUP: InjectionKey<ToggleGroupContext> =
   Symbol("SoneToggleGroup");
+const TABS_LIST: InjectionKey<PrimitiveHandle<TabsPrimitive>> =
+  Symbol("SoneTabsList");
 
 const variantProp = {
   type: String as PropType<ToggleVariant>,
@@ -89,52 +90,35 @@ export const SoneToggleGroup = defineComponent({
       () => props.modelValue,
       (v) => emit("update:modelValue", v),
     );
-    const focusedValue = ref<string | null>(null);
-    const isOn = (v: string): boolean => toList(value.value).includes(v);
+    const group = usePrimitive(toggleGroupPrimitive, () => ({
+      value: value.value,
+      onValueChange: (next) => value.set(next),
+      type: props.type,
+      orientation: props.orientation,
+      disabled: props.disabled,
+    }));
     provide(TOGGLE_GROUP, {
       variant: () => props.variant,
       size: () => props.size,
-      type: () => props.type,
-      disabled: () => props.disabled,
-      tabStop: () =>
-        props.type
-          ? (focusedValue.value ?? toList(value.value)[0] ?? null)
-          : null,
-      isOn,
-      toggle: (v) => {
-        if (props.disabled) return;
-        const on = isOn(v);
-        if (props.type === "multiple") {
-          const list = toList(value.value);
-          value.set(on ? list.filter((x) => x !== v) : [...list, v]);
-        } else {
-          value.set(on ? null : v);
-        }
-      },
-      focused: (v) => (focusedValue.value = v),
+      group,
     });
-    const onKeydown = (e: KeyboardEvent): void =>
-      moveGroupFocus(
-        e.currentTarget as HTMLElement,
-        "toggle-group-item",
-        props.orientation === "vertical",
-        e,
-      );
     return () =>
       renderAs(
         props.as ?? "div",
-        {
-          class: "toggle-group",
-          "data-slot": "toggle-group",
-          "data-variant": props.variant,
-          "data-size": props.size,
-          "data-spacing": props.spacing,
-          "data-orientation": props.orientation,
-          "data-stretch": flag(props.stretch),
-          role: attrs["role"] ?? (props.type ? "group" : undefined),
-          style: { "--toggle-group-spacing": props.spacing },
-          onKeydown,
-        },
+        partAttrs(
+          group,
+          "root",
+          {},
+          {
+            class: "toggle-group",
+            "data-variant": props.variant,
+            "data-size": props.size,
+            "data-spacing": props.spacing,
+            "data-stretch": flag(props.stretch),
+            role: attrs["role"] ?? (props.type ? "group" : undefined),
+            style: { "--toggle-group-spacing": props.spacing },
+          },
+        ),
         slots,
       );
   },
@@ -154,39 +138,29 @@ export const SoneToggleGroupItem = defineComponent({
     disabled: { type: Boolean, default: false },
   },
   setup(props, { slots }) {
-    const group = inject(TOGGLE_GROUP, null);
-    const variant = computed(() => group?.variant() ?? "default");
-    const size = computed(() => group?.size() ?? "default");
-    const grouped = computed(() => !!group?.type() && props.value !== null);
-    const on = computed(() =>
-      grouped.value && group ? group.isOn(props.value!) : props.pressed,
-    );
-    const disabled = computed(
-      () => props.disabled || (group?.disabled() ?? false),
-    );
-    const tabindex = computed(() => {
-      const stop = group?.tabStop() ?? null;
-      return stop === null ? undefined : props.value === stop ? 0 : -1;
-    });
+    const context = inject(TOGGLE_GROUP, null);
+    // Outside a group the item is one of its own: no `type`, so `pressed` decides.
+    const group =
+      context?.group ?? usePrimitive(toggleGroupPrimitive, () => ({}));
+    const uid = useId();
     return () =>
       renderAs(
         props.as ?? "button",
-        {
-          class: "toggle",
-          "data-slot": "toggle-group-item",
-          "data-variant": variant.value,
-          "data-size": size.value,
-          "data-state": on.value ? "on" : "off",
-          "aria-pressed": String(on.value),
-          disabled: disabled.value || undefined,
-          tabindex: tabindex.value,
-          onClick: () => {
-            if (grouped.value && !disabled.value) group?.toggle(props.value!);
+        partAttrs(
+          group,
+          "item",
+          {
+            value: props.value ?? uid,
+            unnamed: props.value === null,
+            pressed: props.pressed,
+            disabled: props.disabled,
           },
-          onFocus: () => {
-            if (props.value !== null) group?.focused(props.value);
+          {
+            class: "toggle",
+            "data-variant": context?.variant() ?? "default",
+            "data-size": context?.size() ?? "default",
           },
-        },
+        ),
         slots,
       );
   },
@@ -232,29 +206,28 @@ export const SoneTabsList = defineComponent({
     stretch: { type: Boolean, default: false },
   },
   setup(props, { slots, attrs }) {
-    const onKeydown = (e: KeyboardEvent): void =>
-      moveGroupFocus(
-        e.currentTarget as HTMLElement,
-        "tabs-trigger",
-        props.orientation === "vertical",
-        e,
-      );
+    const list = usePrimitive(tabsPrimitive, () => ({
+      orientation: props.orientation,
+    }));
+    provide(TABS_LIST, list);
     return () => {
       const isTablist = attrs["role"] === "tablist";
       return renderAs(
         props.as ?? "div",
-        {
-          class: "tabs-list",
-          "data-slot": "tabs-list",
-          "data-variant": props.variant,
-          "data-orientation": props.orientation,
-          "data-stretch": flag(props.stretch),
-          "aria-orientation":
-            isTablist && props.orientation === "vertical"
-              ? "vertical"
-              : undefined,
-          onKeydown,
-        },
+        partAttrs(
+          list,
+          "list",
+          {},
+          {
+            class: "tabs-list",
+            "data-variant": props.variant,
+            "data-stretch": flag(props.stretch),
+            "aria-orientation":
+              isTablist && props.orientation === "vertical"
+                ? "vertical"
+                : undefined,
+          },
+        ),
         slots,
       );
     };
@@ -270,22 +243,20 @@ export const SoneTabsTrigger = defineComponent({
     icon: { type: Boolean, default: false },
   },
   setup(props, { slots, attrs }) {
-    return () => {
-      const isTab = attrs["role"] === "tab";
-      return renderAs(
+    const list =
+      inject(TABS_LIST, null) ??
+      usePrimitive(tabsPrimitive, () => ({ standalone: true }));
+    const value = useId();
+    return () =>
+      renderAs(
         props.as ?? "button",
-        {
-          class: "tabs-trigger",
-          "data-slot": "tabs-trigger",
-          "data-state": props.active ? "active" : "inactive",
-          "aria-selected": isTab ? String(props.active) : undefined,
-          // A tablist is one Tab stop (WAI-ARIA Tabs): the active tab; arrows move between tabs.
-          tabindex: isTab ? (props.active ? 0 : -1) : undefined,
-          "aria-pressed": isTab ? undefined : String(props.active),
-          "data-icon": flag(props.icon),
-        },
+        partAttrs(
+          list,
+          "trigger",
+          { value, active: props.active, tab: attrs["role"] === "tab" },
+          { class: "tabs-trigger", "data-icon": flag(props.icon) },
+        ),
         slots,
       );
-    };
   },
 });

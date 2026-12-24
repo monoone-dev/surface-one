@@ -3,17 +3,19 @@ import {
   defineComponent,
   h,
   inject,
-  onBeforeUnmount,
+  onMounted,
   provide,
-  ref,
-  shallowRef,
+  useId,
   withDirectives,
   type InjectionKey,
   type PropType,
-  type Ref,
 } from "vue";
+import { usePrimitive, type PrimitiveHandle } from "@ui-sdk/vue/primitive";
 
-import { inDocumentOrder } from "@surface-one/core";
+import {
+  dockPrimitive,
+  type DockPrimitive,
+} from "@surface-one/core/dock-primitive";
 
 import { useSoneMessages } from "../../composables/messages";
 import {
@@ -22,6 +24,7 @@ import {
   type TooltipSide,
 } from "../../directives/tooltip";
 import { definePart, flag } from "../../utils/part";
+import { partAttrs } from "../../utils/ui-sdk";
 
 export type DockPosition = "top" | "bottom" | "left" | "right";
 export type DockAlign = "start" | "center" | "end";
@@ -35,22 +38,12 @@ const TOOLTIP_SIDE: Record<DockPosition, TooltipSide> = {
   right: "left",
 };
 
-/** One registered tool, as the dock sees it. */
-interface DockItemRef {
-  readonly el: Ref<HTMLButtonElement | null>;
-  readonly disabled: () => boolean;
-  readonly active: () => boolean | undefined;
-}
-
 /** What a dock item reads from the dock it sits in (the Angular `SONE_DOCK`). */
 interface SoneDockContext {
   readonly orientation: () => "horizontal" | "vertical";
   readonly tooltipSide: () => TooltipSide;
-  /** The item that holds the dock's single Tab stop. */
-  readonly tabStop: () => DockItemRef | null;
-  register(item: DockItemRef): void;
-  unregister(item: DockItemRef): void;
-  focused(item: DockItemRef): void;
+  /** The UI SDK instance the tools render from. */
+  readonly dock: PrimitiveHandle<DockPrimitive>;
 }
 
 const SONE_DOCK: InjectionKey<SoneDockContext> = Symbol("SoneDock");
@@ -76,77 +69,40 @@ export const SoneDock = defineComponent({
   },
   setup(props, { slots }) {
     const messages = useSoneMessages();
-    const items = shallowRef<readonly DockItemRef[]>([]);
-    const current = shallowRef<DockItemRef | null>(null);
-
-    const orientation = computed(() =>
+    const orientation = computed<"horizontal" | "vertical">(() =>
       props.position === "left" || props.position === "right"
         ? "vertical"
         : "horizontal",
     );
 
-    const enabled = (): DockItemRef[] =>
-      inDocumentOrder(items.value, (i) => i.el.value).filter(
-        (i) => !i.disabled(),
-      );
-
-    /** The last focused tool, else the active one, else the first. */
-    const tabStop = computed<DockItemRef | null>(() => {
-      const list = enabled();
-      const at = current.value;
-      if (at && list.includes(at)) return at;
-      return list.find((i) => i.active()) ?? list[0] ?? null;
-    });
-
+    const dock = usePrimitive(dockPrimitive, () => ({
+      orientation: orientation.value,
+    }));
+    // The server renders the first tool as the Tab stop; the active one takes it at once.
+    onMounted(() => dock.api.roving.check());
     provide(SONE_DOCK, {
       orientation: () => orientation.value,
       tooltipSide: () => TOOLTIP_SIDE[props.position],
-      tabStop: () => tabStop.value,
-      register: (item) => (items.value = [...items.value, item]),
-      unregister: (item) =>
-        (items.value = items.value.filter((i) => i !== item)),
-      focused: (item) => (current.value = item),
+      dock,
     });
-
-    const onKeydown = (e: KeyboardEvent): void => {
-      const vertical = orientation.value === "vertical";
-      const rtl =
-        !vertical &&
-        (e.currentTarget as HTMLElement)
-          .closest("[dir]")
-          ?.getAttribute("dir") === "rtl";
-      const prev = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
-      const next = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-      const list = enabled();
-      if (!list.length) return;
-      const at = list.findIndex((i) => i.el.value === e.target);
-      let to: number;
-      if (e.key === prev) to = at <= 0 ? list.length - 1 : at - 1;
-      else if (e.key === next) to = at === list.length - 1 ? 0 : at + 1;
-      else if (e.key === "Home") to = 0;
-      else if (e.key === "End") to = list.length - 1;
-      else return;
-      e.preventDefault();
-      const item = list[to]!;
-      current.value = item;
-      item.el.value?.focus();
-    };
 
     return () =>
       h(
         "sone-dock",
-        {
-          "data-slot": "dock",
-          role: "toolbar",
-          "aria-label": props.ariaLabel ?? messages.value.dockLabel,
-          "aria-orientation": orientation.value,
-          "data-position": props.position,
-          "data-align": props.align,
-          "data-orientation": orientation.value,
-          "data-size": props.size,
-          "data-floating": flag(props.floating),
-          onKeydown,
-        },
+        partAttrs(
+          dock,
+          "root",
+          {},
+          {
+            "aria-label": props.ariaLabel ?? messages.value.dockLabel,
+            "aria-orientation": orientation.value,
+            "data-position": props.position,
+            "data-align": props.align,
+            "data-orientation": orientation.value,
+            "data-size": props.size,
+            "data-floating": flag(props.floating),
+          },
+        ),
         slots.default?.(),
       );
   },
@@ -178,15 +134,11 @@ export const SoneDockItem = defineComponent({
     },
   },
   setup(props, { slots }) {
-    const dock = inject(SONE_DOCK, null);
-    const el = ref<HTMLButtonElement | null>(null);
-    const item: DockItemRef = {
-      el,
-      disabled: () => props.disabled,
-      active: () => props.active,
-    };
-    dock?.register(item);
-    onBeforeUnmount(() => dock?.unregister(item));
+    const context = inject(SONE_DOCK, null);
+    const dock =
+      context?.dock ??
+      usePrimitive(dockPrimitive, () => ({ standalone: true }));
+    const value = useId();
 
     const tooltip = computed(() =>
       props.shortcut ? `${props.label} (${props.shortcut})` : props.label,
@@ -196,21 +148,17 @@ export const SoneDockItem = defineComponent({
       withDirectives(
         h(
           "button",
-          {
-            ref: el,
-            class: "dock-item",
-            "data-slot": "dock-item",
-            type: "button",
-            "aria-label": props.label,
-            "aria-pressed":
-              props.active === undefined ? undefined : String(!!props.active),
-            "aria-keyshortcuts": props.shortcut ?? undefined,
-            "data-tooltip": tooltip.value,
-            "data-active": flag(!!props.active),
-            tabindex: dock ? (dock.tabStop() === item ? 0 : -1) : undefined,
-            disabled: props.disabled,
-            onFocus: () => dock?.focused(item),
-          },
+          partAttrs(
+            dock,
+            "item",
+            { value, active: props.active, disabled: props.disabled },
+            {
+              class: "dock-item",
+              "aria-label": props.label,
+              "aria-keyshortcuts": props.shortcut ?? undefined,
+              "data-tooltip": tooltip.value,
+            },
+          ),
           slots.default?.(),
         ),
         [
@@ -218,7 +166,7 @@ export const SoneDockItem = defineComponent({
             vSoneTooltip,
             {
               text: tooltip.value,
-              side: dock?.tooltipSide() ?? "bottom",
+              side: context?.tooltipSide() ?? "bottom",
               align: props.tooltipAlign,
               disabled: props.tooltipDisabled,
             },
