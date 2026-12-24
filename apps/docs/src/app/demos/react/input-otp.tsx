@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  SONE_OTP_ALPHANUMERIC,
   SoneField,
   SoneFieldDescription,
   SoneFieldError,
@@ -31,6 +32,16 @@ export default function InputOtpDemo() {
       <SoneField>
         <SoneFieldLabel htmlFor="demo-otp-2fa">Authenticator code</SoneFieldLabel>
         <SoneInputOtp inputId="demo-otp-2fa" disabled />
+      </SoneField>
+      <SoneField>
+        <SoneFieldLabel htmlFor="demo-otp-invite">Invite code</SoneFieldLabel>
+        <SoneInputOtp
+          inputId="demo-otp-invite"
+          length={8}
+          groups={[4, 4]}
+          pattern={SONE_OTP_ALPHANUMERIC}
+        />
+        <SoneFieldDescription>Paste it with or without the dash, such as k7m2-pq9x.</SoneFieldDescription>
       </SoneField>
     </div>
   );

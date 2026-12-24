@@ -356,7 +356,7 @@ Copy a value to the clipboard with a brief “Copied” confirmation that screen
 
 A one-time code input: one real field drawn as separate slots, so paste, autofill and screen readers just work.
 
-- Import: `import { SoneInputOtp } from "@surface-one/react";`
+- Import: `import { SONE_OTP_ALPHANUMERIC, SoneInputOtp } from "@surface-one/react";`
 - Docs: https://monoone.dev/surface-one/components/input-otp/
 
 ### Password Input

@@ -249,7 +249,6 @@ export function SoneInputOtp({
         spellCheck={false}
         {...control}
         value={chars.join("")}
-        maxLength={size}
         editable={!disabled}
         keyboardType={numeric ? "number-pad" : "default"}
         inputMode={numeric ? "numeric" : "text"}
@@ -260,10 +259,11 @@ export function SoneInputOtp({
         aria-label={label}
         accessibilityHint={hint}
         aria-disabled={disabled || undefined}
+        // No `maxLength`: it would cut a pasted `k7m2-pq9x` before the dash is dropped.
         onChangeText={(raw) => {
           const v = cleanOtp(raw, charTest, size);
           setValue(v);
-          if (v.length === size) onComplete?.(v);
+          if (v.length === size && v !== chars.join("")) onComplete?.(v);
         }}
         onFocus={(e) => {
           setFocused(true);

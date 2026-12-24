@@ -22,7 +22,7 @@ const meta: Meta<SoneInputOtpComponent> = {
           "screen readers see a plain text field; the slots only draw it. `length` (6), `pattern` (one " +
           "character: `SONE_OTP_DIGITS` by default, `SONE_OTP_ALPHANUMERIC`, any RegExp), `groups` (`[3, 3]` → a " +
           "separator between groups), `disabled`, `invalid`, `ariaLabel` / `inputId` for the label. " +
-          "`(complete)` fires with the code once every slot is filled by the user; `focus()` focuses it." +
+          "A pasted code loses its separators first (`k7m2-pq9x` fills eight slots). `(complete)` fires with the code once every slot is filled by the user; `focus()` focuses it." +
           "\n\n**Reference**\n" +
           "- spartan/ui — [https://spartan.ng/components/input-otp](https://spartan.ng/components/input-otp)\n" +
           "- shadcn/ui — [https://ui.shadcn.com/docs/components/input-otp](https://ui.shadcn.com/docs/components/input-otp)",

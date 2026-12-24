@@ -7,6 +7,7 @@ import {
   otpInputMode,
   otpLayout,
   otpSize,
+  pasteOtp,
 } from "@surface-one/core";
 
 export { SONE_OTP_ALPHANUMERIC, SONE_OTP_DIGITS } from "@surface-one/core";
@@ -84,6 +85,12 @@ export const SoneInputOtp = defineComponent({
       caretToEnd();
       if (v.length === size.value) emit("complete", v);
     };
+    const onPaste = (e: ClipboardEvent): void => {
+      const el = field.value;
+      if (!el || e.defaultPrevented) return;
+      const text = e.clipboardData?.getData("text") ?? "";
+      if (pasteOtp(el, text, charTest.value, size.value)) e.preventDefault();
+    };
     expose({ focus: () => field.value?.focus() });
 
     return () => {
@@ -119,6 +126,7 @@ export const SoneInputOtp = defineComponent({
             "aria-describedby": props.ariaDescribedby ?? undefined,
             "aria-invalid": props.invalid ? "true" : undefined,
             onInput,
+            onPaste: [control["onPaste"], onPaste].flat().filter(Boolean),
             onFocus: () => {
               focused.value = true;
               caretToEnd();
