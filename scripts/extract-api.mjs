@@ -200,6 +200,10 @@ function allMembers(dec) {
 const isAbstract = (node) =>
   !!node.modifiers?.some((m) => m.kind === ts.SyntaxKind.AbstractKeyword);
 
+/** `@internal` on the class: a part of a component's own template, not of the entry point. */
+const isInternal = (node) =>
+  ts.getJSDocTags(node).some((tag) => tag.tagName.text === "internal");
+
 const entries = {};
 for (const entry of readdirSync(lib).sort()) {
   const dir = join(lib, entry);
@@ -217,7 +221,8 @@ for (const entry of readdirSync(lib).sort()) {
       continue;
     }
     for (const dec of angularDeclarations(file)) {
-      if (!dec.exported || isAbstract(dec.node)) continue;
+      if (!dec.exported || isAbstract(dec.node) || isInternal(dec.node))
+        continue;
       const { inputs, outputs } = allMembers(dec);
       symbols.push({
         name: dec.name,

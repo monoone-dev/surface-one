@@ -44,6 +44,8 @@ export type TabStripKeyAction =
 /**
  * ←/→ (wrapping), Home and End move to a tab and select it; Delete, or ⌘W / Ctrl+W, closes
  * the focused one when the strip is closable. Anything else: null (let the key through).
+ *
+ * @deprecated The tab strip answers its keys through UI SDK now; kept for code that imports it.
  */
 export function tabStripKeyAction(
   event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey">,

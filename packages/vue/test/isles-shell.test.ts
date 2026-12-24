@@ -62,10 +62,10 @@ describe("SoneTabStrip", () => {
       '<div class="tab-strip-tabs" data-slot="tab-strip-list" role="tablist" aria-label="Tabs">',
     );
     expect(out).toContain(
-      'id="doc-tab-b" aria-selected="true" aria-controls="doc-b" tabindex="0"',
+      'aria-selected="true" tabindex="0" id="doc-tab-b" aria-controls="doc-b"',
     );
     expect(out).toContain(
-      'id="doc-tab-a" aria-selected="false" aria-controls="doc-a" tabindex="-1"',
+      'aria-selected="false" tabindex="-1" id="doc-tab-a" aria-controls="doc-a"',
     );
     expect(out).toContain('<span class="sr-only">, running</span>');
     expect(out).toContain('aria-label="Close Beta"');

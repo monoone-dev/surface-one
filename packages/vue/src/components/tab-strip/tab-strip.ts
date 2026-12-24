@@ -1,16 +1,18 @@
-import { defineComponent, h, nextTick, ref, type PropType } from "vue";
+import { defineComponent, h, type PropType } from "vue";
+import { usePrimitive } from "@ui-sdk/vue/primitive";
 
 import {
-  tabStripKeyAction,
   tabStripPanelId,
   tabStripTabId,
   tabStripTabIndex,
   type TabStripTab,
 } from "@surface-one/core";
+import { tabStripPrimitive } from "@surface-one/core/tab-strip-primitive";
 
 import { useSoneMessages } from "../../composables/messages";
 import { useModel } from "../../utils/model";
 import { definePart } from "../../utils/part";
+import { partAttrs } from "../../utils/ui-sdk";
 import { SoneIcon } from "../icon/icon";
 
 export type { TabStripStatus, TabStripTab } from "@surface-one/core";
@@ -56,36 +58,14 @@ export const SoneTabStrip = defineComponent({
       () => props.active,
       (v) => emit("update:active", v as string),
     );
-    const root = ref<HTMLElement | null>(null);
-    const focus = (id: string): void => {
-      root.value
-        ?.querySelector<HTMLElement>(
-          `#${CSS.escape(tabStripTabId(props.panelIdPrefix, id))}`,
-        )
-        ?.focus();
-    };
-    const onKeydown = (event: KeyboardEvent, index: number): void => {
-      const action = tabStripKeyAction(
-        event,
-        props.tabs,
-        index,
-        props.closable,
-      );
-      if (!action) return;
-      event.preventDefault();
-      if (action.kind === "move") {
-        active.set(action.id);
-        void nextTick(() => focus(action.id));
-      } else {
-        emit("close", action.id);
-        const next = action.next;
-        if (next) requestAnimationFrame(() => focus(next));
-      }
-    };
+    const strip = usePrimitive(tabStripPrimitive, () => ({
+      closable: props.closable,
+      onClose: (id: string) => emit("close", id),
+    }));
 
     return () => {
       const m = messages.value;
-      return h("sone-tab-strip", { ref: root, "data-slot": "tab-strip" }, [
+      return h("sone-tab-strip", { "data-slot": "tab-strip" }, [
         h(
           "div",
           {
@@ -108,21 +88,25 @@ export const SoneTabStrip = defineComponent({
               [
                 h(
                   "button",
-                  {
-                    type: "button",
-                    role: "tab",
-                    class: "tab-strip-trigger",
-                    "data-slot": "tab-strip-trigger",
-                    id: tabStripTabId(props.panelIdPrefix, tab.id),
-                    "aria-selected": selected ? "true" : "false",
-                    "aria-controls": tabStripPanelId(
-                      props.panelIdPrefix,
-                      tab.id,
-                    ),
-                    tabindex: tabStripTabIndex(props.tabs, active.value, i),
-                    onClick: () => active.set(tab.id),
-                    onKeydown: (e: KeyboardEvent) => onKeydown(e, i),
-                  },
+                  partAttrs(
+                    strip,
+                    "trigger",
+                    {
+                      value: tab.id,
+                      selected,
+                      first:
+                        tabStripTabIndex(props.tabs, active.value, i) === 0,
+                    },
+                    {
+                      class: "tab-strip-trigger",
+                      id: tabStripTabId(props.panelIdPrefix, tab.id),
+                      "aria-controls": tabStripPanelId(
+                        props.panelIdPrefix,
+                        tab.id,
+                      ),
+                      onClick: () => active.set(tab.id),
+                    },
+                  ),
                   [
                     h("span", { class: "tab-strip-label" }, tab.label),
                     tab.note
