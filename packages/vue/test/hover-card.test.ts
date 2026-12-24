@@ -67,6 +67,7 @@ describe("SoneHoverCard", () => {
   it("opens on focus and closes on Escape", async () => {
     const wrapper = mount(Host, { attachTo: document.body });
     const trigger = wrapper.get("#trigger");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
     await trigger.trigger("focusin");
     await flush();
     expect(document.querySelector('[data-slot="hover-card"]')).not.toBeNull();

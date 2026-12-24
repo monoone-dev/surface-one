@@ -6477,7 +6477,7 @@
         "kind": "component",
         "selector": "sone-input-number",
         "exportAs": "",
-        "description": "A number field with − and + buttons — a quantity in a cart, a count in a form. The field is a WAI-ARIA spinbutton: ↑ / ↓ step, Page Up / Page Down step × 10, Home / End jump to `min` / `max`; typed text is parsed and clamped on blur or Enter. A ControlValueAccessor of `number | null`, or `[(value)]`.",
+        "description": "A number field with − and + buttons, which repeat while held — a quantity in a cart, a count in a form. The field is a WAI-ARIA spinbutton: ↑ / ↓ step, Page Up / Page Down step × 10, Home / End jump to `min` / `max`; typed text is parsed and clamped on blur or Enter. A ControlValueAccessor of `number | null`, or `[(value)]`.",
         "file": "packages/angular/input-number/input-number.component.ts",
         "inputs": [
           {

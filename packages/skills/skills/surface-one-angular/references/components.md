@@ -434,7 +434,7 @@ Type tags as removable chips — Enter or a comma adds one, Backspace removes th
 
 ### Input Number
 
-A number field with minus and plus buttons — a spinbutton with arrow, Page Up / Down and Home / End keys, clamped to min and max, as a form control.
+A number field with minus and plus buttons that repeat while held — a spinbutton with arrow, Page Up / Down and Home / End keys, clamped to min and max, as a form control.
 
 - Import: `import { SoneInputNumberComponent } from "@surface-one/angular/input-number";`
 - Selectors: `sone-input-number`

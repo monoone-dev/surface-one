@@ -2,6 +2,7 @@
 // (packages/angular/hover-card/hover-card.directive.ts) for the Vue and React
 // SoneHoverCard — the popover trigger without the focus move, opened and closed by
 // the shared hover intent. Browser-only.
+import { isKeyboardFocus } from "./tooltip";
 import { createHoverIntent, type HoverIntent } from "./angular";
 import type { MenuTriggerKeyEvent } from "./menu";
 import { createPopoverTrigger, type PopoverTriggerOptions } from "./popover";
@@ -48,6 +49,8 @@ const isMouse = (type: string): boolean => type === "mouse" || type === "pen";
 export function createHoverCardTrigger(
   options: HoverCardTriggerOptions,
 ): HoverCardTrigger {
+  // Follow the keyboard from now on, not from the first focus.
+  isKeyboardFocus();
   // While closing, focus coming back to the trigger must not reopen the card.
   let closing = false;
   const popover = createPopoverTrigger({
@@ -88,7 +91,8 @@ export function createHoverCardTrigger(
       if (isMouse(event.pointerType)) intent.leave();
     },
     focusIn() {
-      if (options.openOnFocus() && !closing) intent.enter();
+      if (options.openOnFocus() && !closing && isKeyboardFocus())
+        intent.enter();
     },
     focusOut(event) {
       const next = event.relatedTarget;

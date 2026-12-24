@@ -1,18 +1,31 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   forwardRef,
+  inject,
   input,
   model,
   numberAttribute,
   signal,
+  viewChild,
 } from "@angular/core";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
-import { SoneValueAccessor } from "@surface-one/angular/core";
+import { SoneValueAccessor, bindStepButton } from "@surface-one/angular/core";
 import { SoneButtonDirective } from "@surface-one/angular/button";
 import { SoneIconComponent } from "@surface-one/angular/icon";
+
+import {
+  clampNumber,
+  numberFieldKey,
+  numberFromDraft,
+  stepNumber,
+  type NumberLimits,
+} from "./input-number-value";
 
 export type InputNumberSize = "sm" | "default";
 
@@ -20,7 +33,8 @@ const optionalNumber = (v: unknown): number | null =>
   v === null || v === undefined || v === "" ? null : numberAttribute(v);
 
 /**
- * A number field with − and + buttons — a quantity in a cart, a count in a form.
+ * A number field with − and + buttons, which repeat while held — a quantity in a cart, a
+ * count in a form.
  * The field is a WAI-ARIA spinbutton: ↑ / ↓ step, Page Up / Page Down step × 10,
  * Home / End jump to `min` / `max`; typed text is parsed and clamped on blur or
  * Enter. A ControlValueAccessor of `number | null`, or `[(value)]`.
@@ -84,6 +98,41 @@ export class SoneInputNumberComponent extends SoneValueAccessor<number | null> {
     return v !== null && max !== null && v >= max;
   });
 
+  private readonly limits = computed<NumberLimits>(() => ({
+    min: this.min(),
+    max: this.max(),
+    step: this.step(),
+  }));
+  private readonly decrement = viewChild.required<
+    string,
+    ElementRef<HTMLElement>
+  >("decrement", { read: ElementRef });
+  private readonly increment = viewChild.required<
+    string,
+    ElementRef<HTMLElement>
+  >("increment", { read: ElementRef });
+
+  constructor() {
+    super();
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const bind = (
+        button: ElementRef<HTMLElement>,
+        dir: -1 | 1,
+        atBound: () => boolean,
+      ): void => {
+        destroyRef.onDestroy(
+          bindStepButton(button.nativeElement, () => {
+            this.stepBy(dir);
+            return !atBound();
+          }),
+        );
+      };
+      bind(this.decrement(), -1, this.atMin);
+      bind(this.increment(), 1, this.atMax);
+    });
+  }
+
   protected disabledByComponent(): boolean {
     return this.disabled();
   }
@@ -96,19 +145,12 @@ export class SoneInputNumberComponent extends SoneValueAccessor<number | null> {
 
   /** Clamps to min/max and rounds to the step's decimals. */
   clamp(n: number): number {
-    const min = this.min();
-    const max = this.max();
-    let v = n;
-    if (min !== null) v = Math.max(v, min);
-    if (max !== null) v = Math.min(v, max);
-    const decimals = (String(this.step()).split(".")[1] ?? "").length;
-    return Number(v.toFixed(decimals));
+    return clampNumber(n, this.limits());
   }
 
   stepBy(times: number): void {
     if (this.isDisabled()) return;
-    const base = this.value() ?? this.min() ?? 0;
-    this.commit(this.clamp(base + this.step() * times));
+    this.commit(stepNumber(this.draft(), this.value(), times, this.limits()));
   }
 
   onInput(e: Event): void {
@@ -116,25 +158,15 @@ export class SoneInputNumberComponent extends SoneValueAccessor<number | null> {
   }
 
   onKeydown(e: KeyboardEvent): void {
-    const keys: Record<string, () => void> = {
-      ArrowUp: () => this.stepBy(1),
-      ArrowDown: () => this.stepBy(-1),
-      PageUp: () => this.stepBy(10),
-      PageDown: () => this.stepBy(-10),
-      Home: () => {
-        const min = this.min();
-        if (min !== null) this.commit(min);
-      },
-      End: () => {
-        const max = this.max();
-        if (max !== null) this.commit(max);
-      },
-      Enter: () => this.parseDraft(),
-    };
-    const run = keys[e.key];
-    if (!run) return;
-    if (e.key !== "Enter") e.preventDefault();
-    run();
+    const action = numberFieldKey(e, this.limits());
+    if (!action) return;
+    if ("commit" in action) {
+      this.parseDraft();
+      return;
+    }
+    e.preventDefault();
+    if ("steps" in action) this.stepBy(action.steps);
+    else if (!this.isDisabled()) this.commit(action.value);
   }
 
   onBlur(): void {
@@ -143,13 +175,8 @@ export class SoneInputNumberComponent extends SoneValueAccessor<number | null> {
   }
 
   private parseDraft(): void {
-    const d = this.draft();
-    if (d === null) return;
-    const trimmed = d.trim().replace(",", ".");
-    const n = Number(trimmed);
-    if (trimmed === "") this.commit(null);
-    else if (Number.isFinite(n)) this.commit(this.clamp(n));
-    this.draft.set(null);
+    if (this.draft() === null) return;
+    this.commit(numberFromDraft(this.draft(), this.value(), this.limits()));
   }
 
   private commit(v: number | null): void {

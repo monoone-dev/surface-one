@@ -1,14 +1,30 @@
-import { computed, defineComponent, h, ref, type PropType } from "vue";
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type PropType,
+} from "vue";
+
+import {
+  bindStepButton,
+  numberFieldKey,
+  numberFromDraft,
+  stepNumber,
+} from "@surface-one/core";
 
 import { useSoneMessages } from "../../composables/messages";
 import { useModel } from "../../utils/model";
+import { toElement } from "../../utils/part";
 import { SoneButton } from "../button/button";
 import { SoneIcon } from "../icon/icon";
 
 export type InputNumberSize = "sm" | "default";
 
 /**
- * `<sone-input-number>` — a number field with − and + buttons, a WAI-ARIA spinbutton
+ * `<sone-input-number>` — a number field with − and + buttons (they repeat while held), a WAI-ARIA spinbutton
  * (↑ / ↓, Page Up / Down, Home / End); `v-model` (`number | null`).
  */
 export const SoneInputNumber = defineComponent({
@@ -55,44 +71,48 @@ export const SoneInputNumber = defineComponent({
         value.value !== null && props.max !== null && value.value >= props.max,
     );
 
-    const clamp = (n: number): number => {
-      let v = n;
-      if (props.min !== null) v = Math.max(v, props.min);
-      if (props.max !== null) v = Math.min(v, props.max);
-      const decimals = (String(props.step).split(".")[1] ?? "").length;
-      return Number(v.toFixed(decimals));
-    };
     const commit = (v: number | null) => {
       draft.value = null;
       if (v !== value.value) value.set(v);
     };
     const stepBy = (times: number) => {
       if (props.disabled) return;
-      commit(clamp((value.value ?? props.min ?? 0) + props.step * times));
+      commit(stepNumber(draft.value, value.value, times, props));
     };
     const parseDraft = () => {
       if (draft.value === null) return;
-      const trimmed = draft.value.trim().replace(",", ".");
-      const n = Number(trimmed);
-      if (trimmed === "") commit(null);
-      else if (Number.isFinite(n)) commit(clamp(n));
-      draft.value = null;
+      commit(numberFromDraft(draft.value, value.value, props));
     };
     const onKeydown = (e: KeyboardEvent) => {
-      const keys: Record<string, () => void> = {
-        ArrowUp: () => stepBy(1),
-        ArrowDown: () => stepBy(-1),
-        PageUp: () => stepBy(10),
-        PageDown: () => stepBy(-10),
-        Home: () => props.min !== null && commit(props.min),
-        End: () => props.max !== null && commit(props.max),
-        Enter: parseDraft,
-      };
-      const run = keys[e.key];
-      if (!run) return;
-      if (e.key !== "Enter") e.preventDefault();
-      run();
+      const action = numberFieldKey(e, props);
+      if (!action) return;
+      if ("commit" in action) return parseDraft();
+      e.preventDefault();
+      if ("steps" in action) stepBy(action.steps);
+      else commit(action.value);
     };
+
+    const decrement = ref<unknown>(null);
+    const increment = ref<unknown>(null);
+    let cleanups: (() => void)[] = [];
+    onMounted(() => {
+      const bind = (button: unknown, dir: -1 | 1, atBound: () => boolean) => {
+        const el = toElement(button);
+        if (!el) return;
+        cleanups.push(
+          bindStepButton(el, () => {
+            stepBy(dir);
+            return !atBound();
+          }),
+        );
+      };
+      bind(decrement.value, -1, () => atMin.value);
+      bind(increment.value, 1, () => atMax.value);
+    });
+    onBeforeUnmount(() => {
+      for (const fn of cleanups) fn();
+      cleanups = [];
+    });
 
     const stepButton = (dir: -1 | 1) =>
       h(
@@ -111,7 +131,7 @@ export const SoneInputNumber = defineComponent({
               : (props.incrementLabel ?? messages.value.increase),
           "aria-controls": props.inputId ?? undefined,
           disabled: props.disabled || (dir < 0 ? atMin.value : atMax.value),
-          onClick: () => stepBy(dir),
+          ref: dir < 0 ? decrement : increment,
         },
         () => h(SoneIcon, { icon: dir < 0 ? "minus" : "plus" }),
       );

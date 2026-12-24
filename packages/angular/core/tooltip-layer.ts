@@ -38,6 +38,13 @@ const OPPOSITE: Record<TooltipSide, TooltipSide> = {
   right: "left",
 };
 
+/**
+ * Whether the focus that just moved came from the keyboard: not from a click, nor from a
+ * dialog closed by a click, nor from the window getting focus back. UI SDK follows the keys
+ * and the pointer from the first call on, so call it once before the first focus.
+ */
+export const isKeyboardFocus = (): boolean => isFocusFromKeyboard();
+
 /** The options in full: a string is the text, `side` the fallback side. */
 export function resolveTooltipOptions(
   value: TooltipValue,
@@ -188,12 +195,11 @@ export function attachSoneTooltip(
     doc.addEventListener("keydown", onEscape, true);
   };
   const focus = (): void => {
-    if (isFocusFromKeyboard()) enter();
+    if (isKeyboardFocus()) enter();
   };
 
-  // UI SDK follows the keyboard and the pointer from the first call on: start now, not at
-  // the first focus, whose key would already be past.
-  isFocusFromKeyboard();
+  // Follow the keyboard from now on, not from the first focus.
+  isKeyboardFocus();
   const listeners: [string, () => void][] = [
     ["mouseenter", enter],
     ["focusin", focus],
