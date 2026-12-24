@@ -4,6 +4,7 @@ import {
   createElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -19,6 +20,7 @@ import {
   calendarSelect,
   calendarStartMonth,
   calendarWeekdays,
+  createDateGridFocus,
   dateRangePart,
   isDateDisabled,
   isDateSelected,
@@ -134,15 +136,10 @@ export function SoneCalendar({
   const root = useRef<HTMLElement | null>(null);
   const [clientToday, setClientToday] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
-  const [focusTarget, setFocusTarget] = useState<string | null>(null);
   useEffect(() => setClientToday(todayIsoDate()), []);
-  useEffect(() => {
-    if (!focusTarget) return;
-    root.current
-      ?.querySelector<HTMLElement>(`[data-iso="${focusTarget}"]`)
-      ?.focus();
-    setFocusTarget(null);
-  }, [focusTarget]);
+  // Moves focus over the days, on UI SDK.
+  const [gridFocus] = useState(createDateGridFocus);
+  useLayoutEffect(() => gridFocus.sync(root.current));
 
   const locale = localeProp ?? messages.dateLocale;
   const today = todayProp ?? clientToday;
@@ -173,18 +170,18 @@ export function SoneCalendar({
   };
   const onKeyDown = (event: ReactKeyboardEvent<HTMLTableElement>): void => {
     if (!tabStop || disabled) return;
-    const target = calendarKeyTarget(event.key, tabStop, {
-      shiftKey: event.shiftKey,
-      weekStartsOn,
-      min,
-      max,
-      rtl: root.current?.closest("[dir]")?.getAttribute("dir") === "rtl",
-    });
+    const target = gridFocus.keyDown(event, tabStop, (rtl) =>
+      calendarKeyTarget(event.key, tabStop, {
+        shiftKey: event.shiftKey,
+        weekStartsOn,
+        min,
+        max,
+        rtl,
+      }),
+    );
     if (target === null) return;
-    event.preventDefault();
     setFocused(target);
     setMonth(target);
-    setFocusTarget(target);
   };
 
   const nav = (dir: "previous" | "next"): ReactElement => {

@@ -78,8 +78,8 @@ const ELLIPSIS = (
  * `<sone-row-menu>` — the ⋯ menu of a row (a tree row, a table row) or, `prominent`, of a
  * page. The panel floats on <body>, fixed next to the trigger and inside every scrolling
  * ancestor. Enter / Space / ArrowDown open it on the first item, ArrowUp on the last;
- * Arrow keys, Home / End and typing a letter move, and it closes on an activated item, Escape, Tab or a click
- * outside.
+ * Arrow keys, Home / End and typing a letter move, and it closes on an activated item, Escape, Tab
+ * or a click outside.
  */
 export function SoneRowMenu({
   label,

@@ -16,6 +16,7 @@ export * from "./overlay-layer";
 export * from "./menu-keys";
 export * from "./row-menu-layer";
 export * from "./roving-group";
+export * from "./date-grid-focus";
 export * from "./menubar-controller";
 export * from "./focus-scope";
 export * from "./tree-scope";

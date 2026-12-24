@@ -2,8 +2,8 @@ import {
   computed,
   defineComponent,
   h,
-  nextTick,
   onMounted,
+  onUpdated,
   ref,
   useId,
   type PropType,
@@ -17,6 +17,7 @@ import {
   calendarSelect,
   calendarStartMonth,
   calendarWeekdays,
+  createDateGridFocus,
   dateRangePart,
   isDateDisabled,
   isDateSelected,
@@ -109,6 +110,11 @@ export const SoneCalendar = defineComponent({
     const clientToday = ref<string | null>(null);
     const focused = ref<string | null>(null);
     onMounted(() => (clientToday.value = todayIsoDate()));
+    // Moves focus over the days, on UI SDK.
+    const gridFocus = createDateGridFocus();
+    const syncDays = (): void => gridFocus.sync(root.value);
+    onMounted(syncDays);
+    onUpdated(syncDays);
 
     const locale = computed(() => props.locale ?? messages.value.dateLocale);
     const today = computed(() => props.today ?? clientToday.value);
@@ -153,22 +159,18 @@ export const SoneCalendar = defineComponent({
     const onKeydown = (event: KeyboardEvent): void => {
       const from = tabStop.value;
       if (!from || props.disabled) return;
-      const target = calendarKeyTarget(event.key, from, {
-        shiftKey: event.shiftKey,
-        weekStartsOn: props.weekStartsOn,
-        min: props.min,
-        max: props.max,
-        rtl: root.value?.closest("[dir]")?.getAttribute("dir") === "rtl",
-      });
+      const target = gridFocus.keyDown(event, from, (rtl) =>
+        calendarKeyTarget(event.key, from, {
+          shiftKey: event.shiftKey,
+          weekStartsOn: props.weekStartsOn,
+          min: props.min,
+          max: props.max,
+          rtl,
+        }),
+      );
       if (target === null) return;
-      event.preventDefault();
       focused.value = target;
       setMonth(target);
-      void nextTick(() =>
-        root.value
-          ?.querySelector<HTMLElement>(`[data-iso="${target}"]`)
-          ?.focus(),
-      );
     };
     expose({ go });
 

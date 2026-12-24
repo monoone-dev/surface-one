@@ -52,7 +52,8 @@ const ELLIPSIS = () =>
  * page. The default slot holds the menu items (`SoneMenuItem`, `SoneMenuGroup`, …); the
  * panel floats on <body>, fixed next to the trigger and inside every scrolling ancestor.
  * Enter / Space / ArrowDown open it on the first item, ArrowUp on the last; Arrow keys,
- * Home / End and typing a letter move, and it closes on an activated item, Escape, Tab or a click outside.
+ * Home / End and typing a letter move, and it closes on an activated item, Escape, Tab or a
+ * click outside.
  * `#glyph` replaces the ⋯ icon.
  */
 export const SoneRowMenu = defineComponent({
