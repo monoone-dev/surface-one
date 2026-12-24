@@ -204,8 +204,12 @@ jobs:
 
       # No separate `npm run typecheck`: ng build docs type-checks the same program (every
       # apps/docs/src/**/*.ts, strict templates, unreferenced files included) before it bundles.
-      - name: Build tokens, library, Vue, React, React Native, docs and Storybook
+      - name: Build tokens, library, Vue, React, React Native, both docs apps and Storybook
         run: npm run build:site
+
+      # After the build: the site reads the types of the built Vue package.
+      - name: Type-check the documentation site
+        run: npm run typecheck:site
 
       - name: Playwright browsers cache
         id: playwright-cache
@@ -229,5 +233,5 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site
-          path: dist/docs/browser
+          path: dist/site
           retention-days: 7

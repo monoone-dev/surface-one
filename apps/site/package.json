@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "generate": "node scripts/build-data.mjs",
-    "dev": "npm run generate && nuxt dev",
-    "build": "npm run generate && nuxt generate && node ../../scripts/postbuild-docs.mjs apps/site/.output/public",
-    "preview": "node ../../scripts/serve-static.mjs apps/site/.output/public 4200 /surface-one/",
+    "dev": "npm run generate && nuxt dev --port 4200",
+    "build": "npm run generate && nuxt generate && node ../../scripts/postbuild-docs.mjs",
+    "preview": "node ../../scripts/serve-static.mjs dist/site 4200 /surface-one/",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {

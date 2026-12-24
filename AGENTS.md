@@ -7,14 +7,19 @@ this file to every agent (`CLAUDE.md` only imports it).
 
 The design system extracted from IndexOne, published as packages:
 
-- `packages/tokens` → `@surface-one/tokens` — framework-agnostic CSS: tokens, the Surface (what the docs
-  set) / Linen / Studio / Paper / Minimalist / Neumorphism skins in light and dark, accents, self-hosted
+- `packages/tokens` → `@surface-one/tokens` — framework-agnostic CSS: tokens, the Surface / Linen / Studio / Paper / Minimalist / Neumorphism skins in light and dark, accents, self-hosted
   fonts (latin + latin-ext) and brand marks. With no `data-skin` (and in React Native without a `skin`)
   the base layer, Minimalist, applies — apps pick a skin explicitly.
 - `packages/angular` → `@surface-one/angular` — Angular 22 components, one secondary entry point per
   folder (`@surface-one/angular/button`), built with ng-packagr. Storybook lives in
   `packages/angular/.storybook`.
-- `apps/docs` — the documentation site: Angular, fully prerendered (SSG) for SEO, in nine languages.
+- `apps/site` — the published documentation site: Nuxt 4 in Nuxt 5 compatibility mode, fully
+  prerendered (SSG) for SEO, in nine languages. Pages are Markdown, `content/<locale>/{components,guide}`;
+  the code lives in `libs/<type>-<name>`, `app/` only wires it. It opens in the Minimalist skin and its
+  live previews are the Vue demos.
+- `apps/docs` — an unpublished Angular app: it holds the demos and templates of every framework,
+  renders the Angular ones for the browser tests and gives Storybook its build target. Its own page
+  copy is not published: never edit it for a docs change.
 
 - `packages/angular-mcp` → `@surface-one/angular-mcp` — the MCP server for AI assistants (stdio,
   data bundled from this repo by `scripts/build-ai.mjs`).
@@ -79,13 +84,14 @@ When they disagree: spartan/ui for the API, shadcn/ui for the visuals, Nuxt UI f
 - **Accessibility.** WCAG 2.2 AA. Native elements first, WAI-ARIA patterns, visible focus, reduced
   motion. `npm run test:a11y` (axe-core over the built docs) must stay green.
 - **i18n.** Built-in component strings use `$localize`. Docs copy lives in
-  `apps/docs/src/app/i18n/messages/<locale>.ts` (en, pl, es, it, fr, pt, de, zh, ja — the IndexOne
-  website's languages); every locale is typed against `en.ts`, so a missing key fails the build.
+  `apps/site/content/<locale>/**/*.md` and `apps/site/i18n/locales/<locale>.json` (en, pl, es, it,
+  fr, pt, de, zh, ja — the IndexOne website's languages); a page or key missing from a locale fails
+  the build.
 - **Docs.** A new component gets a story, a catalogue entry (`apps/docs/src/app/catalog/catalog.ts`),
   a demo (`apps/docs/src/app/demos/<slug>.demo.ts`, with `demos/vue/<slug>.vue` /
-  `demos/react/<slug>.tsx` for its twins) and a
-  description in every locale. API tables are
-  generated (`npm run docs:api`) — never hand-written.
+  `demos/react/<slug>.tsx` for its twins) and a page in every locale
+  (`apps/site/content/<locale>/components/<slug>.md`). API tables are generated
+  (`npm run docs:api`) — never hand-written.
 
 ## Skills and MCP
 
@@ -114,13 +120,15 @@ Conventional Commits, no AI attribution, PR body from the template — the `pr-d
 npm ci                    # also wires .githooks
 npm start                 # docs dev server (http://localhost:4200)
 npm run storybook         # Storybook (http://localhost:6006)
-npm run typecheck         # strict template type-check of the docs + demos
+npm run typecheck         # strict template type-check of the Angular demos and templates
+npm run typecheck:site    # type-check of the documentation site (after npm run build:vue)
 npm run lint:styles       # stylelint: the token rules over every .css / .scss / .vue <style>
 npm run lint              # eslint: sone- selectors, OnPush and signals in Angular, the rules of hooks
 npm run test:stylelint-config  # fixtures: the shared stylelint config still rejects each raw value
-npm run build             # tokens → library → docs (prerendered to dist/docs/browser)
+npm run build             # tokens → library → docs (prerendered to dist/site)
 npm run build:site        # build + Storybook merged under /storybook/
-npm run test:a11y         # axe-core over the built site
+npm run start:angular-docs  # the unpublished Angular demo app (http://localhost:4200)
+npm run test:a11y         # axe-core and behaviour over the built site and the Angular demo app
 npm run ai:build          # MCP data + skill references
 npm run test:mcp          # MCP server end-to-end over stdio
 npm run build:vue         # @surface-one/vue (also part of npm run build)

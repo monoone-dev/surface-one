@@ -52,14 +52,19 @@ export function walk(dir, filter = () => true) {
   });
 }
 
-/** The docs app's source folder, relative to the repo root. */
+/** The Angular harness app (demos, templates, catalogue), relative to the repo root. */
 export const DOCS_APP = "apps/docs/src/app";
 
-/** `SITE.url` of apps/docs/src/app/site.config.ts — the production URL, no trailing slash. */
+/** The documentation site and its built, publishable folder. */
+export const SITE_APP = "apps/site";
+export const SITE_OUT = "dist/site";
+
+/** `SITE.url` of apps/site/libs/model/site.ts — the production URL, no trailing slash. */
 export function siteUrl() {
-  const config = readText(`${DOCS_APP}/site.config.ts`);
+  const file = `${SITE_APP}/libs/model/site.ts`;
+  const config = readText(file);
   const url = /\burl:\s*(["'`])([^"'`]+)\1/.exec(config)?.[2];
-  if (!url) throw new Error(`${DOCS_APP}/site.config.ts: no SITE.url`);
+  if (!url) throw new Error(`${file}: no SITE.url`);
   return url.replace(/\/+$/, "");
 }
 
