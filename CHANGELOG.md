@@ -5,6 +5,31 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.35.0](https://github.com/monoone-dev/surface-one/compare/v0.34.0...v0.35.0) (2026-12-24)
+
+
+### Features
+
+* **accordion:** build the angular, vue and react accordions on ui sdk ([b94d2ae](https://github.com/monoone-dev/surface-one/commit/b94d2ae712fb66d9727ad1d52320e632c97f9637))
+* **accordion:** build the angular, vue and react accordions on ui sdk ([97db77c](https://github.com/monoone-dev/surface-one/commit/97db77c0237632b9708a85e0365a115786d9101b))
+* **popover:** put every overlay on one ui sdk layer stack ([13fc4ae](https://github.com/monoone-dev/surface-one/commit/13fc4ae3406e4a6f31ca23af0835ee65705288ba))
+* **popover:** put every overlay on one ui sdk layer stack ([fd434b2](https://github.com/monoone-dev/surface-one/commit/fd434b206c65b360c5d84a562ea602d7055f7481))
+* **toggle-group:** move roving groups to ui sdk ([c3736a8](https://github.com/monoone-dev/surface-one/commit/c3736a8321f5f8eed1d0bcc8a0a94af7cfc9feb3))
+* **toggle-group:** move toggle groups, tabs, dock and choice cards to ui sdk ([c70ebc6](https://github.com/monoone-dev/surface-one/commit/c70ebc6894b76f857005c7eb3bd22557abb41571))
+
+
+### Bug fixes
+
+* **templates:** raise contrast and correct heading levels ([c8efdfb](https://github.com/monoone-dev/surface-one/commit/c8efdfb9f10a3f110d0603633e5fd93efc3a1e44))
+
+
+### Documentation
+
+* **site:** add the nuxt documentation site beside the angular one ([6f7bc97](https://github.com/monoone-dev/surface-one/commit/6f7bc97ef740fd8bd465cfa7de18d828dc322ed5))
+* **site:** add the nuxt documentation site beside the angular one ([a273b90](https://github.com/monoone-dev/surface-one/commit/a273b908a3655e2bab4e7651d388315462d7e7de))
+* **site:** publish the nuxt documentation site ([a4b17b6](https://github.com/monoone-dev/surface-one/commit/a4b17b623e04877387f243430375750ea3f8d822))
+* **site:** publish the nuxt documentation site ([8d5583b](https://github.com/monoone-dev/surface-one/commit/8d5583b484c95e0093fd3ff10d454892c0f9bfab))
+
 ## [0.34.0](https://github.com/monoone-dev/surface-one/compare/v0.33.0...v0.34.0) (2026-12-24)
 
 
