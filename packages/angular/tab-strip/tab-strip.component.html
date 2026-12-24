@@ -14,15 +14,13 @@
     >
       <button
         type="button"
-        role="tab"
         class="tab-strip-trigger"
-        data-slot="tab-strip-trigger"
+        [soneTabStripTrigger]="tab.id"
+        [selected]="selected"
+        [first]="isFirst(i)"
         [id]="tabId(panelIdPrefix(), tab.id)"
-        [attr.aria-selected]="selected"
         [attr.aria-controls]="panelId(panelIdPrefix(), tab.id)"
-        [attr.tabindex]="tabIndex(i)"
         (click)="select(tab.id)"
-        (keydown)="onKeydown($event, i)"
       >
         <span class="tab-strip-label">{{ tab.label }}</span>
         @if (tab.note) {

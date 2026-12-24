@@ -5,10 +5,9 @@ import {
   inject,
   input,
 } from "@angular/core";
+import { createMenubar, type MenubarMenu } from "@surface-one/angular/core";
 import { SoneMenuTriggerDirective } from "@surface-one/angular/menu";
 import { type SoneOverlayContent } from "@surface-one/angular/popover";
-
-import { createMenubar, type MenubarMenu } from "./menubar-controller";
 
 /**
  * `[soneMenubar]` — a horizontal bar of menus (spartan/ui Menubar, WAI-ARIA menubar

@@ -2,24 +2,25 @@
 
 import {
   createElement,
-  useRef,
+  useMemo,
   type ComponentPropsWithRef,
   type HTMLAttributes,
-  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 
 import {
-  tabStripKeyAction,
   tabStripPanelId,
   tabStripTabId,
   tabStripTabIndex,
   type TabStripTab,
 } from "@surface-one/core";
 import { useControllable } from "@surface-one/core/react/controllable";
+import { tabStripPrimitive } from "@surface-one/core/tab-strip-primitive";
 
 import { useSoneMessages } from "../../context/messages";
+import { renderPart, type PartOwner } from "../../utils/ui-sdk";
 import { SoneIcon } from "../icon/icon";
 
 export type { TabStripStatus, TabStripTab } from "@surface-one/core";
@@ -63,6 +64,32 @@ export interface SoneTabStripProps extends Omit<
   readonly trailing?: ReactNode;
 }
 
+/** A tab's button: its role, state, Tab stop and keys come from the strip's UI SDK instance. */
+function TabStripTrigger({
+  owner,
+  value,
+  selected,
+  first,
+  ...rest
+}: ComponentPropsWithRef<"button"> & {
+  readonly owner: PartOwner<typeof tabStripPrimitive>;
+  readonly value: string;
+  readonly selected: boolean;
+  /** The Tab stop in server HTML. */
+  readonly first: boolean;
+}): ReactElement | null {
+  const tab = useMemo(
+    () => ({ value, selected, first }),
+    [value, selected, first],
+  );
+  return usePart(
+    owner,
+    "trigger",
+    tab,
+    renderPart("button", "tab-strip-trigger", rest),
+  );
+}
+
 /**
  * `<sone-tab-strip>` — document tabs for a desktop window (the WAI-ARIA Tabs pattern):
  * `active` / `defaultActive` / `onActiveChange` hold the selected tab's id. `closable`
@@ -90,31 +117,11 @@ export function SoneTabStrip({
     defaultActive,
     onActiveChange as ((id: string | null) => void) | undefined,
   );
-  const root = useRef<HTMLElement | null>(null);
-  const focus = (id: string): void => {
-    root.current
-      ?.querySelector<HTMLElement>(
-        `#${CSS.escape(tabStripTabId(panelIdPrefix, id))}`,
-      )
-      ?.focus();
-  };
-  const onKeyDown = (event: KeyboardEvent, index: number): void => {
-    const action = tabStripKeyAction(event, tabs, index, closable);
-    if (!action) return;
-    event.preventDefault();
-    if (action.kind === "move") {
-      setActive(action.id);
-      focus(action.id);
-    } else {
-      onClose?.(action.id);
-      const next = action.next;
-      if (next) requestAnimationFrame(() => focus(next));
-    }
-  };
+  const strip = usePrimitive(tabStripPrimitive, { closable, onClose });
 
   return createElement(
     "sone-tab-strip",
-    { ref: root, "data-slot": "tab-strip", ...rest },
+    { "data-slot": "tab-strip", ...rest },
     <div
       className="tab-strip-tabs"
       data-slot="tab-strip-list"
@@ -131,17 +138,14 @@ export function SoneTabStrip({
             role="presentation"
             data-selected={selected ? "" : undefined}
           >
-            <button
-              type="button"
-              role="tab"
-              className="tab-strip-trigger"
-              data-slot="tab-strip-trigger"
+            <TabStripTrigger
+              owner={strip}
+              value={tab.id}
+              selected={selected}
+              first={tabStripTabIndex(tabs, active, i) === 0}
               id={tabStripTabId(panelIdPrefix, tab.id)}
-              aria-selected={selected}
               aria-controls={tabStripPanelId(panelIdPrefix, tab.id)}
-              tabIndex={tabStripTabIndex(tabs, active, i)}
               onClick={() => setActive(tab.id)}
-              onKeyDown={(e) => onKeyDown(e, i)}
             >
               <span className="tab-strip-label">{tab.label}</span>
               {tab.note ? (
@@ -159,7 +163,7 @@ export function SoneTabStrip({
                   </span>
                 </span>
               ) : null}
-            </button>
+            </TabStripTrigger>
             {closable ? (
               <button
                 type="button"

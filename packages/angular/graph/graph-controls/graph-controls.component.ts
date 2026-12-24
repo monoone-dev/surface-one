@@ -8,7 +8,7 @@ import {
   input,
   output,
 } from "@angular/core";
-import { rovingFocusTarget } from "@surface-one/angular/core";
+import { createRovingGroup } from "@surface-one/angular/core";
 import { SoneButtonDirective } from "@surface-one/angular/button";
 
 export interface SoneGraphControlsLabels {
@@ -45,7 +45,6 @@ const DEFAULT_LABELS: SoneGraphControlsLabels = {
     role: "toolbar",
     "[attr.aria-label]": "label()",
     "(keydown)": "onKeydown($event)",
-    "(focusin)": "onFocusIn($event)",
   },
 })
 export class SoneGraphControlsComponent {
@@ -69,25 +68,16 @@ export class SoneGraphControlsComponent {
 
   private readonly host =
     inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private active = 0;
+  /** The one Tab stop over the buttons, on UI SDK. */
+  private readonly tools = createRovingGroup("both");
 
   constructor() {
-    afterEveryRender(() => this.syncTabStops());
+    // After every render: the list toggle comes and goes.
+    afterEveryRender(() => this.tools.set(this.buttons()));
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    const buttons = this.buttons();
-    const at = buttons.indexOf(event.target as HTMLButtonElement);
-    if (at < 0) return;
-    rovingFocusTarget(event, buttons, at, { orientation: "both" })?.focus();
-  }
-
-  protected onFocusIn(event: FocusEvent): void {
-    const at = this.buttons().indexOf(event.target as HTMLButtonElement);
-    if (at >= 0) {
-      this.active = at;
-      this.syncTabStops();
-    }
+    this.tools.keyDown(event, event.target as HTMLElement);
   }
 
   private buttons(): HTMLButtonElement[] {
@@ -96,11 +86,5 @@ export class SoneGraphControlsComponent {
         "[data-slot=graph-controls-actions] button",
       ),
     ];
-  }
-
-  private syncTabStops(): void {
-    const buttons = this.buttons();
-    this.active = Math.min(this.active, buttons.length - 1);
-    buttons.forEach((b, i) => (b.tabIndex = i === this.active ? 0 : -1));
   }
 }

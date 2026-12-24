@@ -13,6 +13,8 @@ export * from "./row-menu-panel";
 export * from "./overlay-dom";
 export * from "./overlay-layer";
 export * from "./menu-keys";
+export * from "./roving-group";
+export * from "./menubar-controller";
 export * from "./focus-scope";
 export * from "./tree-scope";
 export * from "./id";

@@ -8,7 +8,7 @@ import {
   type PropType,
 } from "vue";
 
-import { rovingFocusTarget } from "@surface-one/core";
+import { createRovingGroup } from "@surface-one/core";
 import { useSoneMessages } from "../../composables/messages";
 import { SoneButton } from "../button/button";
 
@@ -50,7 +50,8 @@ export const SoneGraphControls = defineComponent({
   setup(props, { slots, emit }) {
     const messages = useSoneMessages();
     const host = ref<HTMLElement | null>(null);
-    let active = 0;
+    /** The one Tab stop over the buttons, on UI SDK. */
+    const tools = createRovingGroup("both");
 
     const text = computed<SoneGraphControlsLabels>(() => {
       const m = messages.value;
@@ -70,26 +71,13 @@ export const SoneGraphControls = defineComponent({
         "[data-slot=graph-controls-actions] button",
       ) ?? []),
     ];
-    const syncTabStops = (): void => {
-      const all = buttons();
-      active = Math.min(active, all.length - 1);
-      all.forEach((b, i) => (b.tabIndex = i === active ? 0 : -1));
-    };
-    onMounted(syncTabStops);
-    onUpdated(syncTabStops);
+    // After every render: the list toggle comes and goes.
+    const sync = (): void => tools.set(buttons());
+    onMounted(sync);
+    onUpdated(sync);
 
     const onKeydown = (event: KeyboardEvent): void => {
-      const all = buttons();
-      const at = all.indexOf(event.target as HTMLButtonElement);
-      if (at < 0) return;
-      rovingFocusTarget(event, all, at, { orientation: "both" })?.focus();
-    };
-    const onFocusin = (event: FocusEvent): void => {
-      const at = buttons().indexOf(event.target as HTMLButtonElement);
-      if (at >= 0) {
-        active = at;
-        syncTabStops();
-      }
+      tools.keyDown(event, event.target as HTMLElement);
     };
 
     const button = (
@@ -117,7 +105,6 @@ export const SoneGraphControls = defineComponent({
           role: "toolbar",
           "aria-label": props.label,
           onKeydown,
-          onFocusin,
         },
         [
           h(
