@@ -4,14 +4,14 @@ import {
   createElement,
   useLayoutEffect,
   useRef,
-  type FocusEvent,
+  useState,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
 
-import { rovingFocusTarget } from "@surface-one/core";
+import { createRovingGroup } from "@surface-one/core";
 import { useSoneMessages } from "../../context/messages";
 import { SoneButton } from "../button/button";
 
@@ -72,32 +72,20 @@ export function SoneGraphControls({
     ...labels,
   };
   const host = useRef<HTMLElement | null>(null);
-  const active = useRef(0);
+  // The one Tab stop over the buttons, on UI SDK.
+  const [tools] = useState(() => createRovingGroup("both"));
 
   const buttons = (): HTMLButtonElement[] => [
     ...(host.current?.querySelectorAll<HTMLButtonElement>(
       "[data-slot=graph-controls-actions] button",
     ) ?? []),
   ];
-  const syncTabStops = (): void => {
-    const all = buttons();
-    active.current = Math.min(active.current, all.length - 1);
-    all.forEach((b, i) => (b.tabIndex = i === active.current ? 0 : -1));
-  };
-  useLayoutEffect(syncTabStops);
+  // After every render: the list toggle comes and goes.
+  useLayoutEffect(() => tools.set(buttons()));
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    const all = buttons();
-    const at = all.indexOf(event.target as HTMLButtonElement);
-    if (at < 0) return;
-    rovingFocusTarget(event, all, at, { orientation: "both" })?.focus();
-  };
-  const onFocus = (event: FocusEvent<HTMLElement>): void => {
-    const at = buttons().indexOf(event.target as HTMLButtonElement);
-    if (at >= 0) {
-      active.current = at;
-      syncTabStops();
-    }
+    rest.onKeyDown?.(event);
+    tools.keyDown(event, event.target as HTMLElement);
   };
 
   return createElement(
@@ -109,7 +97,6 @@ export function SoneGraphControls({
       ...rest,
       ref: host,
       onKeyDown,
-      onFocus,
     },
     <div className="gc-panel gc-info" data-slot="graph-controls-info">
       {children}

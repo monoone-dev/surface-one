@@ -2,24 +2,31 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
-  ElementRef,
   booleanAttribute,
   inject,
   input,
   model,
   output,
 } from "@angular/core";
+import { usePrimitive, type PrimitiveHandle } from "@ui-sdk/angular/primitive";
 import { SoneButtonDirective } from "@surface-one/angular/button";
 import { SoneIconComponent } from "@surface-one/angular/icon";
 
 import {
-  tabStripKeyAction,
   tabStripPanelId,
   tabStripTabId,
   tabStripTabIndex,
   type TabStripStatus,
   type TabStripTab,
 } from "./tab-strip-items";
+import {
+  SoneTabStripTriggerDirective,
+  TAB_STRIP,
+} from "./tab-strip-trigger.directive";
+import {
+  tabStripPrimitive,
+  type TabStripPrimitive,
+} from "./tab-strip.primitive";
 
 /** Content after the tabs, pushed to the end of the strip (a search, an account). */
 @Directive({
@@ -39,15 +46,23 @@ export class SoneTabStripTrailingDirective {}
  */
 @Component({
   selector: "sone-tab-strip",
-  imports: [SoneButtonDirective, SoneIconComponent],
+  imports: [
+    SoneButtonDirective,
+    SoneIconComponent,
+    SoneTabStripTriggerDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./tab-strip.component.html",
   styleUrl: "./tab-strip.component.scss",
   host: { "data-slot": "tab-strip" },
+  providers: [
+    {
+      provide: TAB_STRIP,
+      useFactory: () => inject(SoneTabStripComponent).handle,
+    },
+  ],
 })
 export class SoneTabStripComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
   readonly tabs = input<readonly TabStripTab[]>([]);
   /** The selected tab's id — `[(active)]`. */
   readonly active = model<string | null>(null);
@@ -65,12 +80,21 @@ export class SoneTabStripComponent {
   /** The "New tab" button. */
   readonly add = output<void>();
 
+  /** @internal The UI SDK instance the tabs render from. */
+  readonly handle: PrimitiveHandle<TabStripPrimitive> = usePrimitive(
+    tabStripPrimitive,
+    () => ({
+      closable: this.closable(),
+      onClose: (tab) => this.close.emit(tab),
+    }),
+  );
+
   protected readonly addLabel = $localize`:A tab strip's new tab button:New tab`;
   protected readonly tabId = tabStripTabId;
   protected readonly panelId = tabStripPanelId;
 
-  protected tabIndex(index: number): 0 | -1 {
-    return tabStripTabIndex(this.tabs(), this.active(), index);
+  protected isFirst(index: number): boolean {
+    return tabStripTabIndex(this.tabs(), this.active(), index) === 0;
   }
 
   protected closeLabel(label: string): string {
@@ -92,34 +116,5 @@ export class SoneTabStripComponent {
 
   protected select(id: string): void {
     this.active.set(id);
-  }
-
-  protected onKeydown(event: KeyboardEvent, index: number): void {
-    const action = tabStripKeyAction(
-      event,
-      this.tabs(),
-      index,
-      this.closable(),
-    );
-    if (!action) return;
-    event.preventDefault();
-    if (action.kind === "move") {
-      this.active.set(action.id);
-      this.focus(action.id);
-    } else {
-      this.close.emit(action.id);
-      // The parent drops the tab; the focus follows to its neighbour once it re-renders.
-      if (action.next) {
-        const next = action.next;
-        requestAnimationFrame(() => this.focus(next));
-      }
-    }
-  }
-
-  private focus(id: string): void {
-    const el = this.host.nativeElement.querySelector<HTMLElement>(
-      `#${CSS.escape(tabStripTabId(this.panelIdPrefix(), id))}`,
-    );
-    el?.focus();
   }
 }
