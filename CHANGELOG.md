@@ -5,6 +5,20 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.34.0](https://github.com/monoone-dev/surface-one/compare/v0.33.0...v0.34.0) (2026-12-24)
+
+
+### Features
+
+* **table:** add opt-in wrapping cells and a stacked card layout for narrow containers ([b52ecb7](https://github.com/monoone-dev/surface-one/commit/b52ecb7f86e021612b58ac0804732861b7804ec4))
+* **table:** add wrapping and stacked rows, fix code paste and date-time fields ([b622e82](https://github.com/monoone-dev/surface-one/commit/b622e822d5eb5f6a53ab25324721d498dead3ab0))
+
+
+### Bug fixes
+
+* **input-otp:** strip separators from a pasted code before the length limit applies ([5f289d4](https://github.com/monoone-dev/surface-one/commit/5f289d4d32115da3408722cc6ff718c767b3f610))
+* **input:** style datetime-local, month and week fields like the other inputs ([1ad9a1f](https://github.com/monoone-dev/surface-one/commit/1ad9a1fd3240709a8f47065b1236923b00cfb2dd))
+
 ## [0.33.0](https://github.com/monoone-dev/surface-one/compare/v0.32.0...v0.33.0) (2026-12-20)
 
 
