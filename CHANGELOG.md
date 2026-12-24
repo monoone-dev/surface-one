@@ -5,6 +5,35 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.36.0](https://github.com/monoone-dev/surface-one/compare/v0.35.0...v0.36.0) (2026-12-24)
+
+
+### Features
+
+* **calendar:** move the calendar's focus to ui sdk ([3d037c3](https://github.com/monoone-dev/surface-one/commit/3d037c35e3e17f3f66a691e17627eb01a7df2937))
+* **calendar:** move the calendar's focus to ui sdk ([fe3411f](https://github.com/monoone-dev/surface-one/commit/fe3411fa8084110bdb880b205a4e405592c1988d))
+* **menubar:** move menubar, tab strip and graph toolbar to ui sdk ([68ba232](https://github.com/monoone-dev/surface-one/commit/68ba2325a0a98c0631129f41cc577219e40965e7))
+* **menubar:** move menubar, tab strip and graph toolbar to ui sdk ([7cfa9a4](https://github.com/monoone-dev/surface-one/commit/7cfa9a461c659794f3c4e1bce0205cbd24be96e5))
+* **row-menu:** move the row menu and the markdown toolbar to ui sdk ([20e4e03](https://github.com/monoone-dev/surface-one/commit/20e4e0339b7e09d070e2687a35bde85f4873a3d8))
+* **row-menu:** move the row menu and the markdown toolbar to ui sdk ([5b29724](https://github.com/monoone-dev/surface-one/commit/5b29724617337b3c4f6613d35b3f794cca1221a5))
+* **tree:** move the tree to ui sdk ([8b4aae8](https://github.com/monoone-dev/surface-one/commit/8b4aae81ab447d6d238919a89793c8411c08025b))
+* **tree:** move the tree to ui sdk ([c3464df](https://github.com/monoone-dev/surface-one/commit/c3464df56facef300d6e535aed54b4f2ed5f3fb7))
+
+
+### Bug fixes
+
+* **angular:** mirror carousel, panels and navigation, leave shortcuts alone ([3ee7622](https://github.com/monoone-dev/surface-one/commit/3ee762207504ac46f911602ae4f3a98e3fcd1a91))
+* **angular:** mirror carousel, panels and navigation, leave shortcuts alone ([fa189ea](https://github.com/monoone-dev/surface-one/commit/fa189eaaea935a2c70b7ce1fd74bc5fbc0fb7d02))
+* **progress:** follow the dir attribute in right-to-left layouts ([ed7cd2e](https://github.com/monoone-dev/surface-one/commit/ed7cd2e4177a71a98bc4abf8a7784a100d4e7758))
+* **progress:** follow the dir attribute in right-to-left layouts ([f4a6954](https://github.com/monoone-dev/surface-one/commit/f4a69544ef18ebaa1807434da80222768b142c12))
+* **tree-row:** mirror the caret by the dir attribute in every framework ([1689af7](https://github.com/monoone-dev/surface-one/commit/1689af78ce58888adb4f3ff4f2eddafec1b819ed))
+* **tree:** let a row join before its element renders ([a7aa0f8](https://github.com/monoone-dev/surface-one/commit/a7aa0f86c26d78d42347ad253aa156d6f479b431))
+
+
+### Documentation
+
+* **row-menu:** describe typeahead in the vue and react twins ([3e2c8d0](https://github.com/monoone-dev/surface-one/commit/3e2c8d0000ecce91195342da3a508115b7fb7ff0))
+
 ## [0.35.0](https://github.com/monoone-dev/surface-one/compare/v0.34.0...v0.35.0) (2026-12-24)
 
 
