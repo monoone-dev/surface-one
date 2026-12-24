@@ -18,6 +18,9 @@ export interface NavigationMenuOptions {
 export interface NavigationMenuKeyEvent {
   readonly key: string;
   readonly target: EventTarget | null;
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
   preventDefault(): void;
   stopPropagation(): void;
 }
@@ -151,17 +154,21 @@ export function createNavigationMenu(
     listKeyDown(list, event) {
       const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
       if (!keys.includes(event.key)) return;
+      // Alt+Left and the like are the browser's.
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       const items = navigationMenuTopLevel(list);
       const current = items.indexOf(event.target as HTMLElement);
       if (current < 0) return;
       event.preventDefault();
       const last = items.length - 1;
+      const onward =
+        getComputedStyle(list).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
       const next =
         event.key === "Home"
           ? 0
           : event.key === "End"
             ? last
-            : event.key === "ArrowRight"
+            : event.key === onward
               ? current === last
                 ? 0
                 : current + 1

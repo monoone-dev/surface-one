@@ -26,6 +26,7 @@ import {
   createComboboxPopup,
   filterComboboxItems,
   isComboboxSelected,
+  isShortcutKey,
   listNavigationIndex,
   soneCommandFilter,
   type SoneCommandFilter,
@@ -261,6 +262,7 @@ export function SoneCombobox({
         return;
     }
     if (!open) return;
+    if (isShortcutKey(event, true)) return;
     const next = comboboxNavigate(
       event.key,
       activeOption?.value ?? null,

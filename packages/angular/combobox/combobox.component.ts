@@ -23,6 +23,7 @@ import { NG_VALUE_ACCESSOR } from "@angular/forms";
 import {
   type SoneCommandFilter,
   SoneValueAccessor,
+  isShortcutKey,
   listNavigationIndex,
   soneCommandFilter,
   soneId,
@@ -375,6 +376,7 @@ export class SoneComboboxComponent
       }
     }
     if (!open) return false;
+    if (isShortcutKey(event, true)) return false;
     const next = comboboxNavigate(
       event.key,
       this.activeOption()?.value ?? null,

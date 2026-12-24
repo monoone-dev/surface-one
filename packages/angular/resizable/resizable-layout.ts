@@ -151,7 +151,7 @@ export type ResizableKeyAction =
 /**
  * The window-splitter keys for the panel before a handle at `size`: the arrows along
  * `direction` move by `step`, Home / End to its minimum / maximum, Enter collapses or
- * restores it (when collapsible).
+ * restores it (when collapsible). `rtl` swaps Left and Right.
  */
 export function resizableKeyAction(
   key: string,
@@ -159,9 +159,13 @@ export function resizableKeyAction(
   size: number,
   panel: ResizablePanelLimits,
   step = 10,
+  rtl = false,
 ): ResizableKeyAction {
-  const back = direction === "horizontal" ? "ArrowLeft" : "ArrowUp";
-  const on = direction === "horizontal" ? "ArrowRight" : "ArrowDown";
+  const [left, right] = rtl
+    ? ["ArrowRight", "ArrowLeft"]
+    : ["ArrowLeft", "ArrowRight"];
+  const back = direction === "horizontal" ? left : "ArrowUp";
+  const on = direction === "horizontal" ? right : "ArrowDown";
   if (key === back) return { delta: -step };
   if (key === on) return { delta: step };
   if (key === "Home") return { delta: panel.minSize - size };
@@ -220,6 +224,9 @@ export interface ResizableHost {
 export interface ResizableKeyEvent {
   readonly key: string;
   readonly defaultPrevented: boolean;
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
   preventDefault(): void;
 }
 
@@ -246,6 +253,16 @@ export function createResizable(host: ResizableHost): Resizable {
     host.setSizes(next, done);
   };
 
+  /** Side by side in a right-to-left layout: the first panel is the rightmost. */
+  const mirrored = (): boolean => {
+    const group = host.group();
+    return (
+      host.direction() === "horizontal" &&
+      !!group &&
+      getComputedStyle(group).direction === "rtl"
+    );
+  };
+
   const toggle = (index: number): void => {
     const panels = host.panels();
     const sizes = host.sizes();
@@ -270,6 +287,8 @@ export function createResizable(host: ResizableHost): Resizable {
   return {
     keyDown(index, event) {
       if (event.defaultPrevented) return false;
+      // Alt+Left and the like are the browser's.
+      if (event.altKey || event.ctrlKey || event.metaKey) return false;
       const sizes = host.sizes();
       const panels = host.panels();
       if (!panels[index] || !panels[index + 1]) return false;
@@ -278,6 +297,8 @@ export function createResizable(host: ResizableHost): Resizable {
         host.direction(),
         sizes[index],
         panels[index],
+        undefined,
+        mirrored(),
       );
       if (!action) return false;
       event.preventDefault();
@@ -297,12 +318,14 @@ export function createResizable(host: ResizableHost): Resizable {
       if (total <= 0) return;
       const start = horizontal ? event.clientX : event.clientY;
       const from = [...host.sizes()];
+      const sign = mirrored() ? -1 : 1;
       handle.setPointerCapture?.(event.pointerId);
       host.dragging?.(index);
       const move = (e: PointerEvent): void => {
         if (e.pointerId !== event.pointerId) return;
         const delta =
-          (((horizontal ? e.clientX : e.clientY) - start) / total) * 100;
+          ((sign * ((horizontal ? e.clientX : e.clientY) - start)) / total) *
+          100;
         apply(resizableResize(from, host.panels(), index, delta), false);
       };
       const end = (e: PointerEvent): void => {
