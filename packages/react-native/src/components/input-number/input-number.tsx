@@ -12,6 +12,7 @@ import { useSoneMessages } from "../../context/messages";
 import { useSoneTheme } from "../../theme/context";
 import { numberFromDraft, stepNumber } from "@surface-one/core/input-number";
 import { useControllable } from "@surface-one/core/react/controllable";
+import { useRepeatPress } from "../../utils/repeat-press";
 import { SoneButton } from "../button/button";
 import { SoneIcon } from "../icon/icon";
 import { useSoneFieldControl } from "../input/field";
@@ -42,8 +43,8 @@ export interface SoneInputNumberProps extends Omit<
 }
 
 /**
- * `<sone-input-number>` — a number field between − and + buttons, a spinbutton (screen
- * readers swipe up / down to step): `value` / `defaultValue` / `onValueChange`
+ * `<sone-input-number>` — a number field between − and + buttons (they repeat while held),
+ * a spinbutton (screen readers swipe up / down to step): `value` / `defaultValue` / `onValueChange`
  * (`number | null`), `min` / `max` / `step`. Typed text is parsed on blur or submit.
  */
 export function SoneInputNumber({
@@ -102,6 +103,14 @@ export function SoneInputNumber({
     commit(numberFromDraft(draft, value, limits));
   };
 
+  const press = (dir: -1 | 1) => (): boolean => {
+    if (disabled || (dir < 0 ? atMin : atMax)) return false;
+    stepBy(dir);
+    return true;
+  };
+  const decrement = useRepeatPress(press(-1));
+  const increment = useRepeatPress(press(1));
+
   const stepButton = (dir: -1 | 1) => (
     <SoneButton
       variant="ghost"
@@ -113,7 +122,7 @@ export function SoneInputNumber({
           : (incrementLabel ?? messages.increase)
       }
       disabled={disabled || (dir < 0 ? atMin : atMax)}
-      onPress={() => stepBy(dir)}
+      {...(dir < 0 ? decrement : increment)}
       style={{ flexShrink: 0 }}
     >
       <SoneIcon name={dir < 0 ? "minus" : "plus"} />
