@@ -3,6 +3,8 @@
 // Angular-free: the private core re-exports it for the Vue and React twins. Browser-only.
 import { createRovingFocus, type RovingFocusOptions } from "@ui-sdk/core";
 
+import { createStopStore, type RovingState } from "./roving-store";
+
 /** The fields of a DOM or React keyboard event the group reads. */
 export interface RovingGroupKeyEvent {
   readonly key: string;
@@ -33,33 +35,10 @@ export interface RovingGroup {
   keyDown(event: RovingGroupKeyEvent, element: HTMLElement): HTMLElement | null;
 }
 
-type RovingState = { stop: string | null };
-type RovingContext = Parameters<typeof createRovingFocus<RovingState>>[0];
-
 /** An element that takes no focus: a disabled button, or one marked `aria-disabled`. */
 export const isRovingDisabled = (element: Element): boolean =>
   element.matches(":disabled") ||
   element.getAttribute("aria-disabled") === "true";
-
-/** The state `createRovingFocus` keeps its Tab stop in, without a primitive around it. */
-function createStopStore(): RovingContext["store"] {
-  let state: RovingState = { stop: null };
-  const listeners = new Set<() => void>();
-  const store = {
-    get: () => state,
-    set(patch: Partial<RovingState>): void {
-      const next = { ...state, ...patch };
-      if (next.stop === state.stop) return;
-      state = next;
-      for (const listener of [...listeners]) listener();
-    },
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
-  return store as unknown as RovingContext["store"];
-}
 
 /** A roving group (WAI-ARIA toolbar, menubar): the element focused last holds the one Tab stop. */
 export function createRovingGroup(

@@ -7,16 +7,15 @@ import {
   provide,
   ref,
   shallowRef,
+  watch,
   type ComputedRef,
   type InjectionKey,
   type Ref,
 } from "vue";
 
 import {
-  TREE_EDITABLE_SELECTOR,
-  createTypeaheadBuffer,
-  treeKeydown,
-  treeTabStop,
+  createTreeGroup,
+  treeRowStop,
   type SoneTreeNavItem,
 } from "@surface-one/core";
 
@@ -59,18 +58,9 @@ export function joinTree(
   item: SoneTreeItemRef,
 ): void {
   if (!tree) return;
-  const leave = tree.register(item);
-  onBeforeUnmount(leave);
-}
-
-/** Document order; rows that have not mounted yet go last. */
-function byDocumentOrder(a: SoneTreeItemRef, b: SoneTreeItemRef): number {
-  const ea = a.element();
-  const eb = b.element();
-  if (!ea || !eb) return ea ? -1 : eb ? 1 : 0;
-  return ea.compareDocumentPosition(eb) & Node.DOCUMENT_POSITION_FOLLOWING
-    ? -1
-    : 1;
+  let leave: (() => void) | undefined;
+  onMounted(() => (leave = tree.register(item)));
+  onBeforeUnmount(() => leave?.());
 }
 
 /**
@@ -86,85 +76,45 @@ export const SoneTree = defineComponent({
   name: "SoneTree",
   props: asProp,
   setup(props, { slots, expose }) {
+    /** The Tab stop and the keys, on UI SDK. */
+    const group = createTreeGroup<SoneTreeItemRef>();
     const items = shallowRef<readonly SoneTreeItemRef[]>([]);
-    const focused = shallowRef<SoneTreeItemRef | null>(null);
+    const stop = shallowRef<SoneTreeItemRef | null>(null);
     const mounted = ref(false);
     onMounted(() => (mounted.value = true));
-    const typeahead = createTypeaheadBuffer();
+    onBeforeUnmount(group.subscribe(() => (stop.value = group.stop())));
+    // The selected row takes the Tab stop until a row has had focus.
+    watch(
+      () => items.value.filter((item) => item.selected()),
+      () => group.sync(),
+      { flush: "post" },
+    );
 
-    /** The rows in document order. */
-    const orderedItems = computed(() => [...items.value].sort(byDocumentOrder));
     const tabStop = computed(() =>
-      treeTabStop(orderedItems.value, focused.value, (item) => item.selected()),
+      // `items` is the trigger: the group knows their order.
+      treeRowStop(items.value.length ? group.rows() : [], stop.value),
     );
 
     provide(TREE, {
       tabStop,
       mounted,
       register(item) {
+        const element = item.element();
+        const leave = element ? group.add(item, element) : undefined;
         items.value = [...items.value, item];
         return () => {
+          leave?.();
           items.value = items.value.filter((i) => i !== item);
-          if (focused.value === item) focused.value = null;
         };
       },
     });
 
     /** Moves focus to `item` (and makes it the Tab stop). */
-    const focusItem = (item: SoneTreeItemRef): void => {
-      focused.value = item;
-      item.element()?.focus();
-    };
+    const focusItem = (item: SoneTreeItemRef): void => group.focus(item);
     expose({ focusItem });
 
-    /** The innermost row holding the target. */
-    const itemFor = (target: EventTarget | null): SoneTreeItemRef | null => {
-      if (!(target instanceof Node)) return null;
-      let best: SoneTreeItemRef | null = null;
-      for (const item of items.value) {
-        const el = item.element();
-        if (el?.contains(target) && (!best || best.element()?.contains(el))) {
-          best = item;
-        }
-      }
-      return best;
-    };
-
-    const onFocusin = (event: FocusEvent): void => {
-      const item = itemFor(event.target);
-      if (item) focused.value = item;
-    };
-
-    const onKeydown = (event: KeyboardEvent): void => {
-      if (
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
-      )
-        return;
-      const target = event.target;
-      // Keys typed into a field, or meant for a control with its own popup (a row
-      // menu), stay theirs.
-      if (
-        !(target instanceof Element) ||
-        target.closest(TREE_EDITABLE_SELECTOR) ||
-        target.closest("[aria-haspopup]")
-      )
-        return;
-      const item = itemFor(target);
-      if (!item) return;
-      const ordered = orderedItems.value;
-      const { handled, next } = treeKeydown(
-        event,
-        ordered,
-        ordered.indexOf(item),
-        typeahead,
-      );
-      if (!handled) return;
-      event.preventDefault();
-      if (next) focusItem(next);
-    };
+    const onFocusin = (event: FocusEvent): void => group.focused(event.target);
+    const onKeydown = (event: KeyboardEvent): void => group.keyDown(event);
 
     return () =>
       renderAs(

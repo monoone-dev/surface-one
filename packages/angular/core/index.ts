@@ -9,6 +9,7 @@ export * from "./floating-position";
 export * from "./list-navigation";
 export * from "./command-filter";
 export * from "./tree-navigation";
+export * from "./tree-group";
 export * from "./row-menu-panel";
 export * from "./overlay-dom";
 export * from "./overlay-layer";

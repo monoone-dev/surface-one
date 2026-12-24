@@ -22,10 +22,8 @@ import {
 } from "react";
 
 import {
-  TREE_EDITABLE_SELECTOR,
-  createTypeaheadBuffer,
-  treeKeydown,
-  treeTabStop,
+  createTreeGroup,
+  treeRowStop,
   type SoneTreeNavItem,
 } from "@surface-one/core";
 
@@ -101,16 +99,6 @@ export function useTreeItemRef(
   return { item, element };
 }
 
-/** Document order; rows that have not mounted yet go last. */
-function byDocumentOrder(a: SoneTreeItemRef, b: SoneTreeItemRef): number {
-  const ea = a.element();
-  const eb = b.element();
-  if (!ea || !eb) return ea ? -1 : eb ? 1 : 0;
-  return ea.compareDocumentPosition(eb) & Node.DOCUMENT_POSITION_FOLLOWING
-    ? -1
-    : 1;
-}
-
 /** What `handleRef` exposes. */
 export interface SoneTreeHandle {
   /** Moves focus to `item` (and makes it the Tab stop). */
@@ -141,82 +129,40 @@ export function SoneTree({
   children,
   ...rest
 }: SoneTreeProps): ReactElement {
-  const [, refresh] = useReducer((n: number) => n + 1, 0);
-  const items = useRef<readonly SoneTreeItemRef[]>([]);
-  const [focused, setFocused] = useState<SoneTreeItemRef | null>(null);
+  /** The Tab stop and the keys, on UI SDK. */
+  const [group] = useState(() => createTreeGroup<SoneTreeItemRef>());
+  const [, render] = useReducer((n: number) => n + 1, 0);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const typeahead = useMemo(() => createTypeaheadBuffer(), []);
+  useLayoutEffect(() => group.subscribe(render), [group]);
 
-  const ordered = (): SoneTreeItemRef[] =>
-    [...items.current].sort(byDocumentOrder);
-  const register = useCallback((item: SoneTreeItemRef) => {
-    items.current = [...items.current, item];
-    refresh();
-    return () => {
-      items.current = items.current.filter((i) => i !== item);
-      setFocused((f) => (f === item ? null : f));
-      refresh();
-    };
-  }, []);
-  const tabStop = mounted
-    ? treeTabStop(ordered(), focused, (item) => item.selected())
-    : null;
+  const register = useCallback(
+    (item: SoneTreeItemRef) => {
+      const element = item.element();
+      const leave = element ? group.add(item, element) : undefined;
+      render();
+      return () => {
+        leave?.();
+        render();
+      };
+    },
+    [group],
+  );
+  const refresh = useCallback(() => {
+    group.sync();
+    render();
+  }, [group]);
+  const tabStop = mounted ? treeRowStop(group.rows(), group.stop()) : null;
 
-  const focusItem = (item: SoneTreeItemRef): void => {
-    setFocused(item);
-    item.element()?.focus();
-  };
-  useImperativeHandle(handleRef, () => ({ focusItem }));
-
-  /** The innermost row holding the target. */
-  const itemFor = (target: EventTarget | null): SoneTreeItemRef | null => {
-    if (!(target instanceof Node)) return null;
-    let best: SoneTreeItemRef | null = null;
-    for (const item of items.current) {
-      const el = item.element();
-      if (el?.contains(target) && (!best || best.element()?.contains(el))) {
-        best = item;
-      }
-    }
-    return best;
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    onKeyDown?.(event);
-    if (
-      event.defaultPrevented ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey
-    )
-      return;
-    const target = event.target;
-    // Keys typed into a field, or meant for a control with its own popup (a row
-    // menu), stay theirs.
-    if (
-      !(target instanceof Element) ||
-      target.closest(TREE_EDITABLE_SELECTOR) ||
-      target.closest("[aria-haspopup]")
-    )
-      return;
-    const item = itemFor(target);
-    if (!item) return;
-    const rows = ordered();
-    const { handled, next } = treeKeydown(
-      event,
-      rows,
-      rows.indexOf(item),
-      typeahead,
-    );
-    if (!handled) return;
-    event.preventDefault();
-    if (next) focusItem(next);
-  };
+  useImperativeHandle(
+    handleRef,
+    () => ({ focusItem: (item) => group.focus(item) }),
+    [group],
+  );
 
   const context = useMemo<TreeContextValue>(
     () => ({ register, refresh, tabStop, mounted }),
-    [register, tabStop, mounted],
+    [register, refresh, tabStop, mounted],
   );
 
   return createElement(
@@ -225,12 +171,14 @@ export function SoneTree({
       ...rest,
       role: "tree",
       "data-slot": "tree",
-      onKeyDown: handleKeyDown,
+      onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+        onKeyDown?.(event);
+        group.keyDown(event);
+      },
       // React's onFocus bubbles, as `focusin` does.
       onFocus: (event: FocusEvent<HTMLElement>) => {
         onFocus?.(event);
-        const item = itemFor(event.target);
-        if (item) setFocused(item);
+        group.focused(event.target);
       },
     },
     <TreeContext.Provider value={context}>{children}</TreeContext.Provider>,
