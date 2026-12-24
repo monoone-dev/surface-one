@@ -6,5 +6,5 @@
     { "input": ".", "glob": "**/*.css", "output": "." },
     { "input": ".", "glob": "LICENSE", "output": "." }
   ],
-  "allowedNonPeerDependencies": []
+  "allowedNonPeerDependencies": ["@ui-sdk/angular", "@ui-sdk/core"]
 }

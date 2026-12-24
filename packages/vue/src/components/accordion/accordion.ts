@@ -8,39 +8,31 @@ import {
   type InjectionKey,
   type PropType,
 } from "vue";
+import { usePrimitive, type PrimitiveHandle } from "@ui-sdk/vue/primitive";
 
+import type { AccordionType, AccordionValue } from "@surface-one/core";
 import {
-  isAccordionItemOpen,
-  moveGroupFocus,
-  toggleAccordionValue,
-  type AccordionType,
-  type AccordionValue,
-} from "@surface-one/core";
+  accordionPrimitive,
+  type AccordionPartProps,
+  type AccordionPrimitive,
+} from "@surface-one/core/accordion-primitive";
 
 import { useModel } from "../../utils/model";
-import { asProp, definePart, flag, renderAs } from "../../utils/part";
+import { asProp, definePart, renderAs } from "../../utils/part";
 import { SoneIcon } from "../icon/icon";
 
 export type { AccordionType, AccordionValue };
 
-interface AccordionContext {
-  readonly disabled: () => boolean;
-  isOpen(item: string): boolean;
-  toggle(item: string): void;
-}
+type Accordion = PrimitiveHandle<AccordionPrimitive>;
 
 interface AccordionItemContext {
-  readonly open: () => boolean;
-  readonly disabled: () => boolean;
-  readonly triggerId: string;
-  readonly contentId: string;
-  toggle(): void;
+  readonly accordion: Accordion;
+  /** What the item's parts tell the primitive. */
+  readonly part: () => AccordionPartProps;
 }
 
-const ACCORDION: InjectionKey<AccordionContext> = Symbol("SoneAccordion");
+const ACCORDION: InjectionKey<Accordion> = Symbol("SoneAccordion");
 const ITEM: InjectionKey<AccordionItemContext> = Symbol("SoneAccordionItem");
-
-const state = (open: boolean) => (open ? "open" : "closed");
 
 function useItem(part: string): AccordionItemContext {
   const item = inject(ITEM, null);
@@ -70,35 +62,18 @@ export const SoneAccordion = defineComponent({
       () => props.modelValue,
       (v) => emit("update:modelValue", v),
     );
-    provide(ACCORDION, {
-      disabled: () => props.disabled,
-      isOpen: (item) => isAccordionItemOpen(value.value, item),
-      toggle: (item) => {
-        const next = toggleAccordionValue(
-          value.value,
-          item,
-          props.type,
-          props.collapsible,
-        );
-        if (next !== value.value) value.set(next);
-      },
-    });
-    const onKeydown = (event: KeyboardEvent): void => {
-      const el = event.currentTarget as HTMLElement;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('[data-slot="accordion"]') !== el) return;
-      moveGroupFocus(el, "accordion-trigger", true, event);
-    };
+    const accordion = usePrimitive(accordionPrimitive, () => ({
+      value: value.value,
+      onValueChange: (next) => value.set(next),
+      type: props.type,
+      collapsible: props.collapsible,
+      disabled: props.disabled,
+    }));
+    provide(ACCORDION, accordion);
     return () =>
       renderAs(
         props.as ?? "div",
-        {
-          class: "accordion",
-          "data-slot": "accordion",
-          "data-orientation": "vertical",
-          "data-disabled": flag(props.disabled),
-          onKeydown,
-        },
+        accordion.slot("root", {}, { class: "accordion" }),
         slots,
       );
   },
@@ -114,30 +89,18 @@ export const SoneAccordionItem = defineComponent({
     disabled: { type: Boolean, default: false },
   },
   setup(props, { slots }) {
-    const root = inject(ACCORDION, null);
-    if (!root) throw new Error("SoneAccordionItem needs a SoneAccordion");
+    const accordion = inject(ACCORDION, null);
+    if (!accordion) throw new Error("SoneAccordionItem needs a SoneAccordion");
     const uid = `sone-accordion-item-${useId()}`;
-    const itemValue = computed(() => props.value ?? uid);
-    const open = computed(() => root.isOpen(itemValue.value));
-    const disabled = computed(() => props.disabled || root.disabled());
-    provide(ITEM, {
-      open: () => open.value,
-      disabled: () => disabled.value,
-      triggerId: `${uid}-trigger`,
-      contentId: `${uid}-content`,
-      toggle: () => {
-        if (!disabled.value) root.toggle(itemValue.value);
-      },
-    });
+    const part = computed(() => ({
+      value: props.value ?? uid,
+      disabled: props.disabled,
+    }));
+    provide(ITEM, { accordion, part: () => part.value });
     return () =>
       renderAs(
         props.as ?? "div",
-        {
-          class: "accordion-item",
-          "data-slot": "accordion-item",
-          "data-state": state(open.value),
-          "data-disabled": flag(disabled.value),
-        },
+        accordion.slot("item", part.value, { class: "accordion-item" }),
         slots,
       );
   },
@@ -154,33 +117,18 @@ export const SoneAccordionTrigger = defineComponent({
     level: { type: Number, default: 3 },
   },
   setup(props, { slots }) {
-    const item = useItem("SoneAccordionTrigger");
-    return () => {
-      const open = item.open();
-      const disabled = item.disabled();
-      return h(
+    const { accordion, part } = useItem("SoneAccordionTrigger");
+    return () =>
+      h(
         "sone-accordion-trigger",
-        {
-          class: "accordion-header",
-          "data-slot": "accordion-header",
-          role: "heading",
-          "aria-level": String(props.level),
-          "data-state": state(open),
-        },
+        accordion.slot(
+          "header",
+          { ...part(), level: props.level },
+          { class: "accordion-header" },
+        ),
         h(
           "button",
-          {
-            type: "button",
-            class: "accordion-trigger",
-            "data-slot": "accordion-trigger",
-            id: item.triggerId,
-            "aria-controls": item.contentId,
-            "aria-expanded": String(open),
-            "data-state": state(open),
-            "data-disabled": flag(disabled),
-            disabled,
-            onClick: item.toggle,
-          },
+          accordion.slot("trigger", part(), { class: "accordion-trigger" }),
           [
             h("span", { class: "accordion-trigger-label" }, slots.default?.()),
             slots["icon"]?.() ??
@@ -196,7 +144,6 @@ export const SoneAccordionTrigger = defineComponent({
           ],
         ),
       );
-    };
   },
 });
 
@@ -205,20 +152,11 @@ export const SoneAccordionContent = defineComponent({
   name: "SoneAccordionContent",
   props: { ...asProp },
   setup(props, { slots }) {
-    const item = useItem("SoneAccordionContent");
+    const { accordion, part } = useItem("SoneAccordionContent");
     return () =>
       renderAs(
         props.as ?? "div",
-        {
-          class: "accordion-content",
-          "data-slot": "accordion-content",
-          role: "region",
-          id: item.contentId,
-          "aria-labelledby": item.triggerId,
-          "data-state": state(item.open()),
-          "data-disabled": flag(item.disabled()),
-          hidden: !item.open(),
-        },
+        accordion.slot("content", part(), { class: "accordion-content" }),
         slots,
       );
   },
