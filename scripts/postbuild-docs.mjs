@@ -13,7 +13,8 @@ import { dirname, join, relative, sep } from "node:path";
 
 import { DOCS_APP, abs, readText, siteUrl, walk } from "./lib/repo.mjs";
 
-const out = abs("dist/docs/browser");
+// The Nuxt site passes its own output folder; without one this is the Angular build.
+const out = abs(process.argv[2] ?? "dist/docs/browser");
 const SITE_URL = siteUrl();
 const locales = [
   ...readText(`${DOCS_APP}/i18n/locales.ts`).matchAll(

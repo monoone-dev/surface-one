@@ -29,3 +29,10 @@
 /apps/docs/src/app/templates/styles/scoped
 /apps/docs/src/generated
 /apps/docs/src/app/shared/library-css.generated.ts
+/apps/site/.nuxt
+/apps/site/.output
+/apps/site/.data
+/apps/site/dist
+/apps/site/node_modules
+/apps/site/libs/data-access/generated
+/apps/site/public/brand

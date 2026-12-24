@@ -1,0 +1,388 @@
+{
+  "meta": {
+    "siteName": "SurfaceOne",
+    "tagline": "Angular、Vue、React のための、落ち着いたアクセシブルなコンポーネント",
+    "description": "SurfaceOne は Angular、Vue / Nuxt、React / Next.js のためのアクセシブルなデザインシステムです。70 以上のコンポーネントファミリー、フレームワークに依存しないデザイントークン、ライトとダークに対応した 6 つのスキン、そして latin-ext を完全にカバーするフォントを備えています。"
+  },
+  "a11y": {
+    "skipToContent": "本文へスキップ",
+    "mainNav": "メイン",
+    "sectionNav": "セクション",
+    "breadcrumb": "パンくずリスト",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "language": "言語",
+    "colorMode": "カラーモード",
+    "externalLink": "（新しいタブで開きます）",
+    "copyCode": "コードをコピー",
+    "codeSample": "{lang} コード",
+    "copied": "コピーしました",
+    "onThisPage": "このページの内容",
+    "preview": "ライブプレビュー"
+  },
+  "nav": {
+    "home": "ホーム",
+    "components": "コンポーネント",
+    "guide": "ガイド",
+    "theme": "テーマ",
+    "templates": "テンプレート",
+    "changelog": "変更履歴",
+    "storybook": "Storybook",
+    "github": "GitHub"
+  },
+  "colorMode": {
+    "system": "システム",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "footer": {
+    "madeBy": "{brand} が制作しています。",
+    "license": "MIT ライセンスのもとで公開されています。",
+    "resources": "リソース",
+    "project": "プロジェクト",
+    "changelog": "変更履歴",
+    "contributing": "コントリビュート"
+  },
+  "home": {
+    "title": "SurfaceOne — Angular、Vue、React のためのデザインシステム",
+    "eyebrow": "React と Next.js に対応しました",
+    "heading": "SurfaceOne で、落ち着いたアクセシブルなインターフェースを",
+    "lead": "Angular、Vue / Nuxt、React / Next.js 向けのシグナルファーストなコンポーネント、フレームワークに依存しないデザイントークン、ライトとダークに対応した 6 つのスキン。標準でアクセシブルで、どんなアプリにもすぐ使えます。",
+    "getStarted": "はじめる",
+    "browseComponents": "コンポーネントを見る",
+    "openStorybook": "Storybook を開く",
+    "installLabel": "インストール",
+    "stats": {
+      "components": "コンポーネントファミリー",
+      "symbols": "コンポーネントとディレクティブ",
+      "skins": "スキン × ライト/ダーク",
+      "locales": "ドキュメントの言語"
+    },
+    "featuresTitle": "プロダクトの画面に必要なものをすべて",
+    "features": {
+      "tokens": {
+        "title": "トークンファースト",
+        "body": "色、角丸、余白、影のすべてが CSS カスタムプロパティです。コンポーネントはトークンだけを参照し、生の値は使いません。"
+      },
+      "skins": {
+        "title": "6 つのスキン、2 つのモード",
+        "body": "Surface、Linen、Studio、Paper、Minimalist、Neumorphism は同じトークンを再宣言します。ライト、ダーク、システムの切り替えは属性ひとつで行えます。"
+      },
+      "a11y": {
+        "title": "標準でアクセシブル",
+        "body": "本物のボタン、WAI-ARIA プラクティスに基づく ARIA パターン、見えるフォーカス、モーションの軽減、AA 準拠のコントラスト。"
+      },
+      "signals": {
+        "title": "シグナルとゾーンレス",
+        "body": "スタンドアロン、OnPush、シグナル入力とモデル。ゾーンレスの Angular やサーバーサイドレンダリングでも動作します。"
+      },
+      "fonts": {
+        "title": "すべてに latin-ext",
+        "body": "同梱のフォントはすべて latin と latin-ext のサブセットを含むため、ą、ł、ő、ř、ș が単語の途中で別のフォントにフォールバックすることはありません。"
+      },
+      "frameworks": {
+        "title": "ひとつのシステム、3 つのフレームワーク",
+        "body": "トークンはフレームワーク非依存のパッケージにあります。Angular、Vue / Nuxt、React / Next.js は同じ基盤の上で同じマークアップを描画します。"
+      }
+    },
+    "showcaseTitle": "コンポーネントの一部をご紹介",
+    "showcaseLead": "以下はすべて実際のパッケージを、選択中のテーマでライブレンダリングしたものです。",
+    "ctaTitle": "次の画面を SurfaceOne で",
+    "ctaBody": "パッケージをインストールし、トークンを読み込んで、組み立てを始めましょう。",
+    "frameworks": {
+      "label": "フレームワーク",
+      "angular": "Angular",
+      "vue": "Vue / Nuxt",
+      "react": "React / Next.js",
+      "installStep": "インストール",
+      "setupAngular": "angular.json でスタイルを読み込む",
+      "setupVue": "Nuxt モジュールを追加（素の Vue では SurfaceOne プラグイン）",
+      "setupReact": "スタイルをルートレイアウト（Next.js）または main.tsx で一度だけインポート",
+      "worksWith": "対応"
+    },
+    "previewLabel": "SurfaceOne のコンポーネントで作ったライブプレビュー。スパークライン付きの売上カード、役割付きのチームメンバー、通知スイッチ、AI チャット。"
+  },
+  "components": {
+    "title": "コンポーネント",
+    "description": "SurfaceOne のすべてのコンポーネントを役割別にまとめています。レイアウト、エレメント、フォーム、データ、ナビゲーション、オーバーレイ、ページの構成要素、AI チャット、エディター、メディア、フロー。",
+    "lead": "各コンポーネントは独立したエントリーポイントを持つため、アプリにはインポートしたものだけがバンドルされます。",
+    "filterLabel": "コンポーネントを絞り込む",
+    "filterPlaceholder": "名前で絞り込む…",
+    "filterClear": "絞り込みをクリア",
+    "noResults": "「{query}」に一致するコンポーネントはありません。",
+    "count": "{count} 個のコンポーネント",
+    "categories": {
+      "layout": {
+        "name": "レイアウト",
+        "description": "画面を構成する：サイドバー、カード、区切り線。"
+      },
+      "element": {
+        "name": "エレメント",
+        "description": "小さな構成要素：ボタン、バッジ、アラート、インジケーター。"
+      },
+      "form": {
+        "name": "フォーム",
+        "description": "入力欄、セレクト、スイッチ、スライダー、選択コントロール。"
+      },
+      "data": {
+        "name": "データ",
+        "description": "レコードを表示する：テーブル、アイテム、リスト、空の状態。"
+      },
+      "navigation": {
+        "name": "ナビゲーション",
+        "description": "階層をたどる。"
+      },
+      "overlay": {
+        "name": "オーバーレイ",
+        "description": "ダイアログ、シート、メニュー、ツールチップ、トースト。"
+      },
+      "page": {
+        "name": "ページ",
+        "description": "ルートのヘッダーとアクション。"
+      },
+      "chat": {
+        "name": "AI チャット",
+        "description": "アシスタント向けのスレッド、メッセージ、吹き出し、ステータスマーカー。"
+      },
+      "editor": {
+        "name": "エディター",
+        "description": "Markdown の表示と執筆。"
+      },
+      "media": {
+        "name": "メディア",
+        "description": "録音、再生、文字起こし、タイムライン。"
+      },
+      "flow": {
+        "name": "フロー",
+        "description": "図やワークフローを描く：ノードと接続線のキャンバス、コントロール、ミニマップ、ツールドック。"
+      }
+    },
+    "page": {
+      "import": "インポート",
+      "usage": "使い方",
+      "api": "API リファレンス",
+      "selector": "セレクター",
+      "exportAs": "エクスポート名",
+      "inputs": "入力",
+      "outputs": "出力",
+      "name": "名前",
+      "type": "型",
+      "default": "デフォルト",
+      "required": "必須",
+      "twoWay": "双方向",
+      "noInputs": "入力はありません。",
+      "openInStorybook": "Storybook で開く",
+      "viewSource": "ソースを表示",
+      "previous": "前へ",
+      "next": "次へ",
+      "preview": "プレビュー",
+      "code": "コード",
+      "framework": "フレームワーク",
+      "vueMissing": "Vue コンポーネントはまだありません。",
+      "vueReadme": "Vue パッケージの対応範囲を見る",
+      "nuxtNote": "Nuxt では `nuxt.config.ts` の `modules` に `{'@'}surface-one/vue/nuxt` を追加してください。すべての `Sone*` コンポーネントが自動インポートされるため、上の import は省略できます。",
+      "reactMissing": "React コンポーネントはまだありません。",
+      "reactReadme": "React パッケージの対応範囲を見る",
+      "availability": "対応フレームワーク",
+      "available": "対応",
+      "unavailable": "未対応",
+      "nativeAvailable": "React Native では利用できます。",
+      "nativeMissing": "React Native ではまだ利用できません。",
+      "nextNote": "Next.js ではサーバーコンポーネントからそのまま使えます。状態を持つコンポーネントはパッケージ内で `\"use client\"` が指定されています。",
+      "kind": {
+        "component": "コンポーネント",
+        "directive": "ディレクティブ",
+        "pipe": "パイプ"
+      }
+    }
+  },
+  "guide": {
+    "title": "ガイド",
+    "description": "Angular アプリで SurfaceOne をインストールし、テーマを設定して使う方法を学びます。"
+  },
+  "theme": {
+    "title": "テーマ",
+    "description": "SurfaceOne のデザイントークン、スキン、カラーモード、アクセントカラーをライブで確認できます。",
+    "lead": "このページの値はすべてライブのトークンから読み取っています。コントロールを変更すると、サイト全体が追従します。",
+    "controls": "テーマのコントロール",
+    "skin": "スキン",
+    "mode": "モード",
+    "accent": "アクセント",
+    "accentDefault": "スキンの既定値",
+    "skins": {
+      "studio": "Studio",
+      "paper": "Paper",
+      "minimalist": "Minimalist",
+      "neumorphism": "Neumorphism",
+      "surface": "Surface",
+      "linen": "Linen"
+    },
+    "accents": {
+      "blue": "ブルー",
+      "teal": "ティール",
+      "green": "グリーン",
+      "orange": "オレンジ",
+      "pink": "ピンク"
+    },
+    "sections": {
+      "colors": "カラーロール",
+      "colorsLead": "セマンティックカラー。コンポーネントはパレットの段階ではなく、これらの名前を使います。",
+      "chart": "チャートの色",
+      "chartLead": "系列・レーン・ノード種別のための 8 つのカテゴリカラー、5 段階のシーケンシャルスケール、そしてプラス / マイナスの組。どのスキンとモードでも、カードとページの面に対して 3:1 以上を保ちます。",
+      "palette": "アクセントパレット",
+      "typography": "タイポグラフィ",
+      "typographyLead": "すべてのスキンで共通の文字サイズの階層。",
+      "radius": "角丸",
+      "spacing": "余白",
+      "shadows": "影",
+      "tokens": "すべてのトークン",
+      "tokensLead": "{'@'}surface-one/tokens のトークンファイルと、それぞれが宣言するカスタムプロパティ。"
+    },
+    "sample": "いろはにほへと ちりぬるを わかよたれそ つねならむ — Zażółć gęślą jaźń",
+    "reset": "リセット"
+  },
+  "templates": {
+    "title": "テンプレート",
+    "description": "SurfaceOne のコンポーネントで組み立てた既製の画面：ダッシュボード、AI チャット、設定、議事録、ログインと新規登録、バリデーション付きフォーム、メッセージ、2 つのサイドバーを持つワークスペース、Markdown エディター、メディア、財務、CRM、オンラインストア、スプリントボード、ワークフローエディター、ドキュメント、変更履歴、ランディングページ。",
+    "lead": "パッケージだけで構築した完全な画面です。出発点としてコピーしてお使いください。",
+    "view": "テンプレートを見る",
+    "back": "すべてのテンプレート",
+    "vueMissing": "このテンプレートにはまだ Vue 版がありません。",
+    "reactMissing": "このテンプレートにはまだ React 版がありません。",
+    "viewport": "表示サイズ",
+    "devices": {
+      "desktop": "デスクトップ",
+      "tablet": "タブレット",
+      "phone": "スマートフォン"
+    },
+    "items": {
+      "dashboard": {
+        "title": "ダッシュボード",
+        "description": "ページヘッダー、統計カード、データテーブルを備えた、サイドバー付きのアプリシェル。"
+      },
+      "chat": {
+        "title": "AI チャット",
+        "description": "メッセージ、マーカー、サジェスト、コンポーザーを備えたアシスタントのスレッド。"
+      },
+      "settings": {
+        "title": "設定",
+        "description": "フィールド、スイッチ、選択カード、シークレットを含む、グループ化された環境設定。"
+      },
+      "notes": {
+        "title": "議事録",
+        "description": "オーディオプレーヤー、文字起こし、レンダリングされたノートを備えた録音。"
+      },
+      "login": {
+        "title": "ログイン",
+        "description": "Google・Apple・GitHub のボタン、メールとパスワードのフォーム、バリデーション、ログイン状態の保持を備えたサインインカード。"
+      },
+      "signup": {
+        "title": "新規登録",
+        "description": "SSO、パスワード強度メーター、リアルタイムのパスワード条件、利用規約への同意を備えた分割レイアウトの登録画面。"
+      },
+      "form": {
+        "title": "フォームのバリデーション",
+        "description": "リアクティブなバリデーション、項目間のルール、各項目へリンクするエラー一覧を備えた複数セクションの長いフォーム。"
+      },
+      "messages": {
+        "title": "メッセージ",
+        "description": "検索できる会話リスト、吹き出し、入力中インジケーター、入力欄を備えたダイレクトメッセージの受信箱。"
+      },
+      "workspace": {
+        "title": "2 つのサイドバー",
+        "description": "左に折りたためるナビゲーション、右に詳細サイドバーを配置したタスクのワークスペース。"
+      },
+      "editor": {
+        "title": "Markdown エディター",
+        "description": "ファイル一覧、書式ツールバー、編集・分割・プレビューの各モード、自動保存を備えたドキュメントエディター。"
+      },
+      "media": {
+        "title": "メディア",
+        "description": "録音コントロール、録音ライブラリ、オーディオプレーヤー、チャプターのタイムライン、ライブ文字起こしを備えた録音スタジオ。"
+      },
+      "finances": {
+        "title": "家計・財務",
+        "description": "期間の切り替え、主要指標、キャッシュフローのグラフ、カテゴリ別の支出、予算、口座、取引テーブルを備えた財務の概要。"
+      },
+      "crm": {
+        "title": "CRM",
+        "description": "商談パイプラインのボード、リスト表示、パイプラインの統計、活動履歴付きの商談詳細パネルを備えた営業 CRM。"
+      },
+      "ecommerce": {
+        "title": "EC ストア",
+        "description": "カテゴリフィルター、評価とお気に入り付きの商品グリッド、商品のクイックビュー、数量・クーポンコード・注文概要付きのカートを備えたオンラインストア。"
+      },
+      "board": {
+        "title": "ボード",
+        "description": "Jira 風のスプリントボード。スイムレーン、種類・優先度・ストーリーポイント・担当者を表示する課題カード、クイックフィルター、ドラッグ＆ドロップ、課題の詳細パネル。"
+      },
+      "workflow": {
+        "title": "ワークフロー",
+        "description": "ワークフロー自動化エディター。トリガー・条件・アクションのノードキャンバス、任意の端に置ける描画ドック、ミニマップ、インスペクター、テスト実行。"
+      },
+      "documentation": {
+        "title": "ドキュメント",
+        "description": "ドキュメントページ。グループ化されたナビゲーションと検索、コード例を含む読みやすい本文、注意書きと手順リスト、前へ / 次へのリンク、スクロールに追従する「このページの内容」の目次。"
+      },
+      "changelog": {
+        "title": "変更履歴",
+        "description": "1 本のタイムラインに並ぶ製品のリリースノート。各リリースの横にバージョンと日付、短い概要と「追加 / 改善 / 修正」のリスト、種類によるフィルター、購読ボタン、そして任意のリリースへすぐ移動できる左側の固定バージョン一覧。"
+      },
+      "landing": {
+        "title": "ランディングページ",
+        "description": "ページブロックで組み立てた製品のランディングページ：モバイルメニュー付きのサイトヘッダー、プレビューカード付きのヒーロー、機能セクション、料金プラン、リンク列付きのフッター。"
+      }
+    }
+  },
+  "changelog": {
+    "title": "変更履歴",
+    "description": "SurfaceOne のすべてのリリースを新しい順に。新しいコンポーネント、修正、互換性のない変更と、各バージョンのリリース日を掲載しています。",
+    "eyebrow": "変更履歴",
+    "heading": "SurfaceOne の新機能",
+    "lead": "デザインシステムのすべてのリリースを新しい順に掲載しています。トークン、Angular コンポーネント、MCP サーバー、スキルは同じバージョンを共有します。",
+    "npm": "npm からインストール",
+    "github": "GitHub のすべてのリリース",
+    "latest": "最新",
+    "englishNote": "リリースノートは英語で公開しています。",
+    "versions": "バージョン",
+    "show": "表示する変更",
+    "all": "すべて",
+    "features": "新機能",
+    "fixes": "修正",
+    "docs": "ドキュメント",
+    "breaking": "互換性のない変更",
+    "empty": "この種類の変更を含むリリースはありません。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "description": "お探しのページは存在しません。",
+    "back": "ホームに戻る"
+  },
+  "ui": {
+    "copy": "コピー",
+    "showAll": "コードをすべて表示",
+    "showLess": "表示を減らす",
+    "framework": "フレームワーク",
+    "search": "検索",
+    "searchPlaceholder": "コンポーネントとガイドを検索…",
+    "noMatches": "一致する結果はありません。",
+    "reset": "プレビューをリセット",
+    "expand": "プレビューを拡大",
+    "close": "閉じる",
+    "installation": "インストール",
+    "apiFilter": "API を絞り込む…",
+    "apiEmpty": "「{query}」に一致する API はありません。",
+    "apiVue": "Vue の props は下の Angular の input と同じ名前です。双方向の input は `v-model` です。",
+    "apiNative": "これらのパーツは、スマートフォンで意味を持つ範囲で React 版と同じ props を受け取ります。",
+    "missing": "{name} の {framework} 版はまだありません。",
+    "samePreview": "プレビューは Vue 版で動作しています。{framework} も同じマークアップとスタイルを描画します。",
+    "heroOne": "ひとつのシステム。",
+    "heroTwo": "4 つのフレームワーク。",
+    "heroLead": "Angular、Vue、React、React Native に対応した、{count} 種のアクセシブルなコンポーネントを備えるオープンソースのデザインシステム。",
+    "liveLead": "スキンを選ぶと、サイト全体の見た目が変わります。",
+    "startTitle": "使うフレームワークで始める",
+    "startBody": "選択はインストール、コード、API のすべてのページに反映されます。",
+    "backToTop": "ページの先頭へ",
+    "previewNote": "{name} のプレビュー"
+  }
+}

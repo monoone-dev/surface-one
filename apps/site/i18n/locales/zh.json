@@ -1,0 +1,388 @@
+{
+  "meta": {
+    "siteName": "SurfaceOne",
+    "tagline": "适用于 Angular、Vue 和 React 的沉稳、无障碍组件",
+    "description": "SurfaceOne 是一个面向 Angular、Vue / Nuxt 与 React / Next.js 的无障碍设计系统：70 多个组件系列、与框架无关的设计令牌、六套支持亮色与暗色的皮肤，以及完整覆盖 latin-ext 的字体。"
+  },
+  "a11y": {
+    "skipToContent": "跳到主要内容",
+    "mainNav": "主导航",
+    "sectionNav": "本节导航",
+    "breadcrumb": "面包屑导航",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "language": "语言",
+    "colorMode": "颜色模式",
+    "externalLink": "（在新标签页中打开）",
+    "copyCode": "复制代码",
+    "codeSample": "{lang} 代码",
+    "copied": "已复制",
+    "onThisPage": "本页内容",
+    "preview": "实时预览"
+  },
+  "nav": {
+    "home": "首页",
+    "components": "组件",
+    "guide": "指南",
+    "theme": "主题",
+    "templates": "模板",
+    "changelog": "更新日志",
+    "storybook": "Storybook",
+    "github": "GitHub"
+  },
+  "colorMode": {
+    "system": "跟随系统",
+    "light": "亮色",
+    "dark": "暗色"
+  },
+  "footer": {
+    "madeBy": "由 {brand} 打造。",
+    "license": "基于 MIT 许可证发布。",
+    "resources": "资源",
+    "project": "项目",
+    "changelog": "更新日志",
+    "contributing": "参与贡献"
+  },
+  "home": {
+    "title": "SurfaceOne — 适用于 Angular、Vue 和 React 的设计系统",
+    "eyebrow": "现已支持 React 和 Next.js",
+    "heading": "使用 SurfaceOne 构建沉静、无障碍的界面",
+    "lead": "面向 Angular、Vue / Nuxt 与 React / Next.js 的 signal 优先组件、与框架无关的设计令牌，以及六套精心调校的明暗皮肤——默认无障碍，随时用于任何应用。",
+    "getStarted": "快速开始",
+    "browseComponents": "浏览组件",
+    "openStorybook": "打开 Storybook",
+    "installLabel": "安装",
+    "stats": {
+      "components": "个组件系列",
+      "symbols": "个组件和指令",
+      "skins": "套皮肤 × 亮色/暗色",
+      "locales": "种文档语言"
+    },
+    "featuresTitle": "产品界面所需的一切",
+    "features": {
+      "tokens": {
+        "title": "令牌优先",
+        "body": "每一种颜色、圆角、间距和阴影都是 CSS 自定义属性。组件只读取令牌，从不使用硬编码值。"
+      },
+      "skins": {
+        "title": "六套皮肤，两种模式",
+        "body": "Surface、Linen、Studio、Paper、Minimalist 和 Neumorphism 重新声明同一组令牌。亮色、暗色或跟随系统，只需一个属性即可切换。"
+      },
+      "a11y": {
+        "title": "默认无障碍",
+        "body": "真正的按钮、遵循 WAI-ARIA 实践的 ARIA 模式、可见的焦点、减弱动效以及 AA 级对比度。"
+      },
+      "signals": {
+        "title": "Signal 与无 Zone",
+        "body": "独立组件、OnPush、Signal 输入和模型。支持无 Zone 的 Angular 和服务端渲染。"
+      },
+      "fonts": {
+        "title": "全面支持 latin-ext",
+        "body": "每款内置字体都附带 latin 和 latin-ext 子集，因此 ą、ł、ő、ř 和 ș 绝不会在单词中途回退到其他字体。"
+      },
+      "frameworks": {
+        "title": "一套系统，三个框架",
+        "body": "令牌位于与框架无关的包中。Angular、Vue / Nuxt 和 React / Next.js 在同一基础上渲染相同的标记。"
+      }
+    },
+    "showcaseTitle": "组件一览",
+    "showcaseLead": "下方所有内容均来自真实的包，并以你所选的主题实时渲染。",
+    "ctaTitle": "用 SurfaceOne 交付你的下一个界面",
+    "ctaBody": "安装包，加载令牌，然后开始组合。",
+    "frameworks": {
+      "label": "框架",
+      "angular": "Angular",
+      "vue": "Vue / Nuxt",
+      "react": "React / Next.js",
+      "installStep": "安装",
+      "setupAngular": "在 angular.json 中加载样式",
+      "setupVue": "添加 Nuxt 模块（或在纯 Vue 中使用 SurfaceOne 插件）",
+      "setupReact": "在根布局（Next.js）或 main.tsx 中一次性导入样式",
+      "worksWith": "适用于"
+    },
+    "previewLabel": "由 SurfaceOne 组件构建的实时预览：带迷你图的收入卡片、带角色的团队成员、通知开关以及 AI 聊天。"
+  },
+  "components": {
+    "title": "组件",
+    "description": "按用途分组的全部 SurfaceOne 组件：布局、元素、表单、数据、导航、浮层、页面构建块、AI 聊天、编辑器、媒体和流程。",
+    "lead": "每个组件都有独立的入口点，因此应用只会打包它所导入的内容。",
+    "filterLabel": "筛选组件",
+    "filterPlaceholder": "按名称筛选…",
+    "filterClear": "清除筛选",
+    "noResults": "没有与“{query}”匹配的组件。",
+    "count": "{count} 个组件",
+    "categories": {
+      "layout": {
+        "name": "布局",
+        "description": "搭建界面结构：侧边栏、卡片和分隔线。"
+      },
+      "element": {
+        "name": "元素",
+        "description": "小型构建块：按钮、徽章、提示和指示器。"
+      },
+      "form": {
+        "name": "表单",
+        "description": "输入框、选择框、开关、滑块和选项控件。"
+      },
+      "data": {
+        "name": "数据",
+        "description": "展示记录：表格、条目、列表和空状态。"
+      },
+      "navigation": {
+        "name": "导航",
+        "description": "在层级结构中移动。"
+      },
+      "overlay": {
+        "name": "浮层",
+        "description": "对话框、面板、菜单、工具提示和消息通知。"
+      },
+      "page": {
+        "name": "页面",
+        "description": "路由的标题区和操作。"
+      },
+      "chat": {
+        "name": "AI 聊天",
+        "description": "面向助手的会话、消息、气泡和状态标记。"
+      },
+      "editor": {
+        "name": "编辑器",
+        "description": "渲染和编写 Markdown。"
+      },
+      "media": {
+        "name": "媒体",
+        "description": "录制、播放、转录和时间线。"
+      },
+      "flow": {
+        "name": "流程",
+        "description": "绘制图表和工作流：带连线的节点画布、控件、小地图和工具坞。"
+      }
+    },
+    "page": {
+      "import": "导入",
+      "usage": "用法",
+      "api": "API 参考",
+      "selector": "选择器",
+      "exportAs": "导出为",
+      "inputs": "输入",
+      "outputs": "输出",
+      "name": "名称",
+      "type": "类型",
+      "default": "默认值",
+      "required": "必填",
+      "twoWay": "双向",
+      "noInputs": "无输入。",
+      "openInStorybook": "在 Storybook 中打开",
+      "viewSource": "查看源码",
+      "previous": "上一个",
+      "next": "下一个",
+      "preview": "预览",
+      "code": "代码",
+      "framework": "框架",
+      "vueMissing": "暂无 Vue 组件。",
+      "vueReadme": "查看 Vue 包包含哪些内容",
+      "nuxtNote": "在 Nuxt 中，将 `{'@'}surface-one/vue/nuxt` 加入 `nuxt.config.ts` 的 `modules`：它会自动导入所有 `Sone*` 组件，因此上面的 import 可以省略。",
+      "reactMissing": "暂无 React 组件。",
+      "reactReadme": "查看 React 包包含哪些内容",
+      "availability": "可用框架",
+      "available": "可用",
+      "unavailable": "暂不可用",
+      "nativeAvailable": "React Native 中已提供此组件。",
+      "nativeMissing": "React Native 中暂未提供此组件。",
+      "nextNote": "在 Next.js 中，可直接在服务器组件中使用这些组件：包中带状态的组件已标记 `\"use client\"`。",
+      "kind": {
+        "component": "组件",
+        "directive": "指令",
+        "pipe": "管道"
+      }
+    }
+  },
+  "guide": {
+    "title": "指南",
+    "description": "了解如何在 Angular 应用中安装、定制主题和使用 SurfaceOne。"
+  },
+  "theme": {
+    "title": "主题",
+    "description": "SurfaceOne 的设计令牌、皮肤、颜色模式和强调色——实时呈现。",
+    "lead": "本页上的每个值都读取自实时令牌。调整控件，整个站点都会随之变化。",
+    "controls": "主题控件",
+    "skin": "皮肤",
+    "mode": "模式",
+    "accent": "强调色",
+    "accentDefault": "皮肤默认",
+    "skins": {
+      "studio": "Studio",
+      "paper": "Paper",
+      "minimalist": "Minimalist",
+      "neumorphism": "Neumorphism",
+      "surface": "Surface",
+      "linen": "Linen"
+    },
+    "accents": {
+      "blue": "蓝色",
+      "teal": "青色",
+      "green": "绿色",
+      "orange": "橙色",
+      "pink": "粉色"
+    },
+    "sections": {
+      "colors": "颜色角色",
+      "colorsLead": "语义化颜色。组件使用这些名称，而不是具体的色阶。",
+      "chart": "图表颜色",
+      "chartLead": "八种分类颜色用于系列、轨道和节点类型，另有五级顺序色阶以及正向 / 负向一对颜色。在每种皮肤和模式下，它们与卡片和页面表面的对比度都至少为 3:1。",
+      "palette": "强调色色板",
+      "typography": "排版",
+      "typographyLead": "所有皮肤共享的字号阶梯。",
+      "radius": "圆角",
+      "spacing": "间距",
+      "shadows": "阴影",
+      "tokens": "全部令牌",
+      "tokensLead": "{'@'}surface-one/tokens 的令牌文件及每个文件声明的自定义属性。"
+    },
+    "sample": "天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。 — Zażółć gęślą jaźń",
+    "reset": "重置"
+  },
+  "templates": {
+    "title": "模板",
+    "description": "由 SurfaceOne 组件组合而成的现成界面：仪表盘、AI 聊天、设置、会议纪要、登录与注册、带校验的表单、消息、双侧边栏工作区、Markdown 编辑器、媒体、财务、CRM、网店、冲刺看板、工作流编辑器、文档页、更新日志和落地页。",
+    "lead": "完全使用该包构建的完整界面。可复制它们作为起点。",
+    "view": "查看模板",
+    "back": "全部模板",
+    "vueMissing": "此模板暂无 Vue 版本。",
+    "reactMissing": "此模板暂无 React 版本。",
+    "viewport": "视口",
+    "devices": {
+      "desktop": "桌面",
+      "tablet": "平板",
+      "phone": "手机"
+    },
+    "items": {
+      "dashboard": {
+        "title": "仪表盘",
+        "description": "带侧边栏的应用外壳，包含页面标题、统计卡片和数据表格。"
+      },
+      "chat": {
+        "title": "AI 聊天",
+        "description": "助手会话，包含消息、标记、建议和输入框。"
+      },
+      "settings": {
+        "title": "设置",
+        "description": "分组的偏好设置，包含字段、开关、选项卡片和机密信息。"
+      },
+      "notes": {
+        "title": "会议纪要",
+        "description": "一段录音，配有音频播放器、转录文本和渲染后的笔记。"
+      },
+      "login": {
+        "title": "登录",
+        "description": "登录卡片，包含 Google、Apple 和 GitHub 按钮、邮箱和密码表单、校验以及“保持登录”选项。"
+      },
+      "signup": {
+        "title": "注册",
+        "description": "分屏注册页，包含 SSO、密码强度指示、实时密码规则和条款确认。"
+      },
+      "form": {
+        "title": "表单校验",
+        "description": "多分区长表单，包含响应式校验、跨字段规则以及链接到各字段的错误汇总。"
+      },
+      "messages": {
+        "title": "消息",
+        "description": "私信收件箱，包含可搜索的会话列表、消息气泡、输入中提示和编辑框。"
+      },
+      "workspace": {
+        "title": "双侧边栏",
+        "description": "任务工作区：左侧为可折叠的导航侧边栏，右侧为详情侧边栏。"
+      },
+      "editor": {
+        "title": "Markdown 编辑器",
+        "description": "文档编辑器，包含文件列表、格式工具栏、编辑/分屏/预览模式和自动保存。"
+      },
+      "media": {
+        "title": "媒体",
+        "description": "录音工作室：录制控制、录音库、音频播放器、章节时间线和实时转录。"
+      },
+      "finances": {
+        "title": "财务",
+        "description": "财务概览：周期切换、关键指标、现金流图表、分类支出、预算、账户和交易表格。"
+      },
+      "crm": {
+        "title": "CRM",
+        "description": "销售 CRM：交易管道看板、列表视图、管道统计以及带活动记录的交易详情面板。"
+      },
+      "ecommerce": {
+        "title": "电子商务",
+        "description": "一个网店：分类筛选、带评分和收藏的商品网格、商品快速预览，以及带数量、优惠码和订单摘要的购物车。"
+      },
+      "board": {
+        "title": "看板",
+        "description": "Jira 风格的冲刺看板：泳道、显示类型、优先级、故事点和经办人的事务卡片、快速筛选、拖放以及事务详情面板。"
+      },
+      "workflow": {
+        "title": "工作流",
+        "description": "工作流自动化编辑器：包含触发器、条件和动作的节点画布、可停靠在任意边缘的绘图工具坞、小地图、检查器和测试运行。"
+      },
+      "documentation": {
+        "title": "文档",
+        "description": "文档页面：分组导航与搜索、带代码示例的易读正文、提示框和步骤列表、上一页 / 下一页链接，以及随滚动高亮的“本页内容”目录。"
+      },
+      "changelog": {
+        "title": "更新日志",
+        "description": "单一时间线上的产品发布说明：每个版本旁标注版本号和日期，附简短摘要以及新增 / 改进 / 修复列表，可按类型筛选，提供订阅按钮，左侧固定的版本列表可直接跳转到任一版本。"
+      },
+      "landing": {
+        "title": "落地页",
+        "description": "由页面区块构建的产品落地页：带移动端菜单的网站页头、带预览卡片的首屏、功能区块、定价方案以及带链接栏的页脚。"
+      }
+    }
+  },
+  "changelog": {
+    "title": "更新日志",
+    "description": "SurfaceOne 的每个版本，从新到旧：新组件、修复和不兼容变更，以及每个版本的发布日期。",
+    "eyebrow": "更新日志",
+    "heading": "SurfaceOne 的新变化",
+    "lead": "设计系统的每个版本，从新到旧。令牌、Angular 组件、MCP 服务器和技能共用同一个版本号。",
+    "npm": "从 npm 安装",
+    "github": "GitHub 上的所有版本",
+    "latest": "最新",
+    "englishNote": "版本说明以英文发布。",
+    "versions": "版本",
+    "show": "显示变更",
+    "all": "全部",
+    "features": "新功能",
+    "fixes": "修复",
+    "docs": "文档",
+    "breaking": "不兼容变更",
+    "empty": "没有包含此类变更的版本。"
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "description": "你要查找的页面不存在。",
+    "back": "返回首页"
+  },
+  "ui": {
+    "copy": "复制",
+    "showAll": "显示全部代码",
+    "showLess": "收起",
+    "framework": "框架",
+    "search": "搜索",
+    "searchPlaceholder": "搜索组件和指南…",
+    "noMatches": "没有匹配结果。",
+    "reset": "重置预览",
+    "expand": "放大预览",
+    "close": "关闭",
+    "installation": "安装",
+    "apiFilter": "筛选 API…",
+    "apiEmpty": "没有与“{query}”匹配的 API。",
+    "apiVue": "Vue 的 props 与下方 Angular 输入同名，双向输入对应 `v-model`。",
+    "apiNative": "这些部件接受与 React 版本相同的 props，前提是它们适用于手机。",
+    "missing": "{name} 暂无 {framework} 版本。",
+    "samePreview": "预览运行的是 Vue 版本，{framework} 渲染相同的标记和样式。",
+    "heroOne": "一个系统。",
+    "heroTwo": "四个框架。",
+    "heroLead": "开源设计系统，为 Angular、Vue、React 和 React Native 提供 {count} 个无障碍组件系列。",
+    "liveLead": "选择一个皮肤，整个网站随之改变。",
+    "startTitle": "从你的框架开始",
+    "startBody": "你的选择适用于每个页面：安装、代码和 API。",
+    "backToTop": "回到顶部",
+    "previewNote": "{name} 预览"
+  }
+}

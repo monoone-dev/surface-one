@@ -1,0 +1,388 @@
+{
+  "meta": {
+    "siteName": "SurfaceOne",
+    "tagline": "Spokojne, dostępne komponenty dla Angulara, Vue i Reacta",
+    "description": "SurfaceOne to dostępny system projektowy dla Angulara, Vue / Nuxt oraz React / Next.js: ponad 70 rodzin komponentów, tokeny projektowe niezależne od frameworka, sześć skórek w trybie jasnym i ciemnym oraz fonty z pełnym pokryciem latin-ext."
+  },
+  "a11y": {
+    "skipToContent": "Przejdź do treści",
+    "mainNav": "Główna",
+    "sectionNav": "Sekcja",
+    "breadcrumb": "Ścieżka nawigacji",
+    "openMenu": "Otwórz menu",
+    "closeMenu": "Zamknij menu",
+    "language": "Język",
+    "colorMode": "Tryb kolorów",
+    "externalLink": "(otwiera się w nowej karcie)",
+    "copyCode": "Kopiuj kod",
+    "codeSample": "Kod {lang}",
+    "copied": "Skopiowano",
+    "onThisPage": "Na tej stronie",
+    "preview": "Podgląd na żywo"
+  },
+  "nav": {
+    "home": "Strona główna",
+    "components": "Komponenty",
+    "guide": "Przewodnik",
+    "theme": "Motyw",
+    "templates": "Szablony",
+    "changelog": "Lista zmian",
+    "storybook": "Storybook",
+    "github": "GitHub"
+  },
+  "colorMode": {
+    "system": "Systemowy",
+    "light": "Jasny",
+    "dark": "Ciemny"
+  },
+  "footer": {
+    "madeBy": "Stworzone przez {brand}.",
+    "license": "Udostępnione na licencji MIT.",
+    "resources": "Zasoby",
+    "project": "Projekt",
+    "changelog": "Lista zmian",
+    "contributing": "Współtworzenie"
+  },
+  "home": {
+    "title": "SurfaceOne — system projektowy dla Angulara, Vue i Reacta",
+    "eyebrow": "Teraz także React i Next.js",
+    "heading": "Twórz spokojne, dostępne interfejsy z SurfaceOne",
+    "lead": "Komponenty oparte na sygnałach dla Angulara, Vue / Nuxt oraz React / Next.js, niezależne od frameworka tokeny projektowe i sześć starannie dopracowanych skórek w trybie jasnym i ciemnym — dostępne od razu i gotowe dla każdej aplikacji.",
+    "getStarted": "Zacznij",
+    "browseComponents": "Przeglądaj komponenty",
+    "openStorybook": "Otwórz Storybook",
+    "installLabel": "Instalacja",
+    "stats": {
+      "components": "rodzin komponentów",
+      "symbols": "komponentów i dyrektyw",
+      "skins": "skórki × jasny/ciemny",
+      "locales": "języków dokumentacji"
+    },
+    "featuresTitle": "Wszystko, czego potrzebuje interfejs produktu",
+    "features": {
+      "tokens": {
+        "title": "Najpierw tokeny",
+        "body": "Każdy kolor, promień, odstęp i cień to właściwość niestandardowa CSS. Komponenty odczytują tokeny, nigdy surowe wartości."
+      },
+      "skins": {
+        "title": "Sześć skórek, dwa tryby",
+        "body": "Surface, Linen, Studio, Paper, Minimalist i Neumorphism deklarują na nowo te same tokeny. Jasny, ciemny lub systemowy — przełączany jednym atrybutem."
+      },
+      "a11y": {
+        "title": "Dostępność domyślnie",
+        "body": "Prawdziwe przyciski, wzorce ARIA z praktyk WAI-ARIA, widoczny fokus, ograniczony ruch i kontrast na poziomie AA."
+      },
+      "signals": {
+        "title": "Sygnały i tryb zoneless",
+        "body": "Komponenty standalone, OnPush, wejścia i modele oparte na sygnałach. Działa z Angularem w trybie zoneless i z renderowaniem po stronie serwera."
+      },
+      "fonts": {
+        "title": "latin-ext wszędzie",
+        "body": "Każdy dołączony font zawiera podzbiory latin i latin-ext, więc ą, ł, ő, ř i ș nigdy nie są zastępowane w środku słowa."
+      },
+      "frameworks": {
+        "title": "Jeden system, trzy frameworki",
+        "body": "Tokeny znajdują się w pakiecie niezależnym od frameworka. Angular, Vue / Nuxt oraz React / Next.js renderują te same znaczniki na tych samych fundamentach."
+      }
+    },
+    "showcaseTitle": "Przedsmak komponentów",
+    "showcaseLead": "Wszystko poniżej to prawdziwy pakiet, renderowany na żywo z wybranym przez Ciebie motywem.",
+    "ctaTitle": "Zbuduj kolejny ekran z SurfaceOne",
+    "ctaBody": "Zainstaluj pakiet, załaduj tokeny i zacznij komponować.",
+    "frameworks": {
+      "label": "Framework",
+      "angular": "Angular",
+      "vue": "Vue / Nuxt",
+      "react": "React / Next.js",
+      "installStep": "Instalacja",
+      "setupAngular": "Dodaj style w angular.json",
+      "setupVue": "Dodaj moduł Nuxt (albo wtyczkę SurfaceOne w czystym Vue)",
+      "setupReact": "Zaimportuj style raz, w głównym layoucie (Next.js) lub w main.tsx",
+      "worksWith": "Działa z"
+    },
+    "previewLabel": "Podgląd na żywo zbudowany z komponentów SurfaceOne: karta przychodu z wykresem liniowym, członkowie zespołu z rolami, przełączniki powiadomień i czat AI."
+  },
+  "components": {
+    "title": "Komponenty",
+    "description": "Wszystkie komponenty SurfaceOne pogrupowane według roli: układ, elementy, formularze, dane, nawigacja, nakładki, bloki stron, czat AI, edytor, multimedia i flow.",
+    "lead": "Każdy komponent ma własny punkt wejścia, więc aplikacja dołącza do paczki tylko to, co importuje.",
+    "filterLabel": "Filtruj komponenty",
+    "filterPlaceholder": "Filtruj po nazwie…",
+    "filterClear": "Wyczyść filtr",
+    "noResults": "Żaden komponent nie pasuje do „{query}”.",
+    "count": "Komponenty: {count}",
+    "categories": {
+      "layout": {
+        "name": "Układ",
+        "description": "Struktura ekranu: paski boczne, karty i separatory."
+      },
+      "element": {
+        "name": "Element",
+        "description": "Małe elementy składowe: przyciski, plakietki, alerty i wskaźniki."
+      },
+      "form": {
+        "name": "Formularz",
+        "description": "Pola, listy wyboru, przełączniki, suwaki i kontrolki wyboru."
+      },
+      "data": {
+        "name": "Dane",
+        "description": "Prezentacja rekordów: tabele, elementy, listy i stany puste."
+      },
+      "navigation": {
+        "name": "Nawigacja",
+        "description": "Poruszanie się po hierarchiach."
+      },
+      "overlay": {
+        "name": "Nakładka",
+        "description": "Okna dialogowe, panele, menu, podpowiedzi i powiadomienia."
+      },
+      "page": {
+        "name": "Strona",
+        "description": "Nagłówki i akcje dla trasy."
+      },
+      "chat": {
+        "name": "Czat AI",
+        "description": "Wątki, wiadomości, dymki i znaczniki statusu dla asystentów."
+      },
+      "editor": {
+        "name": "Edytor",
+        "description": "Renderowanie i pisanie w Markdownie."
+      },
+      "media": {
+        "name": "Multimedia",
+        "description": "Nagrywanie, odtwarzanie, transkrypcje i osie czasu."
+      },
+      "flow": {
+        "name": "Flow",
+        "description": "Rysuj diagramy i workflowy: płótno z węzłami i krawędziami, sterowanie, minimapa i dock z narzędziami."
+      }
+    },
+    "page": {
+      "import": "Import",
+      "usage": "Użycie",
+      "api": "Dokumentacja API",
+      "selector": "Selektor",
+      "exportAs": "Eksport jako",
+      "inputs": "Wejścia",
+      "outputs": "Wyjścia",
+      "name": "Nazwa",
+      "type": "Typ",
+      "default": "Domyślnie",
+      "required": "wymagane",
+      "twoWay": "dwukierunkowe",
+      "noInputs": "Brak wejść.",
+      "openInStorybook": "Otwórz w Storybooku",
+      "viewSource": "Zobacz źródło",
+      "previous": "Poprzedni",
+      "next": "Następny",
+      "preview": "Podgląd",
+      "code": "Kod",
+      "framework": "Framework",
+      "vueMissing": "Nie ma jeszcze komponentu Vue.",
+      "vueReadme": "Zobacz, co obejmuje pakiet Vue",
+      "nuxtNote": "W Nuxt dodaj `{'@'}surface-one/vue/nuxt` do `modules` w `nuxt.config.ts`: moduł automatycznie importuje każdy komponent `Sone*`, więc powyższy import jest opcjonalny.",
+      "reactMissing": "Nie ma jeszcze komponentu React.",
+      "reactReadme": "Zobacz, co obejmuje pakiet React",
+      "availability": "Dostępny w",
+      "available": "dostępny",
+      "unavailable": "jeszcze niedostępny",
+      "nativeAvailable": "Jest dostępny w React Native.",
+      "nativeMissing": "Nie ma go jeszcze w React Native.",
+      "nextNote": "W Next.js używaj komponentów bezpośrednio w komponentach serwerowych: te, które przechowują stan, są w pakiecie oznaczone `\"use client\"`.",
+      "kind": {
+        "component": "Komponent",
+        "directive": "Dyrektywa",
+        "pipe": "Potok"
+      }
+    }
+  },
+  "guide": {
+    "title": "Przewodnik",
+    "description": "Dowiedz się, jak zainstalować, dostosować motyw i używać SurfaceOne w aplikacji Angular."
+  },
+  "theme": {
+    "title": "Motyw",
+    "description": "Tokeny projektowe, skórki, tryby kolorów i akcenty SurfaceOne — na żywo.",
+    "lead": "Każda wartość na tej stronie jest odczytywana z aktywnych tokenów. Zmień ustawienia, a cała witryna się dostosuje.",
+    "controls": "Ustawienia motywu",
+    "skin": "Skórka",
+    "mode": "Tryb",
+    "accent": "Akcent",
+    "accentDefault": "Domyślny dla skórki",
+    "skins": {
+      "studio": "Studio",
+      "paper": "Paper",
+      "minimalist": "Minimalist",
+      "neumorphism": "Neumorphism",
+      "surface": "Surface",
+      "linen": "Linen"
+    },
+    "accents": {
+      "blue": "Niebieski",
+      "teal": "Morski",
+      "green": "Zielony",
+      "orange": "Pomarańczowy",
+      "pink": "Różowy"
+    },
+    "sections": {
+      "colors": "Role kolorów",
+      "colorsLead": "Kolory semantyczne. Komponenty używają tych nazw, nigdy stopni palety.",
+      "chart": "Kolory wykresów",
+      "chartLead": "Osiem kolorów kategorii dla serii, torów i rodzajów węzłów, pięciostopniowa skala sekwencyjna oraz para wzrost / spadek. Każdy ma co najmniej 3:1 na tle karty i strony w każdej skórce i trybie kolorów.",
+      "palette": "Palety akcentów",
+      "typography": "Typografia",
+      "typographyLead": "Skala typograficzna wspólna dla wszystkich skórek.",
+      "radius": "Promień zaokrąglenia",
+      "spacing": "Odstępy",
+      "shadows": "Cienie",
+      "tokens": "Wszystkie tokeny",
+      "tokensLead": "Pliki tokenów pakietu {'@'}surface-one/tokens i właściwości niestandardowe deklarowane w każdym z nich."
+    },
+    "sample": "Pchnąć w tę łódź jeża lub ośm skrzyń fig — Zażółć gęślą jaźń",
+    "reset": "Resetuj"
+  },
+  "templates": {
+    "title": "Szablony",
+    "description": "Gotowe ekrany złożone z komponentów SurfaceOne: pulpit, czat AI, ustawienia, notatki ze spotkania, logowanie i rejestracja, formularz z walidacją, wiadomości, przestrzeń robocza z dwoma paskami bocznymi, edytor markdown, media, finanse, CRM, sklep internetowy, tablica sprintu, edytor workflowów, dokumentacja, lista zmian i strona docelowa.",
+    "lead": "Pełne ekrany zbudowane wyłącznie z pakietu. Skopiuj je jako punkt wyjścia.",
+    "view": "Zobacz szablon",
+    "back": "Wszystkie szablony",
+    "vueMissing": "Ten szablon nie ma jeszcze wersji Vue.",
+    "reactMissing": "Ten szablon nie ma jeszcze wersji React.",
+    "viewport": "Widok urządzenia",
+    "devices": {
+      "desktop": "Komputer",
+      "tablet": "Tablet",
+      "phone": "Telefon"
+    },
+    "items": {
+      "dashboard": {
+        "title": "Pulpit",
+        "description": "Powłoka aplikacji z paskiem bocznym, nagłówkiem strony, kartami statystyk i tabelą danych."
+      },
+      "chat": {
+        "title": "Czat AI",
+        "description": "Wątek asystenta z wiadomościami, znacznikami, sugestiami i polem redagowania."
+      },
+      "settings": {
+        "title": "Ustawienia",
+        "description": "Pogrupowane preferencje z polami, przełącznikami, kartami wyboru i sekretem."
+      },
+      "notes": {
+        "title": "Notatki ze spotkania",
+        "description": "Nagranie z odtwarzaczem audio, transkrypcją i wyrenderowanymi notatkami."
+      },
+      "login": {
+        "title": "Logowanie",
+        "description": "Karta logowania z przyciskami Google, Apple i GitHub, formularzem e-mail i hasło, walidacją i opcją zapamiętania."
+      },
+      "signup": {
+        "title": "Rejestracja",
+        "description": "Rejestracja na podzielonym ekranie z SSO, miernikiem siły hasła, regułami hasła na żywo i zgodami."
+      },
+      "form": {
+        "title": "Walidacja formularza",
+        "description": "Długi, wielosekcyjny formularz z walidacją reaktywną, regułami między polami i podsumowaniem błędów z linkami do pól."
+      },
+      "messages": {
+        "title": "Wiadomości",
+        "description": "Skrzynka wiadomości z wyszukiwalną listą rozmów, dymkami, wskaźnikiem pisania i polem redagowania."
+      },
+      "workspace": {
+        "title": "Dwa paski boczne",
+        "description": "Przestrzeń zadań ze zwijanym paskiem nawigacji po lewej i paskiem szczegółów po prawej."
+      },
+      "editor": {
+        "title": "Edytor markdown",
+        "description": "Edytor dokumentów z listą plików, paskiem formatowania, trybami pisania, podziału i podglądu oraz autozapisem."
+      },
+      "media": {
+        "title": "Media",
+        "description": "Studio nagrań z przyciskiem nagrywania, biblioteką nagrań, odtwarzaczem audio, osią czasu rozdziałów i transkrypcją na żywo."
+      },
+      "finances": {
+        "title": "Finanse",
+        "description": "Przegląd finansów z przełącznikiem okresu, kluczowymi wskaźnikami, wykresem przepływów, wydatkami według kategorii, budżetami, kontami i tabelą transakcji."
+      },
+      "crm": {
+        "title": "CRM",
+        "description": "CRM sprzedażowy z tablicą lejka transakcji, widokiem listy, statystykami lejka i panelem szczegółów transakcji z historią aktywności."
+      },
+      "ecommerce": {
+        "title": "E-commerce",
+        "description": "Sklep internetowy z filtrami kategorii, siatką produktów z ocenami i listą życzeń, szybkim podglądem produktu oraz koszykiem z ilościami, kodem rabatowym i podsumowaniem zamówienia."
+      },
+      "board": {
+        "title": "Tablica",
+        "description": "Tablica sprintu w stylu Jiry ze swimlane'ami, kartami zgłoszeń z typem, priorytetem, story pointami i osobą przypisaną, szybkimi filtrami, przeciąganiem i panelem szczegółów zgłoszenia."
+      },
+      "workflow": {
+        "title": "Workflow",
+        "description": "Edytor automatyzacji: płótno z węzłami wyzwalaczy, warunków i akcji, dock z narzędziami, który przeniesiesz do dowolnej krawędzi, minimapa, inspektor i przebieg testowy."
+      },
+      "documentation": {
+        "title": "Dokumentacja",
+        "description": "Strona dokumentacji z pogrupowaną nawigacją i wyszukiwarką, czytelną treścią z przykładem kodu, wyróżnioną uwagą i listą kroków, linkami poprzednia / następna oraz spisem „Na tej stronie”, który podąża za przewijaniem."
+      },
+      "changelog": {
+        "title": "Lista zmian",
+        "description": "Informacje o wydaniach produktu na jednej osi czasu: wersja i data obok każdego wydania, krótkie podsumowanie i listy Dodano / Ulepszono / Naprawiono, filtr według typu, przycisk subskrypcji i przyklejona lista wersji po lewej, która przenosi prosto do wybranego wydania."
+      },
+      "landing": {
+        "title": "Strona docelowa",
+        "description": "Strona docelowa produktu zbudowana z bloków stron: nagłówek witryny z menu mobilnym, sekcja hero z kartą podglądu, sekcja funkcji, plany cenowe i stopka z kolumnami linków."
+      }
+    }
+  },
+  "changelog": {
+    "title": "Lista zmian",
+    "description": "Każde wydanie SurfaceOne, od najnowszego: nowe komponenty, poprawki i zmiany niekompatybilne, z datą każdej wersji.",
+    "eyebrow": "Lista zmian",
+    "heading": "Co nowego w SurfaceOne",
+    "lead": "Każde wydanie design systemu, od najnowszego. Tokeny, komponenty Angular, serwer MCP i skille mają jedną wspólną wersję.",
+    "npm": "Zainstaluj z npm",
+    "github": "Wszystkie wydania na GitHubie",
+    "latest": "Najnowsza",
+    "englishNote": "Informacje o wydaniach publikujemy po angielsku.",
+    "versions": "Wersje",
+    "show": "Pokaż zmiany",
+    "all": "Wszystkie",
+    "features": "Nowości",
+    "fixes": "Poprawki",
+    "docs": "Dokumentacja",
+    "breaking": "Zmiany niekompatybilne",
+    "empty": "Brak wydań z tym rodzajem zmian."
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "description": "Strona, której szukasz, nie istnieje.",
+    "back": "Wróć na stronę główną"
+  },
+  "ui": {
+    "copy": "Kopiuj",
+    "showAll": "Pokaż cały kod",
+    "showLess": "Pokaż mniej",
+    "framework": "Framework",
+    "search": "Szukaj",
+    "searchPlaceholder": "Szukaj komponentów i przewodników…",
+    "noMatches": "Brak wyników.",
+    "reset": "Zresetuj podgląd",
+    "expand": "Powiększ podgląd",
+    "close": "Zamknij",
+    "installation": "Instalacja",
+    "apiFilter": "Filtruj API…",
+    "apiEmpty": "Żadna część API nie pasuje do „{query}”.",
+    "apiVue": "Propsy w Vue mają te same nazwy co poniższe wejścia Angulara. Wejścia dwukierunkowe to `v-model`.",
+    "apiNative": "Te części przyjmują te same propsy co ich odpowiedniki w React, o ile mają sens na telefonie.",
+    "missing": "{name} nie ma jeszcze wersji dla {framework}.",
+    "samePreview": "Podgląd działa na wersji Vue. {framework} renderuje te same znaczniki i style.",
+    "heroOne": "Jeden system.",
+    "heroTwo": "Cztery frameworki.",
+    "heroLead": "Otwarty design system: {count} dostępnych rodzin komponentów dla Angulara, Vue, Reacta i React Native.",
+    "liveLead": "Wybierz skórkę, aby zmienić wygląd całej strony.",
+    "startTitle": "Zacznij w swoim frameworku",
+    "startBody": "Twój wybór działa na każdej stronie: w instalacji, kodzie i API.",
+    "backToTop": "Wróć na górę",
+    "previewNote": "Podgląd: {name}"
+  }
+}
