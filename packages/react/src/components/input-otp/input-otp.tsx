@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ClipboardEvent,
   type ComponentPropsWithRef,
   type ReactElement,
 } from "react";
@@ -18,6 +19,7 @@ import {
   otpInputMode,
   otpLayout,
   otpSize,
+  pasteOtp,
 } from "@surface-one/core";
 
 export { SONE_OTP_ALPHANUMERIC, SONE_OTP_DIGITS } from "@surface-one/core";
@@ -82,6 +84,7 @@ export function SoneInputOtp({
   style,
   ref,
   onChange,
+  onPaste,
   onFocus,
   onBlur,
   onClick,
@@ -125,6 +128,13 @@ export function SoneInputOtp({
     if (v.length === size) onComplete?.(v);
   };
 
+  const handlePaste = (e: ClipboardEvent<HTMLInputElement>): void => {
+    onPaste?.(e);
+    if (e.defaultPrevented) return;
+    const text = e.clipboardData.getData("text");
+    if (pasteOtp(e.currentTarget, text, charTest, size)) e.preventDefault();
+  };
+
   const chars = Array.from(clean(value));
   const active = Math.min(chars.length, size - 1);
 
@@ -155,6 +165,7 @@ export function SoneInputOtp({
       aria-describedby={ariaDescribedby ?? control["aria-describedby"]}
       aria-invalid={invalid ? "true" : control["aria-invalid"]}
       onChange={handleChange}
+      onPaste={handlePaste}
       onFocus={(e) => {
         onFocus?.(e);
         setFocused(true);

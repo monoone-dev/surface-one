@@ -24,7 +24,7 @@ const notes = ref<Note[]>([
 const selectedId = ref<string | null>("n1");
 
 const columns: SoneTableColumn[] = [
-  { key: "title", header: "Title" },
+  { key: "title", header: "Title", label: "" },
   { key: "folder", header: "Folder", width: "140px" },
   { key: "modified", header: "Last modified", width: "140px", alignEnd: true },
   { key: "actions", header: "Actions", width: "48px", hideHeader: true },
@@ -44,6 +44,8 @@ const remove = (id: string) => {
     :is-selected="isSelected"
     caption="Notes modified in the last 30 days."
     empty-text="No notes left. Every row went to the trash."
+    wrap
+    stacked
   >
     <template #cell-folder="{ row }">
       <SoneBadge variant="outline">{{ (row as Note).folder }}</SoneBadge>

@@ -16,6 +16,7 @@
   [attr.aria-describedby]="ariaDescribedby()"
   [attr.aria-invalid]="invalid() ? 'true' : null"
   (input)="onInput($event)"
+  (paste)="onPaste($event)"
   (focus)="onFocus()"
   (blur)="onBlur()"
   (click)="caretToEnd()"

@@ -14,6 +14,7 @@ import {
 } from "@angular/core";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 import { SoneValueAccessor } from "@surface-one/angular/core";
+import { pasteOtp } from "./otp-paste";
 
 /** Digits only — the default `pattern` (shadcn's `REGEXP_ONLY_DIGITS`). */
 export const SONE_OTP_DIGITS = "^\\d+$";
@@ -128,6 +129,13 @@ export class SoneInputOtpComponent extends SoneValueAccessor<string> {
     this.onChange(v);
     this.caretToEnd();
     if (v.length === this.size()) this.complete.emit(v);
+  }
+
+  /** Drops the separators of a pasted code before `maxlength` counts them. */
+  onPaste(e: ClipboardEvent): void {
+    const text = e.clipboardData?.getData("text") ?? "";
+    const el = this.field().nativeElement;
+    if (pasteOtp(el, text, this.charTest(), this.size())) e.preventDefault();
   }
 
   onFocus(): void {

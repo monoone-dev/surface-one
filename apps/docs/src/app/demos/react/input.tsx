@@ -53,6 +53,10 @@ export default function InputDemo() {
         </SoneFieldGroup>
       </SoneFieldSet>
       <SoneField>
+        <SoneFieldLabel htmlFor="demo-remind">Remind me at</SoneFieldLabel>
+        <input id="demo-remind" type="datetime-local" defaultValue="2026-09-27T09:30" />
+      </SoneField>
+      <SoneField>
         <SoneFieldLabel htmlFor="demo-bio">Bio</SoneFieldLabel>
         <textarea id="demo-bio" placeholder="A sentence or two about you." />
       </SoneField>

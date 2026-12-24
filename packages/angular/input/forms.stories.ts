@@ -62,6 +62,9 @@ export const NativeControls: Story = {
         <input type="number" aria-label="Number" value="42" />
         <input type="date" aria-label="Date" value="2026-09-27" />
         <input type="time" aria-label="Time" value="09:30" />
+        <input type="datetime-local" aria-label="Date and time" value="2026-09-27T09:30" />
+        <input type="month" aria-label="Month" value="2026-09" />
+        <input type="week" aria-label="Week" value="2026-W39" />
         <select aria-label="Native select"><option>Whisper medium</option><option>Whisper large-v3</option></select>
         <select aria-label="Native select, sm" data-size="sm"><option>Size sm</option></select>
         <select aria-label="Invalid select" aria-invalid="true"><option>Invalid</option></select>

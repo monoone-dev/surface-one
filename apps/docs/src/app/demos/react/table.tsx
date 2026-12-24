@@ -29,7 +29,7 @@ export default function TableDemo() {
   };
 
   const columns: SoneTableColumn<Note>[] = [
-    { key: "title", header: "Title" },
+    { key: "title", header: "Title", label: "" },
     {
       key: "folder",
       header: "Folder",
@@ -61,6 +61,8 @@ export default function TableDemo() {
       isSelected={(note) => note.id === selectedId}
       caption="Notes modified in the last 30 days."
       emptyText="No notes left. Every row went to the trash."
+      wrap
+      stacked
     />
   );
 }

@@ -12868,6 +12868,14 @@
             "description": ""
           },
           {
+            "name": "label",
+            "type": "string | null",
+            "default": "null",
+            "required": false,
+            "model": false,
+            "description": "The cell's name in the `stacked` layout; default: `header`. `\"\"` shows none."
+          },
+          {
             "name": "sort",
             "type": "\"ascending\" | \"descending\" | \"none\" | null",
             "default": "null",
@@ -12933,6 +12941,22 @@
             "required": false,
             "model": false,
             "description": ""
+          },
+          {
+            "name": "wrap",
+            "type": "boolean",
+            "default": "false",
+            "required": false,
+            "model": false,
+            "description": "Long cells wrap instead of being clipped, and the columns fit their content."
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "default": "false",
+            "required": false,
+            "model": false,
+            "description": "In a narrow container each row becomes a card: one line per cell, named by its `data-label` (the column's `label`, else its `header`)."
           },
           {
             "name": "columns",

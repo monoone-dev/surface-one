@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   TemplateRef,
+  booleanAttribute,
   computed,
   contentChildren,
   input,
@@ -35,6 +36,8 @@ export interface SoneTableColumn<T = unknown> {
   readonly hideHeader?: boolean;
   readonly width?: string | null;
   readonly alignEnd?: boolean;
+  /** The cell's name in the `stacked` layout; default: `header`. `""` shows none. */
+  readonly label?: string | null;
   readonly cell?: TemplateRef<SoneTableCellContext<T>> | null;
   /** Renders the header cell's content (a sort button, a select-all checkbox) instead of `header`. */
   readonly head?: TemplateRef<SoneTableHeadContext<T>> | null;
@@ -49,10 +52,20 @@ interface ResolvedColumn {
   readonly hideHeader: boolean;
   readonly width: string | null;
   readonly alignEnd: boolean;
+  readonly label: string | null;
   readonly cell: TemplateRef<SoneTableCellContext> | null;
   readonly head: TemplateRef<SoneTableHeadContext> | null;
   readonly headContext: SoneTableHeadContext | null;
   readonly sort: SoneTableSort | null;
+}
+
+/** `data-label`: the column's `label`, else its visible `header`; `null` for none. */
+function cellLabel(
+  label: string | null | undefined,
+  header: string | undefined,
+  hideHeader: boolean | undefined,
+): string | null {
+  return (label ?? (hideHeader ? null : header)) || null;
 }
 
 @Component({
@@ -61,7 +74,11 @@ interface ResolvedColumn {
   imports: [NgTemplateOutlet],
   templateUrl: "./table.component.html",
   styleUrl: "./table.component.scss",
-  host: { "data-slot": "table-container" },
+  host: {
+    "data-slot": "table-container",
+    "[attr.data-wrap]": "wrap() ? '' : null",
+    "[attr.data-stacked]": "stacked() ? '' : null",
+  },
 })
 export class SoneTableComponent<T = unknown> {
   readonly rows = input.required<readonly T[]>();
@@ -73,6 +90,13 @@ export class SoneTableComponent<T = unknown> {
   >(() => false, { transform: (fn) => fn ?? (() => false) });
   readonly caption = input<string | null>(null);
   readonly emptyText = input<string | null>(null);
+  /** Long cells wrap instead of being clipped, and the columns fit their content. */
+  readonly wrap = input(false, { transform: booleanAttribute });
+  /**
+   * In a narrow container each row becomes a card: one line per cell, named by its
+   * `data-label` (the column's `label`, else its `header`).
+   */
+  readonly stacked = input(false, { transform: booleanAttribute });
   /**
    * The columns as data (`{ key, header, cell }`), like the Vue and React twins — an
    * alternative to `<sone-table-column>` children, which win when both are given.
@@ -91,6 +115,7 @@ export class SoneTableComponent<T = unknown> {
           hideHeader: col.hideHeader(),
           width: col.width(),
           alignEnd: col.alignEnd(),
+          label: cellLabel(col.label(), col.header(), col.hideHeader()),
           cell: (col.cellTemplate() ??
             null) as TemplateRef<SoneTableCellContext> | null,
           head: null,
@@ -104,6 +129,7 @@ export class SoneTableComponent<T = unknown> {
         hideHeader: col.hideHeader ?? false,
         width: col.width ?? null,
         alignEnd: col.alignEnd ?? false,
+        label: cellLabel(col.label, col.header, col.hideHeader),
         cell: (col.cell ?? null) as TemplateRef<SoneTableCellContext> | null,
         head: (col.head ?? null) as TemplateRef<SoneTableHeadContext> | null,
         headContext: col.head

@@ -13,6 +13,8 @@ export interface SoneTableColumn<Row = never> {
   readonly hideHeader?: boolean;
   readonly width?: string | null;
   readonly alignEnd?: boolean;
+  /** The cell's name in the `stacked` layout; default: `header`. `""` shows none. */
+  readonly label?: string | null;
   /**
    * Renders the column's cell (the twin of the Vue `#cell-<key>="{ row }"` slot);
    * without it the cell shows `String(row[key])`.
@@ -37,7 +39,18 @@ export interface SoneTableProps<Row> extends HTMLAttributes<HTMLElement> {
   readonly caption?: string | null;
   /** The one row shown when there are no rows. */
   readonly emptyText?: string | null;
+  /** Long cells wrap instead of being clipped, and the columns fit their content. */
+  readonly wrap?: boolean;
+  /**
+   * In a narrow container each row becomes a card: one line per cell, named by its
+   * `data-label` (the column's `label`, else its `header`).
+   */
+  readonly stacked?: boolean;
 }
+
+/** `data-label`: the column's `label`, else its visible `header`. */
+const cellLabel = <Row,>(col: SoneTableColumn<Row>): string | undefined =>
+  (col.label ?? (col.hideHeader ? null : col.header)) || undefined;
 
 const byIndex = (_row: unknown, index: number) => index;
 
@@ -68,24 +81,34 @@ export function SoneTable<Row>({
   isSelected,
   caption = null,
   emptyText = null,
+  wrap = false,
+  stacked = false,
   ...rest
 }: SoneTableProps<Row>): ReactElement {
+  /** The stacked layout drops the table's CSS display, and its semantics with it. */
+  const role = (name: string) => (stacked ? name : undefined);
   return createElement(
     "sone-table",
-    { "data-slot": "table-container", ...rest },
-    <table className="sone-table" data-slot="table">
+    {
+      "data-slot": "table-container",
+      "data-wrap": wrap ? "" : undefined,
+      "data-stacked": stacked ? "" : undefined,
+      ...rest,
+    },
+    <table className="sone-table" data-slot="table" role={role("table")}>
       {caption ? (
         <caption className="sone-table-caption" data-slot="table-caption">
           {caption}
         </caption>
       ) : null}
-      <thead data-slot="table-header">
-        <tr data-slot="table-row">
+      <thead data-slot="table-header" role={role("rowgroup")}>
+        <tr data-slot="table-row" role={role("row")}>
           {columns.map((col) => (
             <th
               key={col.key}
               data-slot="table-head"
               scope="col"
+              role={role("columnheader")}
               style={col.width ? { width: col.width } : undefined}
               className={col.alignEnd ? "is-end" : undefined}
               aria-sort={col.sort ?? undefined}
@@ -101,11 +124,17 @@ export function SoneTable<Row>({
           ))}
         </tr>
       </thead>
-      <tbody data-slot="table-body">
+      <tbody data-slot="table-body" role={role("rowgroup")}>
         {rows.length === 0 ? (
           emptyText ? (
-            <tr className="sone-table-empty" data-slot="table-row">
-              <td colSpan={columns.length}>{emptyText}</td>
+            <tr
+              className="sone-table-empty"
+              data-slot="table-row"
+              role={role("row")}
+            >
+              <td colSpan={columns.length} role={role("cell")}>
+                {emptyText}
+              </td>
             </tr>
           ) : null
         ) : (
@@ -113,6 +142,7 @@ export function SoneTable<Row>({
             <tr
               key={rowKey(row, index)}
               data-slot="table-row"
+              role={role("row")}
               className={rowClass?.(row)}
               data-state={isSelected?.(row) ? "selected" : undefined}
             >
@@ -120,6 +150,8 @@ export function SoneTable<Row>({
                 <td
                   key={col.key}
                   data-slot="table-cell"
+                  role={role("cell")}
+                  data-label={stacked ? cellLabel(col) : undefined}
                   className={col.alignEnd ? "is-end" : undefined}
                 >
                   {cellOf(row, index, col)}

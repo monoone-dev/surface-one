@@ -20,8 +20,10 @@ const TEMPLATE = `<sone-table
   [isSelected]="isSelected"
   caption="Notes modified in the last 30 days."
   emptyText="No notes left. Every row went to the trash."
+  wrap
+  stacked
 >
-  <sone-table-column key="title" header="Title">
+  <sone-table-column key="title" header="Title" label="">
     <ng-template let-row>{{ row.title }}</ng-template>
   </sone-table-column>
   <sone-table-column key="folder" header="Folder" width="140px">

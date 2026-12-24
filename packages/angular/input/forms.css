@@ -10,6 +10,9 @@ input[type="url"],
 input[type="tel"],
 input[type="date"],
 input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
 input:not([type]),
 select,
 textarea {
@@ -41,7 +44,10 @@ textarea {
   line-height: var(--textarea-leading);
 }
 input[type="date"],
-input[type="time"] {
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"] {
   display: inline-flex;
   align-items: center;
   accent-color: var(--accent);
@@ -63,6 +69,9 @@ textarea::placeholder {
     [type="tel"],
     [type="date"],
     [type="time"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
     :not([type])
   )
 ):hover {
@@ -81,6 +90,9 @@ textarea::placeholder {
     [type="tel"],
     [type="date"],
     [type="time"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
     :not([type])
   )
 ):focus {
@@ -102,6 +114,9 @@ textarea::placeholder {
     [type="tel"],
     [type="date"],
     [type="time"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
     :not([type])
   )
 )[aria-invalid="true"] {
@@ -123,6 +138,9 @@ textarea::placeholder {
       [type="tel"],
       [type="date"],
       [type="time"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="week"],
       :not([type])
     )
   )[aria-invalid="true"]:focus {
@@ -144,6 +162,9 @@ textarea::placeholder {
     [type="tel"],
     [type="date"],
     [type="time"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
     :not([type])
   )
 ):disabled {
@@ -164,6 +185,9 @@ textarea::placeholder {
       [type="tel"],
       [type="date"],
       [type="time"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="week"],
       :not([type])
     )
   ):disabled:hover {
@@ -432,6 +456,9 @@ input[type="checkbox"].switch[aria-invalid="true"]:is(
       [type="tel"],
       [type="date"],
       [type="time"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="week"],
       :not([type])
     )
   ):focus,
@@ -448,6 +475,9 @@ input[type="checkbox"].switch[aria-invalid="true"]:is(
         [type="tel"],
         [type="date"],
         [type="time"],
+        [type="datetime-local"],
+        [type="month"],
+        [type="week"],
         :not([type])
       )
     )[aria-invalid="true"]:focus,

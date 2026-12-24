@@ -1,4 +1,8 @@
-<table class="sone-table" data-slot="table">
+<table
+  class="sone-table"
+  data-slot="table"
+  [attr.role]="stacked() ? 'table' : null"
+>
   @if (caption(); as text) {
     <caption class="sone-table-caption" data-slot="table-caption">
       {{
@@ -6,8 +10,8 @@
       }}
     </caption>
   }
-  <thead data-slot="table-header">
-    <tr data-slot="table-row">
+  <thead data-slot="table-header" [attr.role]="stacked() ? 'rowgroup' : null">
+    <tr data-slot="table-row" [attr.role]="stacked() ? 'row' : null">
       @for (col of resolvedColumns(); track col.key) {
         <th
           data-slot="table-head"
@@ -15,6 +19,7 @@
           [class.is-end]="col.alignEnd"
           [attr.aria-sort]="col.sort"
           scope="col"
+          [attr.role]="stacked() ? 'columnheader' : null"
         >
           @if (col.head; as head) {
             <ng-container
@@ -30,15 +35,21 @@
       }
     </tr>
   </thead>
-  <tbody data-slot="table-body">
+  <tbody data-slot="table-body" [attr.role]="stacked() ? 'rowgroup' : null">
     @for (row of rows(); track trackBy()(row); let index = $index) {
       <tr
         data-slot="table-row"
         [class]="rowClass()(row)"
         [attr.data-state]="isSelected()(row) ? 'selected' : null"
+        [attr.role]="stacked() ? 'row' : null"
       >
         @for (col of resolvedColumns(); track col.key) {
-          <td data-slot="table-cell" [class.is-end]="col.alignEnd">
+          <td
+            data-slot="table-cell"
+            [class.is-end]="col.alignEnd"
+            [attr.role]="stacked() ? 'cell' : null"
+            [attr.data-label]="stacked() ? col.label : null"
+          >
             @if (col.cell; as cell) {
               <ng-container
                 [ngTemplateOutlet]="cell"
@@ -52,8 +63,17 @@
       </tr>
     } @empty {
       @if (emptyText(); as text) {
-        <tr class="sone-table-empty" data-slot="table-row">
-          <td [attr.colspan]="resolvedColumns().length">{{ text }}</td>
+        <tr
+          class="sone-table-empty"
+          data-slot="table-row"
+          [attr.role]="stacked() ? 'row' : null"
+        >
+          <td
+            [attr.colspan]="resolvedColumns().length"
+            [attr.role]="stacked() ? 'cell' : null"
+          >
+            {{ text }}
+          </td>
         </tr>
       }
     }

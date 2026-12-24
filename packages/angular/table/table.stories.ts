@@ -1,4 +1,9 @@
-import { type Meta, type StoryObj, moduleMetadata } from "@storybook/angular";
+import {
+  type Meta,
+  type StoryObj,
+  componentWrapperDecorator,
+  moduleMetadata,
+} from "@storybook/angular";
 
 import { SoneBadgeDirective } from "@surface-one/angular/badge";
 import { SoneRowMenuComponent } from "@surface-one/angular/row-menu";
@@ -68,7 +73,9 @@ const meta: Meta<SoneTableComponent<NoteRow>> = {
           "(`{ key, header, width, alignEnd, hideHeader, cell }`, the Vue / React shape; a column " +
           "without `cell` shows `row[key]`). `trackBy` is required (never `track $index`). **Row height " +
           "is a design constant this component owns**: long content is clipped, never wrapped, so no " +
-          "row can grow taller than another. `rowClass` adds per-row classes (e.g. a masked row).\n\n" +
+          "row can grow taller than another — unless `wrap` is set: cells then wrap and the columns " +
+          "fit their content. `stacked` turns each row into a card in a container narrower than 36rem, " +
+          "every cell named by its `data-label` (the column's `label`, else its `header`). `rowClass` adds per-row classes (e.g. a masked row).\n\n" +
           "spartan/ui **Table** anatomy: `caption` (bottom, muted) · 40px heads with 8px inline padding · " +
           'cells with 8px inline padding · hover wash · `isSelected` → `data-state="selected"` (accent ' +
           'tint in Studio / Paper, `bg-muted` in Minimalist) · no rule under the last row · `emptyText` → a full-width "No results." row. Parts ' +
@@ -85,8 +92,17 @@ const meta: Meta<SoneTableComponent<NoteRow>> = {
   argTypes: {
     caption: { control: "text" },
     emptyText: { control: "text" },
+    wrap: { control: "boolean" },
+    stacked: { control: "boolean" },
   },
-  args: { rows: ROWS, caption: null, emptyText: null, isSelected: () => false },
+  args: {
+    rows: ROWS,
+    caption: null,
+    emptyText: null,
+    isSelected: () => false,
+    wrap: false,
+    stacked: false,
+  },
   render: (args) => ({
     props: {
       ...args,
@@ -95,7 +111,8 @@ const meta: Meta<SoneTableComponent<NoteRow>> = {
     },
     template: `
       <sone-table [rows]="rows" [trackBy]="trackById" [rowClass]="rowClass"
-        [caption]="caption" [emptyText]="emptyText" [isSelected]="isSelected">
+        [caption]="caption" [emptyText]="emptyText" [isSelected]="isSelected"
+        [wrap]="wrap" [stacked]="stacked">
         <sone-table-column key="title" header="Title">
           <ng-template let-row>{{ row.locked ? "🔒 Locked" : row.title }}</ng-template>
         </sone-table-column>
@@ -133,6 +150,23 @@ export const Empty: Story = { args: { rows: [] } };
 
 export const EmptyWithText: Story = {
   args: { rows: [], emptyText: "No notes match this view." },
+};
+
+/** Long cells wrap and the columns fit their content. */
+export const Wrapped: Story = { args: { wrap: true } };
+
+/** Each row is a card while the container is narrower than 36rem. */
+export const Stacked: Story = {
+  args: {
+    stacked: true,
+    caption: "Notes modified in the last 30 days.",
+    isSelected: (r: NoteRow) => r.id === "n1",
+  },
+  decorators: [
+    componentWrapperDecorator(
+      (story) => `<div style="max-width: 24rem">${story}</div>`,
+    ),
+  ],
 };
 
 /** The `columns` input — the Vue / React shape — instead of `<sone-table-column>` children. */

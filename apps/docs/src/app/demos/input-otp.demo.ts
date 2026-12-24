@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { SONE_FIELD_PARTS } from "@surface-one/angular/input";
-import { SoneInputOtpComponent } from "@surface-one/angular/input-otp";
+import {
+  SONE_OTP_ALPHANUMERIC,
+  SoneInputOtpComponent,
+} from "@surface-one/angular/input-otp";
 
 const TEMPLATE = `<div class="demo-stack" style="max-width: 28rem">
   <div soneField [invalid]="wrong()">
@@ -17,6 +20,11 @@ const TEMPLATE = `<div class="demo-stack" style="max-width: 28rem">
     <label soneFieldLabel for="demo-otp-2fa">Authenticator code</label>
     <sone-input-otp inputId="demo-otp-2fa" disabled />
   </div>
+  <div soneField>
+    <label soneFieldLabel for="demo-otp-invite">Invite code</label>
+    <sone-input-otp inputId="demo-otp-invite" [length]="8" [groups]="[4, 4]" [pattern]="alphanumeric" />
+    <p soneFieldDescription>Paste it with or without the dash, such as k7m2-pq9x.</p>
+  </div>
 </div>`;
 
 export const code = TEMPLATE;
@@ -30,6 +38,7 @@ export const code = TEMPLATE;
 export default class InputOtpDemo {
   readonly code = signal("");
   readonly wrong = signal(false);
+  readonly alphanumeric = SONE_OTP_ALPHANUMERIC;
 
   check(value: string): void {
     this.wrong.set(value !== "123456");
