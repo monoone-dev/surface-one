@@ -135,14 +135,15 @@ export function SoneTree({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useLayoutEffect(() => group.subscribe(render), [group]);
+  // A row may render its element, or change it, after it joined.
+  useLayoutEffect(() => group.sync());
 
   const register = useCallback(
     (item: SoneTreeItemRef) => {
-      const element = item.element();
-      const leave = element ? group.add(item, element) : undefined;
+      const leave = group.add(item, item.element);
       render();
       return () => {
-        leave?.();
+        leave();
         render();
       };
     },

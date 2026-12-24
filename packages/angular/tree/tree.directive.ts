@@ -111,7 +111,9 @@ export class SoneTreeDirective implements SoneTreeHost {
   );
 
   register(item: SoneTreeItemRef): () => void {
-    const leave = this.browser ? this.group.add(item, item.element) : null;
+    const leave = this.browser
+      ? this.group.add(item, () => item.element)
+      : null;
     this.items.update((items) => [...items, item]);
     return () => {
       leave?.();

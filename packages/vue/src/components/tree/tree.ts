@@ -58,9 +58,8 @@ export function joinTree(
   item: SoneTreeItemRef,
 ): void {
   if (!tree) return;
-  let leave: (() => void) | undefined;
-  onMounted(() => (leave = tree.register(item)));
-  onBeforeUnmount(() => leave?.());
+  const leave = tree.register(item);
+  onBeforeUnmount(leave);
 }
 
 /**
@@ -81,7 +80,10 @@ export const SoneTree = defineComponent({
     const items = shallowRef<readonly SoneTreeItemRef[]>([]);
     const stop = shallowRef<SoneTreeItemRef | null>(null);
     const mounted = ref(false);
-    onMounted(() => (mounted.value = true));
+    onMounted(() => {
+      group.sync();
+      mounted.value = true;
+    });
     onBeforeUnmount(group.subscribe(() => (stop.value = group.stop())));
     // The selected row takes the Tab stop until a row has had focus.
     watch(
@@ -99,11 +101,10 @@ export const SoneTree = defineComponent({
       tabStop,
       mounted,
       register(item) {
-        const element = item.element();
-        const leave = element ? group.add(item, element) : undefined;
+        const leave = group.add(item, item.element);
         items.value = [...items.value, item];
         return () => {
-          leave?.();
+          leave();
           items.value = items.value.filter((i) => i !== item);
         };
       },
