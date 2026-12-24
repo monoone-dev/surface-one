@@ -31,7 +31,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     // The Vue twins of the docs templates and demos, type-checked against the sources.
-    "../../apps/docs/src/app/templates/vue/*.vue",
-    "../../apps/docs/src/app/demos/vue/*.vue"
+    "../../apps/demos/src/app/templates/vue/*.vue",
+    "../../apps/demos/src/app/demos/vue/*.vue"
   ]
 }

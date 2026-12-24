@@ -43,7 +43,7 @@
           "builder": "@storybook/angular:start-storybook",
           "options": {
             "configDir": "packages/angular/.storybook",
-            "browserTarget": "docs:build:development",
+            "browserTarget": "demos:build:development",
             "tsConfig": "packages/angular/.storybook/tsconfig.json",
             "compodoc": false,
             "experimentalZoneless": true,
@@ -70,7 +70,7 @@
           "builder": "@storybook/angular:build-storybook",
           "options": {
             "configDir": "packages/angular/.storybook",
-            "browserTarget": "docs:build:development",
+            "browserTarget": "demos:build:development",
             "tsConfig": "packages/angular/.storybook/tsconfig.json",
             "compodoc": false,
             "experimentalZoneless": true,
@@ -95,7 +95,7 @@
         }
       }
     },
-    "docs": {
+    "demos": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -104,38 +104,33 @@
           "skipTests": true
         }
       },
-      "root": "apps/docs",
-      "sourceRoot": "apps/docs/src",
+      "root": "apps/demos",
+      "sourceRoot": "apps/demos/src",
       "prefix": "docs",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "apps/docs/src/main.ts",
-            "tsConfig": "apps/docs/tsconfig.app.json",
+            "browser": "apps/demos/src/main.ts",
+            "tsConfig": "apps/demos/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "apps/docs/public",
+                "input": "apps/demos/public",
                 "output": "/"
               },
               {
                 "glob": "**/*",
                 "input": "packages/tokens/brand",
                 "output": "brand"
-              },
-              {
-                "glob": "*.css",
-                "input": "apps/docs/src/generated/library-css",
-                "output": "library-css"
               }
             ],
-            "styles": ["apps/docs/src/styles.scss"],
-            "server": "apps/docs/src/main.server.ts",
+            "styles": ["apps/demos/src/styles.scss"],
+            "server": "apps/demos/src/main.server.ts",
             "outputMode": "static",
             "outputPath": {
-              "base": "dist/docs"
+              "base": "dist/demos"
             },
             "polyfills": ["@angular/localize/init"],
             "stylePreprocessorOptions": {
@@ -147,7 +142,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "700kB",
+                  "maximumWarning": "900kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -179,10 +174,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "docs:build:production"
+              "buildTarget": "demos:build:production"
             },
             "development": {
-              "buildTarget": "docs:build:development"
+              "buildTarget": "demos:build:development"
             }
           },
           "defaultConfiguration": "development"

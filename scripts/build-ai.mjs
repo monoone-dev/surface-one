@@ -5,7 +5,6 @@
 //
 //   packages/angular-mcp/data/surface-one-angular.json   ← @surface-one/angular-mcp
 //   packages/skills/skills/*/references/*.md              ← @surface-one/skills
-//   apps/docs/src/app/catalog/availability.generated.json ← the docs component pages
 //
 // Run with `npm run ai:build` (part of `npm run build`). Never edit the outputs by hand.
 import { existsSync } from "node:fs";
@@ -13,7 +12,7 @@ import { join } from "node:path";
 
 import { readChangelog } from "./changelog.mjs";
 import {
-  DOCS_APP as docs,
+  DEMOS_APP as docs,
   abs,
   readJson,
   readText as read,
@@ -24,6 +23,7 @@ import {
   writeText as write,
 } from "./lib/repo.mjs";
 import { reactApi } from "./lib/react-api.mjs";
+import { SNIPPETS } from "./lib/snippets.mjs";
 import { catalogEntries, literalText, parse, ts } from "./lib/source.mjs";
 import * as sass from "sass";
 
@@ -39,7 +39,6 @@ const sitePage = (path) => {
   };
   return { field, body: body.trim() };
 };
-const { SNIPPETS } = await import(abs(`${docs}/i18n/snippets.ts`));
 const api = readJson(`${docs}/catalog/api.generated.json`);
 const SITE_URL = siteUrl();
 const VERSION = readJson("packages/angular/package.json").version;
@@ -63,7 +62,7 @@ function snippet(node, file, name) {
 }
 
 /**
- * Splits a docs demo (apps/docs/src/app/demos/<slug>.demo.ts) into the Angular template and
+ * Splits a docs demo (apps/demos/src/app/demos/<slug>.demo.ts) into the Angular template and
  * the Angular component (the template replaced by TEMPLATE_SLOT, so it is stored once). Its
  * Vue and React twins are real files next to it (demos/vue/<slug>.vue, demos/react/<slug>.tsx).
  */
@@ -465,28 +464,28 @@ const data = {
   version: VERSION,
   site: SITE_URL,
   storybook: `${SITE_URL}/storybook/`,
-  install: SNIPPETS.install.code,
-  styles: SNIPPETS.angularJson.code,
+  install: SNIPPETS.install,
+  styles: SNIPPETS.angularJson,
   frameworks: {
     angular: {
       package: "@surface-one/angular",
-      install: SNIPPETS.install.code,
-      setup: SNIPPETS.angularJson.code,
+      install: SNIPPETS.install,
+      setup: SNIPPETS.angularJson,
     },
     vue: {
       package: "@surface-one/vue",
-      install: SNIPPETS.installVue.code,
-      setup: SNIPPETS.nuxtConfig.code,
+      install: SNIPPETS.installVue,
+      setup: SNIPPETS.nuxtConfig,
     },
     react: {
       package: "@surface-one/react",
-      install: SNIPPETS.installReact.code,
-      setup: SNIPPETS.reactStyles.code,
+      install: SNIPPETS.installReact,
+      setup: SNIPPETS.reactStyles,
     },
     "react-native": {
       package: "@surface-one/react-native",
-      install: SNIPPETS.installReactNative.code,
-      setup: SNIPPETS.reactNativeProvider.code,
+      install: SNIPPETS.installReactNative,
+      setup: SNIPPETS.reactNativeProvider,
     },
   },
   categories: Object.fromEntries(
@@ -501,23 +500,6 @@ const data = {
 const mcpOut = "packages/angular-mcp/data/surface-one-angular.json";
 writeJson(mcpOut, data, 0);
 
-// ---------- Availability per framework (the docs component pages) ----------
-// The same exports-based availability as the MCP data: which packages have each family.
-writeJson(
-  `${docs}/catalog/availability.generated.json`,
-  Object.fromEntries(
-    components.map((c) => [
-      c.slug,
-      {
-        angular: true,
-        vue: !!c.vue,
-        react: !!c.react,
-        reactNative: !!c["react-native"],
-      },
-    ]),
-  ),
-);
-
 // ---------- Skill references ----------
 const skillRoot = "packages/skills/skills";
 // No version in the header: release-please bumps the version without regenerating these files.
@@ -526,7 +508,7 @@ const header = (title) =>
 
 const componentsMd =
   header("SurfaceOne — component catalogue") +
-  `Install: \`${SNIPPETS.install.code}\`. One entry point per component family; import from it.\n\n` +
+  `Install: \`${SNIPPETS.install}\`. One entry point per component family; import from it.\n\n` +
   Object.entries(en.components.categories)
     .map(([key, cat]) => {
       const rows = components
@@ -619,8 +601,8 @@ const twinComponentsMd = (framework, label, install) => {
   );
 };
 for (const [framework, label, install, doc] of [
-  ["vue", "Vue", SNIPPETS.installVue.code, packageDocs[0]],
-  ["react", "React", SNIPPETS.installReact.code, packageDocs[1]],
+  ["vue", "Vue", SNIPPETS.installVue, packageDocs[0]],
+  ["react", "React", SNIPPETS.installReact, packageDocs[1]],
 ]) {
   write(
     join(skillRoot, `surface-one-${framework}/references/components.md`),
@@ -645,7 +627,7 @@ for (const [framework, label, install, doc] of [
   write(
     join(skillRoot, "surface-one-react-native/references/components.md"),
     header("SurfaceOne for React Native — component catalogue") +
-      `Install: \`${SNIPPETS.installReactNative.code}\`. Every component is exported from ` +
+      `Install: \`${SNIPPETS.installReactNative}\`. Every component is exported from ` +
       "`@surface-one/react-native`; its props follow the React twin (see the docs page), with " +
       "`onPress` for `onClick` and `style` for `className`.\n\n" +
       Object.entries(en.components.categories)

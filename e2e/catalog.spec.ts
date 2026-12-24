@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync } from "node:fs";
 
-import { CATALOG } from "../apps/docs/src/app/catalog/catalog";
-import { DEMOS } from "../apps/docs/src/app/demos/registry";
+import { CATALOG } from "../apps/demos/src/app/catalog/catalog";
+import { DEMOS } from "../apps/demos/src/app/demos/registry";
 
 /**
  * Every secondary entry point of @surface-one/angular is documented: a catalogue entry
- * (apps/docs/src/app/catalog/catalog.ts) and a demo (apps/docs/src/app/demos/registry.ts).
+ * (apps/demos/src/app/catalog/catalog.ts) and a demo (apps/demos/src/app/demos/registry.ts).
  * A plain file check — no page is opened.
  */
 

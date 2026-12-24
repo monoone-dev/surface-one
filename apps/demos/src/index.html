@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-US" data-skin="surface">
+  <head>
+    <meta charset="utf-8" />
+    <title>SurfaceOne</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <!-- The appearance the browser tests ask for, applied before the first paint. -->
+    <script>
+      try {
+        var s = JSON.parse(localStorage.getItem("sone-docs-theme") || "{}");
+        var r = document.documentElement;
+        r.setAttribute("data-skin", s.skin || "surface");
+        if (s.mode === "light" || s.mode === "dark")
+          r.setAttribute("data-theme", s.mode);
+        if (s.accent && s.accent !== "default")
+          r.setAttribute("data-accent", s.accent);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <docs-root></docs-root>
+  </body>
+</html>

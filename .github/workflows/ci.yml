@@ -73,8 +73,8 @@ jobs:
       - name: Generated files are committed
         run: |
           paths=(
-            apps/docs/src/app/catalog/api.generated.json
-            apps/docs/src/app/catalog/tokens.generated.json
+            apps/demos/src/app/catalog/api.generated.json
+            apps/demos/src/app/catalog/tokens.generated.json
             ':(glob)packages/skills/skills/*/references/*.md'
           )
           if [ -n "$(git status --porcelain -- "${paths[@]}")" ]; then
@@ -202,9 +202,9 @@ jobs:
           restore-keys: |
             angular-cache-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
-      # No separate `npm run typecheck`: ng build docs type-checks the same program (every
-      # apps/docs/src/**/*.ts, strict templates, unreferenced files included) before it bundles.
-      - name: Build tokens, library, Vue, React, React Native, both docs apps and Storybook
+      # No separate `npm run typecheck`: ng build demos type-checks the same program (every
+      # apps/demos/src/**/*.ts, strict templates, unreferenced files included) before it bundles.
+      - name: Build tokens, library, Vue, React, React Native, the site, the demo app and Storybook
         run: npm run build:site
 
       # After the build: the site reads the types of the built Vue package.

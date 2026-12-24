@@ -1,6 +1,6 @@
 // @vitest-environment node
 // The React templates import their styles as a generated `css` string: the shared
-// apps/docs/src/app/templates/styles/<slug>.css (+ <slug>.twins.css) with every selector
+// apps/demos/src/app/templates/styles/<slug>.css (+ <slug>.twins.css) with every selector
 // prefixed by `.tpl-<slug>` (scripts/build-template-sources.mjs, run by `npm run generate`).
 // `npm run lint:styles` reads the .css files; lint the generated strings too, with the same
 // design-system rules, so the prefixing can never let a raw value through.
@@ -11,7 +11,7 @@ import stylelint from "stylelint";
 import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const templates = `${root}apps/docs/src/app/templates/`;
+const templates = `${root}apps/demos/src/app/templates/`;
 const scoped = `${templates}styles/scoped/`;
 
 describe("docs templates (React): styles", () => {

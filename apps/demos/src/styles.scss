@@ -1,0 +1,93 @@
+// The demo app loads SurfaceOne exactly as an app would: skins (SCSS here, compiled CSS in a
+// consumer), the token files, fonts, document defaults, then every component stylesheet.
+@use "themes/index" as themes;
+@import "../../../packages/tokens/src/tokens/typography.css";
+@import "../../../packages/tokens/src/tokens/layout.css";
+@import "../../../packages/tokens/src/tokens/scale.css";
+@import "../../../packages/tokens/src/tokens/accents.css";
+@import "../../../packages/tokens/src/fonts.css";
+@import "../../../packages/tokens/src/base.css";
+@import "../../../packages/angular/styles.css";
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+// A skin with islands (Surface) paints its backdrop on a fixed layer under the aurora
+// (`body::before`); a flat skin keeps the page colour.
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- one layer under the aurora (base.css: --z-behind - 1) */
+  z-index: calc(var(--z-behind) - 2);
+  background: var(--app-backdrop);
+  pointer-events: none;
+}
+
+docs-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--border-width-thick) solid var(--accent);
+  outline-offset: var(--space-0_5);
+}
+
+// An island in Surface, the bare page in a flat skin.
+.page {
+  display: block;
+  width: min(75rem, 100% - 2 * var(--island-inset));
+  margin-inline: auto;
+  padding: max(var(--space-8), var(--island-padding))
+    max(var(--space-4), var(--island-padding));
+  border-radius: var(--island-radius);
+  background: var(--island-bg);
+  box-shadow: var(--island-shadow);
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  font-size: 0.875em;
+}
+
+.demo-frame {
+  /* A stacking context of its own, raised one step for what a demo floats (its toasts). */
+  position: relative;
+  z-index: var(--z-raised);
+  isolation: isolate;
+  padding: var(--space-8) var(--space-6);
+  border: var(--border-width-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-base);
+}
+
+// ---------- Demo helpers (shared by every demo) ----------
+
+.demo-stack {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}

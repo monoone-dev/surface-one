@@ -2,39 +2,26 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readdirSync } from "node:fs";
 
-import { CATALOG } from "../apps/docs/src/app/catalog/catalog";
-import { en } from "../apps/docs/src/app/i18n/messages/en";
+import { CATALOG } from "../apps/demos/src/app/catalog/catalog";
 
 /** Component slugs: the catalogue (a plain module, no JSON or Angular imports). */
 const SLUGS = CATALOG.map((e) => e.slug);
-/** Guide pages: the English messages, in sidebar order — the routes come from them too. */
-const GUIDE = Object.keys(en.guide.pages);
 /** Templates: one `<slug>.template.ts` each. */
-const TEMPLATES = readdirSync("apps/docs/src/app/templates")
+const TEMPLATES = readdirSync("apps/demos/src/app/templates")
   .filter((f) => f.endsWith(".template.ts"))
   .map((f) => f.slice(0, -".template.ts".length))
   .sort();
 
-/** Every page type in English, plus a sample of other locales (CJK included). */
+/** The index, every component demo and every template. */
 const PAGES = [
   "/",
-  "/components",
   ...SLUGS.map((slug) => `/components/${slug}`),
-  ...GUIDE.map((slug) => `/guide/${slug}`),
-  "/theme",
-  "/templates",
   ...TEMPLATES.map((slug) => `/templates/${slug}`),
-  "/changelog",
-  "/pl",
-  "/pl/components/button",
-  "/de/guide/installation",
-  "/ja/theme",
-  "/zh/templates",
 ];
 
 const MODES = ["light", "dark"] as const;
 
-/** The site is built for GitHub Pages' sub-path (`baseHref` in angular.json). */
+/** The app is built for the site's sub-path (`baseHref` in angular.json). */
 const BASE = "/surface-one";
 
 async function audit(page: Page) {
@@ -99,62 +86,7 @@ for (const mode of MODES) {
   });
 }
 
-// The framework switch: the Vue code and import views (a component with a Vue twin and
-// one without) — the switch happens after hydration, so the page-load audit never sees them.
-for (const mode of MODES) {
-  test.describe(`${mode} mode, Vue code view`, () => {
-    test.use({ colorScheme: mode });
-
-    for (const slug of ["badge", "timeline"]) {
-      test(`/components/${slug}?framework=vue has no axe violations`, async ({
-        page,
-      }) => {
-        await page.goto(`${BASE}/components/${slug}?framework=vue`);
-        await page.waitForLoadState("networkidle");
-        await expect(page.locator("#framework")).toHaveValue("vue");
-        await page.locator("#tab-code").click();
-        const { violations } = await audit(page);
-        const summary = violations.map(
-          (v) =>
-            `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes
-              .map((n) => n.target.join(" "))
-              .slice(0, 5)
-              .join("\n  ")}`,
-        );
-        expect(summary, summary.join("\n\n")).toEqual([]);
-      });
-    }
-  });
-}
-
-// The template pages' Code tab, in both frameworks (also hidden at page load).
-for (const mode of MODES) {
-  test.describe(`${mode} mode, template code view`, () => {
-    test.use({ colorScheme: mode });
-
-    for (const framework of ["angular", "vue"]) {
-      test(`/templates/login?framework=${framework} code tab has no axe violations`, async ({
-        page,
-      }) => {
-        await page.goto(`${BASE}/templates/login?framework=${framework}`);
-        await page.waitForLoadState("networkidle");
-        await expect(page.locator("#framework")).toHaveValue(framework);
-        await page.locator("#tab-code").click();
-        const { violations } = await audit(page);
-        const summary = violations.map(
-          (v) =>
-            `${v.id} (${v.impact}): ${v.help}\n  ${v.nodes
-              .map((n) => n.target.join(" "))
-              .slice(0, 5)
-              .join("\n  ")}`,
-        );
-        expect(summary, summary.join("\n\n")).toEqual([]);
-      });
-    }
-  });
-}
-
-// The passes above run the docs' default skin, Surface (Isles: opaque white islands on a pane of
+// The passes above run the app's default skin, Surface (Isles: opaque white islands on a pane of
 // glass over a painted sky, ink pills, a lagoon accent). Studio, Linen (flat
 // warm greys, translucent hairlines, ink buttons, an ember ring on the current row), Paper,
 // Minimalist (the base layer) and Neumorphism (one-colour surfaces shaped by shadows) get their
@@ -177,7 +109,6 @@ for (const { skin, accent } of [
         "/",
         "/components/button",
         "/components/input",
-        "/theme",
         "/templates/login",
         "/templates/finances",
       ]) {
@@ -208,34 +139,13 @@ for (const { skin, accent } of [
   }
 }
 
-test("every page has one h1, a lang attribute, a title and a description", async ({
+test("every page has one h1, a lang attribute and a title", async ({
   page,
 }) => {
-  for (const path of [
-    "/",
-    "/components/dialog",
-    "/pl/guide/fonts",
-    "/ja/changelog",
-  ]) {
+  for (const path of ["/", "/components/dialog", "/templates/login"]) {
     await page.goto(BASE + path);
     await expect(page.locator("h1")).toHaveCount(1);
     expect(await page.getAttribute("html", "lang")).toBeTruthy();
     expect(await page.title()).not.toBe("");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      "content",
-      /.{20,}/,
-    );
-    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
-    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(
-      10,
-    );
   }
-});
-
-test("the skip link moves focus to the main content", async ({ page }) => {
-  await page.goto(`${BASE}/components`);
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".skip-link")).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#main$/);
 });

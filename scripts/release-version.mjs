@@ -67,11 +67,6 @@ const replaceIn = (file, pattern, replacement) => {
   if (!pattern.test(before)) throw new Error(`no version found in ${file}`);
   writeText(file, before.replace(pattern, replacement));
 };
-replaceIn(
-  "apps/docs/src/app/site.config.ts",
-  /version: "[^"]+"/,
-  `version: "${version}"`,
-);
 // Each package's `export const VERSION = "x.y.z"` (PACKAGE_TABLE.versionFile).
 for (const { versionFile } of PUBLIC) {
   if (versionFile)
@@ -79,5 +74,5 @@ for (const { versionFile } of PUBLIC) {
 }
 
 console.log(
-  `version ${version}: root, ${PACKAGES.join(", ")}, package-lock.json, docs site, VERSION constant.`,
+  `version ${version}: root, ${PACKAGES.join(", ")}, package-lock.json, VERSION constant.`,
 );

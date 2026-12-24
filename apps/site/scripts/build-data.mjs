@@ -21,7 +21,7 @@ const data = JSON.parse(
     "utf8",
   ),
 );
-const DOCS = `${root}apps/docs/src/app`;
+const DOCS = `${root}apps/demos/src/app`;
 
 const write = (path, value) =>
   writeFileSync(`${out}${path}`, JSON.stringify(value));
@@ -141,9 +141,7 @@ write(
 );
 write(
   "changelog.json",
-  JSON.parse(
-    readFileSync(`${DOCS}/pages/changelog/changelog.generated.json`, "utf8"),
-  ),
+  JSON.parse(readFileSync(`${DOCS}/catalog/changelog.generated.json`, "utf8")),
 );
 for (const t of data.templates) write(`templates/${t.slug}.json`, t);
 cpSync(

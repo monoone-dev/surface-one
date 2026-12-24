@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 // The React twins of the docs templates (the "Code" tab of /templates/<slug>, React view).
 const TEMPLATES = import.meta.glob<{ default: ComponentType }>(
-  "../../../apps/docs/src/app/templates/react/*.tsx",
+  "../../../apps/demos/src/app/templates/react/*.tsx",
   { eager: true },
 );
 
@@ -16,7 +16,7 @@ describe("docs templates (React)", () => {
   it("has a React twin for every Angular template", () => {
     // Lazy: only the file names are read, the Angular sources are never loaded.
     const angular = Object.keys(
-      import.meta.glob("../../../apps/docs/src/app/templates/*.template.ts"),
+      import.meta.glob("../../../apps/demos/src/app/templates/*.template.ts"),
     ).map((p) => p.slice(p.lastIndexOf("/") + 1, -".template.ts".length));
     expect(Object.keys(TEMPLATES).map(slugOf).sort()).toEqual(angular.sort());
   });
