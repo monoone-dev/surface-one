@@ -83,11 +83,11 @@
   background: transparent;
 }
 /* A closed caret points the way the text runs: → in left-to-right, ← in right-to-left. */
-:host(:dir(rtl)) .caret svg {
+:host-context([dir="rtl"]) .caret svg {
   transform: rotate(180deg);
 }
 .caret.is-open svg,
-:host(:dir(rtl)) .caret.is-open svg {
+:host-context([dir="rtl"]) .caret.is-open svg {
   transform: rotate(90deg);
 }
 .caret:focus-visible {
