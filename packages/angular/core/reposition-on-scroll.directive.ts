@@ -9,7 +9,7 @@ import {
   output,
 } from "@angular/core";
 
-import { listenForReposition } from "./focus-scope";
+import { listenForReposition } from "./overlay-dom";
 
 export type RepositionReason = "scroll" | "resize" | "motion";
 

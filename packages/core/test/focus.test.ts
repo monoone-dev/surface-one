@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -8,17 +6,7 @@ import {
   focusLost,
   tabbableElements,
 } from "../src/focus";
-
-/** From the TABBABLE_SELECTOR doc comment to the end of `tabbableElements`. */
-const tabbableBlock = (path: string): string => {
-  const source = readFileSync(new URL(path, import.meta.url), "utf8");
-  const start = source.indexOf("/** What can take focus with Tab");
-  const fn = source.indexOf("export function tabbableElements");
-  const end = source.indexOf("\n}\n", fn) + 3;
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(fn).toBeGreaterThan(start);
-  return source.slice(start, end);
-};
+import * as overlayDom from "../../angular/core/overlay-dom";
 
 // jsdom lays nothing out: give every element one client rect, as a rendered one has.
 HTMLElement.prototype.getClientRects = function () {
@@ -30,11 +18,8 @@ afterEach(() => {
 });
 
 describe("the tabbable helpers", () => {
-  it("are packages/angular/core/focus-scope.ts's, character for character", () => {
-    // focus-scope.ts imports @angular/core, so core keeps a checked copy.
-    expect(tabbableBlock("../src/focus.ts")).toBe(
-      tabbableBlock("../../angular/core/focus-scope.ts"),
-    );
+  it("are packages/angular/core's own", () => {
+    expect(tabbableElements).toBe(overlayDom.tabbableElements);
   });
 
   it("skip disabled, inert and negative-tabindex elements and keep one stop per radio group", () => {

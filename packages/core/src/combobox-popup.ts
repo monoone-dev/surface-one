@@ -2,12 +2,7 @@
 // (packages/angular/combobox, on the popover family's overlay base) for the Vue and React
 // SoneCombobox. The popup renders in an `.overlay-positioner` on `<body>`, placed under
 // the whole control and at least as wide; focus stays in the input. Browser-only.
-import { listenForReposition } from "./menu";
-import {
-  isInsideOverlayLayer,
-  openOverlayTriggers,
-  placeOverlay,
-} from "./overlay";
+import { createOverlayLayer } from "./overlay";
 
 export interface ComboboxPopupOptions {
   /** The control the popup sits under (the field with its chips and buttons). */
@@ -28,82 +23,47 @@ export interface ComboboxPopup {
 }
 
 /**
- * The popup of a combobox: placed with the popover's `placeOverlay` under the anchor
+ * The popup of a combobox: placed by the popover's layer under the anchor
  * (flipped when there is no room, re-placed on scroll and resize), closed by a press
  * outside the control and the popup. Escape and the other keys are the input's.
  */
 export function createComboboxPopup(
   options: ComboboxPopupOptions,
 ): ComboboxPopup {
-  const token = {};
-  const cleanups: (() => void)[] = [];
-  let attachedTo: HTMLElement | null = null;
-
-  const place = (): void => {
-    const positioner = attachedTo;
-    const anchor = options.anchor();
-    if (!positioner || !anchor) return;
-    const panel = positioner.firstElementChild;
-    if (panel instanceof HTMLElement)
-      panel.style.minWidth = `${anchor.offsetWidth}px`;
-    placeOverlay(positioner, anchor, {
-      side: "bottom",
-      align: "start",
-      offset: 4,
-    });
-  };
+  const layer = createOverlayLayer({
+    anchor: options.anchor,
+    side: () => "bottom",
+    align: () => "start",
+    offset: () => 4,
+    beforePlace: (positioner) => {
+      const panel = positioner.firstElementChild;
+      const anchor = options.anchor();
+      if (anchor && panel instanceof HTMLElement)
+        panel.style.minWidth = `${anchor.offsetWidth}px`;
+    },
+    keepOpenOnFocusOut: true,
+    close: () => options.close(),
+  });
 
   const revealActive = (): void => {
-    attachedTo
+    layer
+      .element()
       ?.querySelector("[data-highlighted]")
       ?.scrollIntoView?.({ block: "nearest" });
-  };
-
-  const detached = (): void => {
-    if (!attachedTo) return;
-    for (const fn of cleanups.splice(0)) fn();
-    const i = openOverlayTriggers.indexOf(token);
-    if (i >= 0) openOverlayTriggers.splice(i, 1);
-    attachedTo = null;
-  };
-
-  const onDocumentPointerDown = (event: PointerEvent): void => {
-    const target = event.target;
-    if (
-      !attachedTo ||
-      !(target instanceof Node) ||
-      isInsideOverlayLayer(attachedTo, options.anchor(), target)
-    )
-      return;
-    options.close();
   };
 
   return {
     attached() {
       const positioner = options.positioner();
       if (!positioner) return;
-      if (attachedTo === positioner) {
-        place();
+      if (layer.element() === positioner) {
+        layer.place();
         return;
       }
-      detached();
-      attachedTo = positioner;
-      openOverlayTriggers.push(token);
-      const doc = positioner.ownerDocument;
-      const handler = onDocumentPointerDown as EventListener;
-      doc.addEventListener("pointerdown", handler, true);
-      cleanups.push(() =>
-        doc.removeEventListener("pointerdown", handler, true),
-      );
-      const win = doc.defaultView;
-      if (win)
-        cleanups.push(
-          listenForReposition(win, positioner, options.anchor, place),
-        );
-      place();
+      layer.attach(positioner);
       revealActive();
     },
-    detached,
+    detached: layer.detach,
     revealActive,
   };
 }

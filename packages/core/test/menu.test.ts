@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -7,21 +5,11 @@ import {
   menuCheckedAttrs,
   placeSubmenu,
 } from "../src/menu";
-
-/** `export function listenForReposition(` … its closing brace. */
-const repositionFn = (path: string): string => {
-  const source = readFileSync(new URL(path, import.meta.url), "utf8");
-  const start = source.indexOf("export function listenForReposition(");
-  expect(start).toBeGreaterThanOrEqual(0);
-  return source.slice(start, source.indexOf("\n}\n", start) + 3);
-};
+import * as overlayDom from "../../angular/core/overlay-dom";
 
 describe("listenForReposition", () => {
-  it("is packages/angular/core/focus-scope.ts's, character for character", () => {
-    // focus-scope.ts imports @angular/core, so core keeps a checked copy.
-    expect(repositionFn("../src/menu.ts")).toBe(
-      repositionFn("../../angular/core/focus-scope.ts"),
-    );
+  it("is packages/angular/core's own", () => {
+    expect(listenForReposition).toBe(overlayDom.listenForReposition);
   });
 
   it("reports outside scrolls and resizes, not scrolls inside the panel", () => {
