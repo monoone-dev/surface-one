@@ -88,6 +88,7 @@ describe("SoneRowMenu", () => {
     expect(document.activeElement).toBe(trigger);
 
     fireEvent.click(trigger, { detail: 1 });
+    fireEvent.pointerDown(document.body);
     act(() => document.body.click());
     expect(panel()).toBeNull();
   });

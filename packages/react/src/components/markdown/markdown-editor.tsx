@@ -12,7 +12,6 @@ import {
   type ClipboardEvent as ReactClipboardEvent,
   type CSSProperties,
   type HTMLAttributes,
-  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactElement,
   type ReactNode,
@@ -28,7 +27,8 @@ import {
   markdownToolbarEntries,
   markdownToolbarHint,
   markdownToolbarLabels,
-  moveToolbarFocus,
+  createRovingGroup,
+  toolbarButtons,
   pasteAsMarkdown,
   shiftIndent,
   trackFloatingDock,
@@ -190,8 +190,6 @@ export interface SoneMarkdownEditorProps extends Omit<
 
 const preventMousedown = (event: ReactMouseEvent): void =>
   event.preventDefault();
-const toolbarKey = (event: ReactKeyboardEvent<HTMLElement>): void =>
-  moveToolbarFocus(event.nativeEvent);
 
 function Glyph({ d, className }: { d: string; className?: string }) {
   return (
@@ -234,7 +232,6 @@ function ToolbarButton({
       disabled={disabled}
       onMouseDown={preventMousedown}
       onClick={() => onCommand(item.command)}
-      onKeyDown={toolbarKey}
     >
       <Glyph d={item.icon} />
     </SoneButton>
@@ -573,6 +570,11 @@ export function SoneMarkdownEditor({
     }
   });
 
+  // The one Tab stop over the toolbar's buttons, on UI SDK.
+  const [roving] = useState(() => createRovingGroup("horizontal"));
+  const toolbarEl = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => roving.set(toolbarButtons(toolbarEl.current)));
+
   // ---- the floating toolbar dock --------------------------------------------------------
   useEffect(() => {
     const el = header.current;
@@ -716,8 +718,12 @@ export function SoneMarkdownEditor({
       ) : null}
       {entries.length ? (
         <div
+          ref={toolbarEl}
           className="markdown-editor-toolbar"
           role="toolbar"
+          onKeyDown={(event) =>
+            roving.keyDown(event, event.target as HTMLElement)
+          }
           aria-label={m.markdownEditorFormatting}
           aria-controls={showEdit ? `${id}-area` : undefined}
         >
@@ -742,7 +748,6 @@ export function SoneMarkdownEditor({
                 tooltip={entry.label}
                 disabled={toolsDisabled}
                 onMouseDown={preventMousedown}
-                onKeyDown={toolbarKey}
                 glyph={
                   <Glyph
                     d={entry.icon}

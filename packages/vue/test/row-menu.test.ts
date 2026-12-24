@@ -78,6 +78,9 @@ describe("SoneRowMenu", () => {
 
     await trigger.trigger("click");
     await nextTick();
+    document.body.dispatchEvent(
+      new MouseEvent("pointerdown", { bubbles: true }),
+    );
     document.body.click();
     await nextTick();
     expect(panel()).toBeNull();

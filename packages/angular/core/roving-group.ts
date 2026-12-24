@@ -40,6 +40,13 @@ export const isRovingDisabled = (element: Element): boolean =>
   element.matches(":disabled") ||
   element.getAttribute("aria-disabled") === "true";
 
+/** The buttons of a toolbar for `set`, without the items of a menu one of them opened. */
+export const toolbarButtons = (
+  toolbar: HTMLElement | null | undefined,
+): HTMLElement[] => [
+  ...(toolbar?.querySelectorAll<HTMLElement>("button:not([role])") ?? []),
+];
+
 /** A roving group (WAI-ARIA toolbar, menubar): the element focused last holds the one Tab stop. */
 export function createRovingGroup(
   orientation: ReturnType<

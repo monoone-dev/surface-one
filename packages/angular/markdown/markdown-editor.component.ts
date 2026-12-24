@@ -7,6 +7,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   contentChild,
@@ -34,10 +35,11 @@ import {
 } from "@surface-one/angular/toggle-group";
 import { SoneFloatingDockDirective } from "./floating-dock.directive";
 import {
-  moveToolbarFocus,
+  createRovingGroup,
   pasteAsMarkdown,
   soneId,
   SoneValueAccessor,
+  toolbarButtons,
 } from "@surface-one/angular/core";
 import { shiftIndent, type IndentDirection } from "./markdown-indent";
 import type { MarkdownImageResolver } from "./markdown-image";
@@ -224,6 +226,9 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   private readonly nativeArea =
     viewChild<ElementRef<HTMLTextAreaElement>>("area");
   private readonly liveHost = viewChild<ElementRef<HTMLElement>>("liveHost");
+  private readonly toolbarEl = viewChild<ElementRef<HTMLElement>>("toolbarEl");
+  /** The one Tab stop over the toolbar's buttons, on UI SDK. */
+  private readonly roving = createRovingGroup("horizontal");
   private readonly liveSurface = signal<LiveMarkdownSurface | null>(null);
   private readonly dock = viewChild(SoneFloatingDockDirective);
 
@@ -338,6 +343,12 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   protected readonly entries = computed<readonly MarkdownToolbarEntry[]>(() =>
     markdownToolbarEntries(this.toolbar(), TOOLBAR_LABELS),
   );
+
+  private readonly _syncToolbar = afterRenderEffect(() => {
+    this.entries();
+    this.toolsDisabled();
+    this.roving.set(toolbarButtons(this.toolbarEl()?.nativeElement));
+  });
   protected readonly previewSize = computed(() =>
     this.appearance() === "field" ? "sm" : "default",
   );
@@ -522,7 +533,7 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   }
 
   protected onToolbarKeydown(event: KeyboardEvent): void {
-    moveToolbarFocus(event);
+    this.roving.keyDown(event, event.target as HTMLElement);
   }
 
   protected onBlur(event: FocusEvent): void {

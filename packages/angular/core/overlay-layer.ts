@@ -52,7 +52,7 @@ export interface OverlayLayer {
 }
 
 /** Is `target` in an overlay appended to `<body>` after `positioner` (opened above it)? */
-function isAbove(positioner: HTMLElement, target: Node): boolean {
+export function isOverlayAbove(positioner: HTMLElement, target: Node): boolean {
   const body = positioner.ownerDocument.body;
   let top: Node = target;
   while (top.parentNode && top.parentNode !== body) top = top.parentNode;
@@ -74,7 +74,7 @@ export function createOverlayLayer(options: OverlayLayerOptions): OverlayLayer {
     (positioner.contains(target) ||
       !!options.anchor()?.contains(target) ||
       !!options.trigger?.()?.contains(target) ||
-      isAbove(positioner, target));
+      isOverlayAbove(positioner, target));
 
   const place = (): void => {
     const anchor = options.anchor();
@@ -124,10 +124,10 @@ export function createOverlayLayer(options: OverlayLayerOptions): OverlayLayer {
               if (!options.keepOpenOnOutsideClick?.()) options.close(false);
               return;
             }
-            // Focus is in an overlay above that is not in the stack (a row menu): its key.
+            // Focus is in an overlay above that is not in the stack: its key.
             const active = doc.activeElement;
             const lost = !active || active === doc.body;
-            if (!lost && isAbove(el, active)) return;
+            if (!lost && isOverlayAbove(el, active)) return;
             // Focus elsewhere on the page (a card opened by hover) stays where it is.
             options.close(lost || isInside(active));
           },
