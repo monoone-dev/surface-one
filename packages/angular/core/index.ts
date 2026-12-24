@@ -17,6 +17,7 @@ export * from "./tooltip-layer";
 export * from "./menu-keys";
 export * from "./row-menu-layer";
 export * from "./roving-group";
+export * from "./step-button";
 export * from "./date-grid-focus";
 export * from "./menubar-controller";
 export * from "./focus-scope";

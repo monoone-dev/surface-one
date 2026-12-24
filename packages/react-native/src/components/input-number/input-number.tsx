@@ -10,6 +10,7 @@ import {
 
 import { useSoneMessages } from "../../context/messages";
 import { useSoneTheme } from "../../theme/context";
+import { numberFromDraft, stepNumber } from "@surface-one/core/input-number";
 import { useControllable } from "@surface-one/core/react/controllable";
 import { SoneButton } from "../button/button";
 import { SoneIcon } from "../icon/icon";
@@ -87,28 +88,18 @@ export function SoneInputNumber({
   const atMin = value !== null && min !== null && value <= min;
   const atMax = value !== null && max !== null && value >= max;
 
-  const clamp = (n: number): number => {
-    let v = n;
-    if (min !== null) v = Math.max(v, min);
-    if (max !== null) v = Math.min(v, max);
-    const decimals = (String(step).split(".")[1] ?? "").length;
-    return Number(v.toFixed(decimals));
-  };
+  const limits = { min, max, step };
   const commit = (v: number | null): void => {
     setDraft(null);
     setValue(v);
   };
   const stepBy = (times: number): void => {
     if (disabled) return;
-    commit(clamp((value ?? min ?? 0) + step * times));
+    commit(stepNumber(draft, value, times, limits));
   };
   const parseDraft = (): void => {
     if (draft === null) return;
-    const trimmed = draft.trim().replace(",", ".");
-    const n = Number(trimmed);
-    if (trimmed === "") commit(null);
-    else if (Number.isFinite(n)) commit(clamp(n));
-    setDraft(null);
+    commit(numberFromDraft(draft, value, limits));
   };
 
   const stepButton = (dir: -1 | 1) => (

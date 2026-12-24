@@ -2,12 +2,22 @@
 
 import {
   createElement,
+  useCallback,
+  useInsertionEffect,
+  useRef,
   useState,
   type HTMLAttributes,
   type KeyboardEvent,
   type Ref,
   type ReactElement,
 } from "react";
+
+import {
+  bindStepButton,
+  numberFieldKey,
+  numberFromDraft,
+  stepNumber,
+} from "@surface-one/core";
 
 import { useSoneMessages } from "../../context/messages";
 import { useControllable } from "@surface-one/core/react/controllable";
@@ -39,7 +49,7 @@ export interface SoneInputNumberProps extends Omit<
 }
 
 /**
- * `<sone-input-number>` — a number field with − and + buttons, a WAI-ARIA spinbutton
+ * `<sone-input-number>` — a number field with − and + buttons (they repeat while held), a WAI-ARIA spinbutton
  * (↑ / ↓, Page Up / Down, Home / End): `value` / `defaultValue` / `onValueChange`
  * (`number | null`). Other props go to the host.
  */
@@ -72,44 +82,47 @@ export function SoneInputNumber({
   const atMin = value !== null && min !== null && value <= min;
   const atMax = value !== null && max !== null && value >= max;
 
-  const clamp = (n: number): number => {
-    let v = n;
-    if (min !== null) v = Math.max(v, min);
-    if (max !== null) v = Math.min(v, max);
-    const decimals = (String(step).split(".")[1] ?? "").length;
-    return Number(v.toFixed(decimals));
-  };
+  const limits = { min, max, step };
   const commit = (v: number | null): void => {
     setDraft(null);
     setValue(v);
   };
   const stepBy = (times: number): void => {
     if (disabled) return;
-    commit(clamp((value ?? min ?? 0) + step * times));
+    commit(stepNumber(draft, value, times, limits));
   };
   const parseDraft = (): void => {
     if (draft === null) return;
-    const trimmed = draft.trim().replace(",", ".");
-    const n = Number(trimmed);
-    if (trimmed === "") commit(null);
-    else if (Number.isFinite(n)) commit(clamp(n));
-    setDraft(null);
+    commit(numberFromDraft(draft, value, limits));
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
-    const keys: Record<string, () => void> = {
-      ArrowUp: () => stepBy(1),
-      ArrowDown: () => stepBy(-1),
-      PageUp: () => stepBy(10),
-      PageDown: () => stepBy(-10),
-      Home: () => min !== null && commit(min),
-      End: () => max !== null && commit(max),
-      Enter: parseDraft,
-    };
-    const run = keys[e.key];
-    if (!run) return;
-    if (e.key !== "Enter") e.preventDefault();
-    run();
+    const action = numberFieldKey(e, limits);
+    if (!action) return;
+    if ("commit" in action) return parseDraft();
+    e.preventDefault();
+    if ("steps" in action) stepBy(action.steps);
+    else commit(action.value);
   };
+
+  // A held button steps between renders: it reads the latest ones.
+  const press = useRef<(dir: -1 | 1) => boolean>(() => false);
+  useInsertionEffect(() => {
+    press.current = (dir) => {
+      if (dir < 0 ? atMin : atMax) return false;
+      stepBy(dir);
+      return true;
+    };
+  });
+  const decrementRef = useCallback(
+    (el: HTMLElement | null) =>
+      el ? bindStepButton(el, () => press.current(-1)) : undefined,
+    [],
+  );
+  const incrementRef = useCallback(
+    (el: HTMLElement | null) =>
+      el ? bindStepButton(el, () => press.current(1)) : undefined,
+    [],
+  );
 
   const stepButton = (dir: -1 | 1) => (
     <SoneButton
@@ -126,7 +139,7 @@ export function SoneInputNumber({
       }
       aria-controls={inputId ?? undefined}
       disabled={disabled || (dir < 0 ? atMin : atMax)}
-      onClick={() => stepBy(dir)}
+      ref={dir < 0 ? decrementRef : incrementRef}
     >
       <SoneIcon icon={dir < 0 ? "minus" : "plus"} />
     </SoneButton>

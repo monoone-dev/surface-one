@@ -72,6 +72,7 @@ describe("soneHoverCardTrigger", () => {
   it("opens on keyboard focus and closes on Escape", async () => {
     const fixture = await render(HoverCardHost);
     const trigger = $("#trigger");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
     trigger.focus();
     trigger.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     await settle(fixture);

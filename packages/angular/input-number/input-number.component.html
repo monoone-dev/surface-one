@@ -1,4 +1,5 @@
 <button
+  #decrement
   soneBtn
   class="input-number-step"
   variant="ghost"
@@ -9,7 +10,6 @@
   [attr.aria-label]="decrementLabel()"
   [attr.aria-controls]="inputId()"
   [disabled]="isDisabled() || atMin()"
-  (click)="stepBy(-1)"
 >
   <sone-icon icon="minus" />
 </button>
@@ -34,6 +34,7 @@
   (blur)="onBlur()"
 />
 <button
+  #increment
   soneBtn
   class="input-number-step"
   variant="ghost"
@@ -44,7 +45,6 @@
   [attr.aria-label]="incrementLabel()"
   [attr.aria-controls]="inputId()"
   [disabled]="isDisabled() || atMax()"
-  (click)="stepBy(1)"
 >
   <sone-icon icon="plus" />
 </button>

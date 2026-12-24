@@ -95,6 +95,7 @@ describe("createHoverCardTrigger", () => {
       closeDelay: () => 100,
       openOnFocus: () => true,
     });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
     trigger.focus();
     card.focusIn();
     vi.advanceTimersByTime(100);

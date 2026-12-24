@@ -21,6 +21,7 @@ export * from "../../angular/graph/graph.types";
 export * from "../../angular/graph/graph-model";
 export * from "../../angular/core/floating-position";
 export * from "../../angular/core/list-navigation";
+export * from "../../angular/input-number/input-number-value";
 export * from "../../angular/input-otp/otp-paste";
 export * from "../../angular/markdown/markdown-render";
 export * from "../../angular/markdown/markdown-commands";

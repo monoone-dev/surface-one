@@ -26,5 +26,6 @@ export * from "./popover";
 export * from "./roving";
 export * from "./row-menu";
 export * from "./sidebar";
+export * from "./step-button";
 export * from "./tooltip";
 export * from "./tree-row";

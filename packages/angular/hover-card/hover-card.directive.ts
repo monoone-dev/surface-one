@@ -1,5 +1,10 @@
-import { Directive, booleanAttribute, input } from "@angular/core";
-import { type FloatingAlign } from "@surface-one/angular/core";
+import {
+  Directive,
+  afterNextRender,
+  booleanAttribute,
+  input,
+} from "@angular/core";
+import { isKeyboardFocus, type FloatingAlign } from "@surface-one/angular/core";
 import {
   SoneOverlayPanel,
   SoneOverlayTriggerBase,
@@ -55,6 +60,12 @@ export class SoneHoverCardTriggerDirective extends SoneOverlayTriggerBase {
   /** True while closing: focus coming back to the trigger must not reopen the card. */
   private closing = false;
 
+  constructor() {
+    super();
+    // Follow the keyboard from now on, not from the first focus.
+    afterNextRender(() => isKeyboardFocus());
+  }
+
   protected focusPanel(): void {
     // Non-modal: focus stays where it is.
   }
@@ -70,7 +81,8 @@ export class SoneHoverCardTriggerDirective extends SoneOverlayTriggerBase {
   }
 
   protected onFocusIn(): void {
-    if (this.openOnFocus() && !this.closing) this.intent.enter();
+    if (this.openOnFocus() && !this.closing && isKeyboardFocus())
+      this.intent.enter();
   }
 
   protected onFocusOut(event: FocusEvent): void {
