@@ -22,6 +22,7 @@ import {
   barChartTop,
   chartColor,
   formatChartNumber,
+  isShortcutKey,
   listNavigationIndex,
   type SoneChartTone,
 } from "@surface-one/core";
@@ -145,6 +146,7 @@ export function SoneBarChart<T extends SoneBarChartDatum = SoneBarChartDatum>({
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     const n = data.length;
     if (n === 0) return;
+    if (isShortcutKey(event)) return;
     if (event.key === "Escape") {
       if (shown !== null) {
         setDismissed(true);

@@ -27,6 +27,7 @@ import {
 
 import {
   commandItemMatches,
+  isShortcutKey,
   listNavigationIndex,
   soneCommandFilter,
   type SoneCommandFilter,
@@ -212,6 +213,7 @@ export function SoneCommand({
       }
       return;
     }
+    if (isShortcutKey(event, true)) return;
     const current = activeItem ? enabled.indexOf(activeItem) : -1;
     const next = listNavigationIndex(event.key, current, enabled.length, {
       wrap: loop,

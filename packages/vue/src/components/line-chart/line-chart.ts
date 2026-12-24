@@ -7,6 +7,7 @@ import {
   formatChartNumber,
   lineChartModel,
   lineChartTip,
+  isShortcutKey,
   listNavigationIndex,
   type SoneChartX,
   type SoneLineChartCurve,
@@ -148,6 +149,7 @@ export const SoneLineChart = defineComponent({
     const onKeydown = (event: KeyboardEvent): void => {
       const n = model.value.columns.length;
       if (n === 0) return;
+      if (isShortcutKey(event)) return;
       if (event.key === "Escape") {
         if (shown.value !== null) {
           dismissed.value = true;

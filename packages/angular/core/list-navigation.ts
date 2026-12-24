@@ -49,6 +49,27 @@ function arrowStep(key: string, options: ListNavigationOptions): -1 | 0 | 1 {
 }
 
 /**
+ * A key pressed with Alt, Ctrl or Cmd: a shortcut of the browser or the system (Alt+Left
+ * goes back), so no navigation key. In a text field Shift counts too: Shift+Home selects.
+ */
+export function isShortcutKey(
+  event: {
+    readonly altKey: boolean;
+    readonly ctrlKey: boolean;
+    readonly metaKey: boolean;
+    readonly shiftKey: boolean;
+  },
+  textField = false,
+): boolean {
+  return (
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    (textField && event.shiftKey)
+  );
+}
+
+/**
  * The index a list moves to for `key`, from `current` (`-1` = nothing active yet),
  * or `null` when the key is not a navigation key for `options` or the list is
  * empty. Vertical by default; see `ListNavigationOptions` for toolbars, radio

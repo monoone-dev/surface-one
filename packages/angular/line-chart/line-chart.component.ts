@@ -25,7 +25,7 @@ import {
   type SoneLineChartSeriesLike,
   type SoneLineChartXScale,
 } from "@surface-one/angular/chart-utils";
-import { listNavigationIndex } from "@surface-one/angular/core";
+import { isShortcutKey, listNavigationIndex } from "@surface-one/angular/core";
 import { activeLocale } from "@surface-one/angular/format";
 
 /** A series of a line or area chart: the row key of its values, its name and colour. */
@@ -185,6 +185,7 @@ export class SoneLineChartComponent<T = Record<string, unknown>> {
   onKeydown(event: KeyboardEvent): void {
     const n = this.model().columns.length;
     if (n === 0) return;
+    if (isShortcutKey(event)) return;
     if (event.key === "Escape") {
       if (this.shown() !== null) {
         this.dismissed.set(true);

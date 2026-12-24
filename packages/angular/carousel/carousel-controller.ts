@@ -61,18 +61,22 @@ export function carouselLastStop(
   return at < 0 ? count - 1 : at;
 }
 
-/** The step an arrow key asks for along `orientation`: -1, +1, or null for any other key. */
+/**
+ * The step an arrow key asks for along `orientation`: -1, +1, or null for any other key.
+ * `rtl` swaps Left and Right.
+ */
 export function carouselKeyDelta(
   key: string,
   orientation: CarouselOrientation,
+  rtl = false,
 ): -1 | 1 | null {
   if (orientation === "vertical") {
     if (key === "ArrowUp") return -1;
     if (key === "ArrowDown") return 1;
     return null;
   }
-  if (key === "ArrowLeft") return -1;
-  if (key === "ArrowRight") return 1;
+  if (key === "ArrowLeft") return rtl ? 1 : -1;
+  if (key === "ArrowRight") return rtl ? -1 : 1;
   return null;
 }
 
@@ -101,6 +105,9 @@ export interface CarouselKeyEvent {
   readonly key: string;
   readonly target: EventTarget | null;
   readonly defaultPrevented: boolean;
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
   preventDefault(): void;
 }
 
@@ -154,6 +161,16 @@ export function createCarousel(host: CarouselHost): Carousel {
   const last = (): number =>
     lastStop >= 0 ? Math.min(lastStop, host.count() - 1) : host.count() - 1;
   const horizontal = (): boolean => host.orientation() !== "vertical";
+  /** A right-to-left row of slides: it starts at the right, and `scrollLeft` goes below 0. */
+  const mirrored = (track: HTMLElement): boolean =>
+    horizontal() && getComputedStyle(track).direction === "rtl";
+  /** How far the track is scrolled from its first slide. */
+  const scrolledBy = (track: HTMLElement): number =>
+    horizontal()
+      ? mirrored(track)
+        ? -track.scrollLeft
+        : track.scrollLeft
+      : track.scrollTop;
 
   const measure = (): void => {
     const track = host.track();
@@ -162,8 +179,15 @@ export function createCarousel(host: CarouselHost): Carousel {
     const max = horizontal()
       ? track.scrollWidth - track.clientWidth
       : track.scrollHeight - track.clientHeight;
+    const rtl = mirrored(track);
     offsets = carouselOffsets(
-      slides.map((s) => (horizontal() ? s.offsetLeft : s.offsetTop)),
+      slides.map((s) =>
+        rtl
+          ? -(s.offsetLeft + s.offsetWidth)
+          : horizontal()
+            ? s.offsetLeft
+            : s.offsetTop,
+      ),
       max,
     );
     const stop = carouselLastStop(offsets, slides.length);
@@ -179,16 +203,14 @@ export function createCarousel(host: CarouselHost): Carousel {
     measure();
     if (offsets.length === 0) return;
     const to = offsets[Math.max(0, Math.min(index, offsets.length - 1))];
-    const now = horizontal() ? track.scrollLeft : track.scrollTop;
-    if (Math.abs(now - to) < 1) return;
+    if (Math.abs(scrolledBy(track) - to) < 1) return;
+    const left = mirrored(track) ? -to : to;
     const behavior: ScrollBehavior =
       smooth && !reducedMotion ? "smooth" : "instant";
     if (typeof track.scrollTo === "function") {
-      track.scrollTo(
-        horizontal() ? { left: to, behavior } : { top: to, behavior },
-      );
+      track.scrollTo(horizontal() ? { left, behavior } : { top: to, behavior });
     } else if (horizontal()) {
-      track.scrollLeft = to;
+      track.scrollLeft = left;
     } else {
       track.scrollTop = to;
     }
@@ -248,19 +270,23 @@ export function createCarousel(host: CarouselHost): Carousel {
         if (!track) return;
         measure();
         if (offsets.length === 0) return;
-        const at = carouselNearest(
-          offsets,
-          horizontal() ? track.scrollLeft : track.scrollTop,
-        );
+        const at = carouselNearest(offsets, scrolledBy(track));
         if (at !== host.index()) host.setIndex(at);
       }, 120);
     },
     keyDown(event) {
       if (event.defaultPrevented) return false;
+      // Alt+Left and the like are the browser's.
+      if (event.altKey || event.ctrlKey || event.metaKey) return false;
       const target = event.target as HTMLElement | null;
       if (target && (TYPING.test(target.tagName) || target.isContentEditable))
         return false;
-      const delta = carouselKeyDelta(event.key, host.orientation());
+      const track = host.track();
+      const delta = carouselKeyDelta(
+        event.key,
+        host.orientation(),
+        !!track && mirrored(track),
+      );
       if (delta === null) return false;
       event.preventDefault();
       go(carouselStep(host.index(), last(), delta, host.loop()));

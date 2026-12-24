@@ -9,6 +9,7 @@ import {
   barChartTop,
   chartColor,
   formatChartNumber,
+  isShortcutKey,
   listNavigationIndex,
   type SoneChartTone,
 } from "@surface-one/core";
@@ -136,6 +137,7 @@ export const SoneBarChart = defineComponent({
     const onKeydown = (event: KeyboardEvent): void => {
       const n = props.data.length;
       if (n === 0) return;
+      if (isShortcutKey(event)) return;
       if (event.key === "Escape") {
         if (shown.value !== null) {
           dismissed.value = true;

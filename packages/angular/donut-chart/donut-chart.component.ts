@@ -18,7 +18,7 @@ import {
   formatChartNumber,
   type SoneDonutChartSegmentLike,
 } from "@surface-one/angular/chart-utils";
-import { listNavigationIndex } from "@surface-one/angular/core";
+import { isShortcutKey, listNavigationIndex } from "@surface-one/angular/core";
 import { activeLocale } from "@surface-one/angular/format";
 
 /** A segment of a donut chart: `{ key, label, value, tone }`. */
@@ -150,6 +150,7 @@ export class SoneDonutChartComponent {
   onKeydown(event: KeyboardEvent): void {
     const n = this.drawn().length;
     if (n === 0) return;
+    if (isShortcutKey(event)) return;
     if (event.key === "Escape") {
       if (this.shown() !== null) {
         this.dismissed.set(true);

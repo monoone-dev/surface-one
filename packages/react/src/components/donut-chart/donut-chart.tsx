@@ -19,6 +19,7 @@ import {
   chartColor,
   donutChartModel,
   formatChartNumber,
+  isShortcutKey,
   listNavigationIndex,
   type SoneDonutChartSegmentLike,
 } from "@surface-one/core";
@@ -130,6 +131,7 @@ export function SoneDonutChart({
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>): void => {
     if (n === 0) return;
+    if (isShortcutKey(event)) return;
     if (event.key === "Escape") {
       if (shown !== null) {
         setDismissed(true);

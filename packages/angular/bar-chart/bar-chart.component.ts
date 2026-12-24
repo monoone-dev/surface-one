@@ -7,7 +7,7 @@ import {
   signal,
   viewChildren,
 } from "@angular/core";
-import { listNavigationIndex } from "@surface-one/angular/core";
+import { isShortcutKey, listNavigationIndex } from "@surface-one/angular/core";
 
 import {
   barChartBars,
@@ -162,6 +162,7 @@ export class SoneBarChartComponent<
   onKeydown(event: KeyboardEvent): void {
     const n = this.data().length;
     if (n === 0) return;
+    if (isShortcutKey(event)) return;
     if (event.key === "Escape") {
       if (this.shown() !== null) {
         this.dismissed.set(true);
