@@ -24,8 +24,6 @@ apps/demos/src/app/templates/sources
 /packages/tokens/src/tokens/accents.css
 /packages/tokens/test/resolved.snapshot.json
 /packages/tokens/dist
-apps/demos/src/app/demos/sources
-apps/demos/src/app/catalog/api
 apps/demos/src/app/templates/styles/scoped
 # Shown byte for byte under a component page's "Code" tab.
 apps/demos/src/app/demos/vue

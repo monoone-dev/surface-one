@@ -1,8 +1,7 @@
 /**
  * The component catalogue, grouped the way Nuxt UI groups its components
  * (https://ui.nuxt.com/docs/components). One entry per secondary entry point of
- * `@surface-one/angular`; the copy comes from the locale messages. It imports no JSON:
- * the API tables live in `./api` and are loaded per component page only.
+ * `@surface-one/angular`; the copy comes from apps/site.
  */
 export const CATEGORIES = [
   "layout",

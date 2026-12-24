@@ -204,7 +204,7 @@ jobs:
 
       # No separate `npm run typecheck`: ng build demos type-checks the same program (every
       # apps/demos/src/**/*.ts, strict templates, unreferenced files included) before it bundles.
-      - name: Build tokens, library, Vue, React, React Native, both docs apps and Storybook
+      - name: Build tokens, library, Vue, React, React Native, the site, the demo app and Storybook
         run: npm run build:site
 
       # After the build: the site reads the types of the built Vue package.

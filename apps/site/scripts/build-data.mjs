@@ -141,9 +141,7 @@ write(
 );
 write(
   "changelog.json",
-  JSON.parse(
-    readFileSync(`${DOCS}/pages/changelog/changelog.generated.json`, "utf8"),
-  ),
+  JSON.parse(readFileSync(`${DOCS}/catalog/changelog.generated.json`, "utf8")),
 );
 for (const t of data.templates) write(`templates/${t.slug}.json`, t);
 cpSync(

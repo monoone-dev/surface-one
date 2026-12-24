@@ -10,7 +10,7 @@
 .claude/settings.local.json
 *.tsbuildinfo
 /packages/angular-mcp/data
-/apps/demos/src/app/pages/changelog/changelog.generated.json
+/apps/demos/src/app/catalog/changelog.generated.json
 /packages/vue/dist
 /packages/vue/node_modules
 /packages/vue/src/styles/hosts.generated.css
@@ -24,11 +24,7 @@
 /packages/react-native/src/components/icon/glyphs.generated.ts
 /packages/tokens/dist
 /packages/core/node_modules
-/apps/demos/src/app/catalog/api
-/apps/demos/src/app/demos/sources
 /apps/demos/src/app/templates/styles/scoped
-/apps/demos/src/generated
-/apps/demos/src/app/shared/library-css.generated.ts
 /apps/site/.nuxt
 /apps/site/.output
 /apps/site/.data

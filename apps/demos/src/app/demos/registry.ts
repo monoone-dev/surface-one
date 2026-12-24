@@ -1,26 +1,13 @@
 import type { Type } from "@angular/core";
 
-/** What a demo file exports: the live component and the Angular source shown under it. */
+/** What a demo file exports: the live component and the source scripts/build-ai.mjs serves. */
 export interface DemoModule {
   default: Type<unknown>;
   code: string;
 }
 
 /**
- * A demo with its twins: `vueCode` is `demos/vue/<slug>.vue` (the same demo as a Vue SFC)
- * and `reactCode` is `demos/react/<slug>.tsx` (as a React component), read as raw source
- * by `scripts/build-template-sources.mjs`. The Vue and React packages' tests compile and
- * render those files. Without one the page says the component is Angular-only there.
- */
-export interface LoadedDemo {
-  component: Type<unknown>;
-  code: string;
-  vueCode: string | null;
-  reactCode: string | null;
-}
-
-/**
- * One lazy chunk per component page. Each `<slug>.demo.ts` default-exports a
+ * One lazy chunk per demo. Each `<slug>.demo.ts` default-exports a
  * standalone component and exports `code` — the template a reader can copy.
  */
 export const DEMOS: Record<string, () => Promise<DemoModule>> = {
@@ -141,18 +128,3 @@ export const DEMOS: Record<string, () => Promise<DemoModule>> = {
   "tab-strip": () => import("./tab-strip.demo"),
   mark: () => import("./mark.demo"),
 };
-
-export async function loadDemo(slug: string): Promise<LoadedDemo | null> {
-  const load = DEMOS[slug];
-  if (!load) return null;
-  // The twins' loader map is its own chunk too, so `main` (which holds the routes) stays small.
-  const twinsOf = async (s: string) =>
-    (await import("./sources/index.generated")).DEMO_TWINS[s]?.();
-  const [mod, twins] = await Promise.all([load(), twinsOf(slug)]);
-  return {
-    component: mod.default,
-    code: mod.code,
-    vueCode: twins?.vue ?? null,
-    reactCode: twins?.react ?? null,
-  };
-}

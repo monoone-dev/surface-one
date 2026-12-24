@@ -29,7 +29,7 @@ squash-merged, the PR title is the commit that counts (`pr-description` skill).
 1. Merge PRs to `main` as usual. Every push updates the open release PR
    `chore(release): x.y.z` (branch `release-please--branches--main`): `CHANGELOG.md`, the root
    `package.json` and the manifest, and — via `scripts/release-version.mjs` — every package, the
-   tokens peer range, `package-lock.json`, the docs site version and the `VERSION` constant.
+   tokens peer range, `package-lock.json` and the `VERSION` constant.
 2. Review the release PR. To edit the notes, edit the merged PR titles/bodies or add commits; to
    force a version, add `Release-As: x.y.z` to a commit body.
 3. Merge the release PR (code-owner review). The workflow tags `vx.y.z`, creates the GitHub release

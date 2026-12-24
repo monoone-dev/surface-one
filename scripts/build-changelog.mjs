@@ -1,9 +1,9 @@
-// CHANGELOG.md → apps/demos/src/app/pages/changelog/changelog.generated.json for the
+// CHANGELOG.md → apps/demos/src/app/catalog/changelog.generated.json for the
 // docs Changelog page. Runs before `ng serve`, `ng build` and the type-check.
 import { readChangelog } from "./changelog.mjs";
 import { DEMOS_APP, writeJson } from "./lib/repo.mjs";
 
-const out = `${DEMOS_APP}/pages/changelog/changelog.generated.json`;
+const out = `${DEMOS_APP}/catalog/changelog.generated.json`;
 
 /** The kind of a release-please section, from its heading. */
 function kindOf(title) {

@@ -106,7 +106,7 @@
       },
       "root": "apps/demos",
       "sourceRoot": "apps/demos/src",
-      "prefix": "demos",
+      "prefix": "docs",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -124,11 +124,6 @@
                 "glob": "**/*",
                 "input": "packages/tokens/brand",
                 "output": "brand"
-              },
-              {
-                "glob": "*.css",
-                "input": "apps/demos/src/generated/library-css",
-                "output": "library-css"
               }
             ],
             "styles": ["apps/demos/src/styles.scss"],
@@ -147,7 +142,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "700kB",
+                  "maximumWarning": "900kB",
                   "maximumError": "1MB"
                 },
                 {

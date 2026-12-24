@@ -57,8 +57,7 @@
     "release:version": "node scripts/release-version.mjs",
     "typecheck:site": "npm run typecheck -w @surface-one/site",
     "docs:changelog": "node scripts/build-changelog.mjs",
-    "docs:templates": "node scripts/build-template-sources.mjs",
-    "docs:css": "node scripts/build-docs-css.mjs"
+    "docs:templates": "node scripts/build-template-sources.mjs"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "22.2",

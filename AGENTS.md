@@ -18,8 +18,8 @@ The design system extracted from IndexOne, published as packages:
   the code lives in `libs/<type>-<name>`, `app/` only wires it. It opens in the Minimalist skin and its
   live previews are the Vue demos.
 - `apps/demos` — an unpublished Angular app: it holds the demos and templates of every framework,
-  renders the Angular ones for the browser tests and gives Storybook its build target. Its own page
-  copy is not published: never edit it for a docs change.
+  the component catalogue, and renders the Angular ones, one bare page each, for the browser tests.
+  Storybook uses its build target. It has no documentation of its own: that is `apps/site`.
 
 - `packages/angular-mcp` → `@surface-one/angular-mcp` — the MCP server for AI assistants (stdio,
   data bundled from this repo by `scripts/build-ai.mjs`).
@@ -127,7 +127,7 @@ npm run lint              # eslint: sone- selectors, OnPush and signals in Angul
 npm run test:stylelint-config  # fixtures: the shared stylelint config still rejects each raw value
 npm run build             # tokens → library → docs (prerendered to dist/site)
 npm run build:site        # build + Storybook merged under /storybook/
-npm run start:demos  # the unpublished Angular demo app (http://localhost:4200)
+npm run start:demos       # the unpublished Angular demo app (http://localhost:4200)
 npm run test:a11y         # axe-core and behaviour over the built site and the Angular demo app
 npm run ai:build          # MCP data + skill references
 npm run test:mcp          # MCP server end-to-end over stdio
