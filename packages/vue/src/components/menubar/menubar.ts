@@ -66,7 +66,7 @@ export const SoneMenubarTrigger = defineComponent({
     /** Alignment along the trigger's edge. */
     align: { type: String as PropType<FloatingAlign>, default: "start" },
     /** Gap between the trigger and the menu, in px. */
-    offset: { type: Number, default: 4 },
+    offset: { type: Number, default: 8 },
   },
   emits: {
     "update:open": (_open: boolean) => true,

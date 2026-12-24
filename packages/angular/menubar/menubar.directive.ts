@@ -51,6 +51,8 @@ export class SoneMenubarTriggerDirective extends SoneMenuTriggerDirective {
   override readonly content = input<SoneOverlayContent | null>(null, {
     alias: "soneMenubarTrigger",
   });
+  /** Gap between the trigger and the menu, in px: it clears the bar's own padding. */
+  override readonly offset = input(8);
 
   protected readonly menubar = inject(SoneMenubarDirective, { optional: true });
   protected readonly menubarMenu: MenubarMenu = {

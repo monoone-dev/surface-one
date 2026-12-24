@@ -4,7 +4,7 @@
 
 :root {
   --code-keyword: color-mix(in oklab, var(--pink-500) 52%, var(--text-primary));
-  --code-string: color-mix(in oklab, var(--green-500) 48%, var(--text-primary));
+  --code-string: color-mix(in oklab, var(--green-500) 36%, var(--text-primary));
   --code-number: color-mix(
     in oklab,
     var(--orange-500) 50%,
@@ -15,7 +15,7 @@
     var(--blue-500) 52%,
     var(--text-primary)
   );
-  --code-attr: color-mix(in oklab, var(--teal-500) 48%, var(--text-primary));
+  --code-attr: color-mix(in oklab, var(--teal-500) 40%, var(--text-primary));
   --code-tag: color-mix(in oklab, var(--blue-500) 45%, var(--text-primary));
   --code-comment: var(--text-secondary);
 }

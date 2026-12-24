@@ -6,7 +6,6 @@
   /* isles-controls-dark */
   --sf-fill-1: rgb(255 255 255 / 0.04);
   --sf-fill-2: rgb(255 255 255 / 0.07);
-  --tabs-active-bg: var(--sf-overlay);
   --scrollbar-thumb: rgb(255 255 255 / 0.11);
   /* isles-app-dark */
   /* isles-new-components-dark */
@@ -22,7 +21,11 @@
   --terminal-bg: #0e0e10;
   --sf-sunken: #141417;
   --sf-overlay: #26262b;
-  --sf-hover: #232327;
+  /* Translucent: the same wash has to lift a row off the island and off the lighter overlay. */
+  --sf-hover: rgb(255 255 255 / 0.06);
+  --btn-outline-hover-bg: var(--sf-hover);
+  --btn-ghost-hover-bg: rgb(255 255 255 / 0.08);
+  --tab-bar-active-bg: rgb(255 255 255 / 0.1);
   --sf-active: #2c2c31;
   --sf-ink: #f4f4f5;
   --sf-ink-soft: #d4d4d8;
@@ -41,6 +44,7 @@
   --app-bar-shadow: inset 0 0 0 1px var(--sf-glass-edge), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   --sf-island-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.3);
   --sf-shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --sf-thumb: #3f3f46;
   --sf-shadow-thumb: 0 2px 6px rgb(0 0 0 / 0.5);
   --accent-option-default: oklch(78% 0.1 52);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
@@ -49,10 +53,12 @@
   --editor-selection: color-mix(in srgb, var(--accent) 30%, transparent);
   --switch-thumb-bg: #ffffff;
   --switch-thumb-checked-bg: #ffffff;
-  --segmented-on-bg: var(--sf-overlay);
   --scrollbar-thumb-hover: rgb(255 255 255 / 0.22);
   --danger: #ff6b63;
   --danger-soft: #3b2629;
+  /* The base halves it in dark mode, under 3:1 on the island. */
+  --invalid-border: var(--danger);
+  --btn-invalid-border: var(--danger);
   --danger-text: #ff8a80;
   --success: #4ade80;
   --success-soft: #21322b;

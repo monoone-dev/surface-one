@@ -13,13 +13,15 @@
   --text-primary: var(--mist-50);
   --text-secondary: var(--mist-300);
   --text-tertiary: var(--mist-400);
-  --border: var(--mist-800);
+  /* Translucent light, not mist-800: that is the overlay's own fill, so hairlines on it vanished. */
+  --border: color-mix(in oklch, var(--mist-50) 8%, transparent);
   --border-strong: var(--mist-700);
-  --border-subtle: color-mix(in oklch, var(--mist-800) 70%, transparent);
+  --border-subtle: color-mix(in oklch, var(--mist-50) 6%, transparent);
   --danger: #ff6b6b;
   --danger-soft: rgba(255, 107, 107, 0.14);
   --danger-text: color-mix(in srgb, var(--danger) 80%, var(--text-primary));
   --shell-active-bg: var(--mist-800);
+  --tabs-active-bg: var(--surface-hover);
   --shell-panel-bg: var(--mist-950);
   --aurora-field: radial-gradient(40% 46% at 4% 8%, oklch(74.6% 0.16 232.661 / 0.14), transparent 58%), radial-gradient(38% 42% at 3% 94%, oklch(50% 0.134 242.749 / 0.16), transparent 60%);
   --hatch-stripe: rgba(255, 255, 255, 0.05);

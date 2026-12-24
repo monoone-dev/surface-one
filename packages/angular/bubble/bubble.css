@@ -51,7 +51,7 @@ a[data-slot="bubble-content"]:focus-visible {
   color: var(--btn-default-fg);
 }
 [data-slot="bubble"][data-variant="secondary"] > [data-slot="bubble-content"] {
-  background: var(--btn-secondary-bg);
+  background: var(--bubble-secondary-bg);
   color: var(--btn-secondary-fg);
 }
 [data-slot="bubble"][data-variant="muted"] > [data-slot="bubble-content"] {

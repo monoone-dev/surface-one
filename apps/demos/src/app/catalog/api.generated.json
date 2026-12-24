@@ -8060,14 +8060,6 @@
             "description": "Alignment along the trigger's edge."
           },
           {
-            "name": "offset",
-            "type": "number",
-            "default": "4",
-            "required": false,
-            "model": false,
-            "description": "Gap between the trigger and the panel, in px."
-          },
-          {
             "name": "open",
             "type": "boolean",
             "default": "false",
@@ -8098,6 +8090,14 @@
             "required": false,
             "model": false,
             "description": ""
+          },
+          {
+            "name": "offset",
+            "type": "number",
+            "default": "8",
+            "required": false,
+            "model": false,
+            "description": "Gap between the trigger and the menu, in px: it clears the bar's own padding."
           }
         ],
         "outputs": []

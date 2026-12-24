@@ -69,7 +69,7 @@
   --command-input-rule: 1px;
   --command-item-radius: var(--radius-md);
   --disclosure-panel-gap: var(--space-4);
-  --disclosure-panel-p: var(--space-4);
+  --disclosure-panel-p: 0 var(--space-4) var(--space-4);
   --disclosure-py: var(--space-3);
   --disclosure-radius: var(--radius-md);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -116,6 +116,8 @@
   /* Studio's --input-border is transparent, so the track can't borrow it; this stays ≥3:1 (WCAG 1.4.11) on its own. */
   --switch-track-off: color-mix(in oklch, var(--mist-400) 35%, var(--mist-500));
   --tab-strip-label-px: var(--space-3);
+  --tab-strip-tab-selected-bg: var(--tabs-active-bg);
+  --calendar-range-bg: var(--accent-soft);
   --table-head-h: var(--control-h-lg);
   --table-row-h: 44px;
   --tabs-trigger-px: 8px;
@@ -188,7 +190,7 @@
   --tooltip-text-wrap: balance;
   --tooltip-arrow-inset: 0px;
   --toggle-fg: var(--text-secondary);
-  --toggle-outline-border: var(--border);
+  --toggle-outline-border: var(--border-strong);
   --toggle-outline-bg: var(--btn-bg);
   --toggle-invalid-ring: var(--danger-soft);
   --tabs-list-bg: var(--surface-input);
@@ -213,6 +215,7 @@
   --alert-dialog-header-gap: var(--space-2);
   --dialog-media-bg: var(--btn-secondary-bg);
   --sheet-border: var(--border-strong);
+  --drawer-handle-bg: var(--border-strong);
   --scrim: rgba(0, 0, 0, 0.5);
   --menu-item-focus-ring: inset 0 0 0 1px var(--text-tertiary);
   --menu-item-focus-muted: var(--text-secondary);
@@ -231,7 +234,7 @@
   --switch-thumb-shadow: var(--shadow-sm);
   --textarea-leading: 1.55;
   --input-group-addon-focus-fg: var(--accent-text);
-  --track-bg: var(--surface-input);
+  --track-bg: var(--btn-secondary-bg);
   --track-border: var(--border);
   --slider-thumb-shadow: var(--shadow-sm);
   --choice-card-bg: var(--surface-input);
@@ -333,7 +336,6 @@
   --empty-title-leading: calc(1.75 / 1.125);
   --empty-radius: var(--radius-lg);
   --disclosure-gap: var(--space-2);
-  --disclosure-divider: transparent;
   --disclosure-open-bg: var(--surface-input);
   --badge-secondary-hover-fg: var(--text-primary);
   --sidebar-section-leading: 18px;
@@ -360,6 +362,7 @@
   --alert-px: var(--space-4);
   --choice-card-gap: var(--space-1);
   --disclosure-px: var(--space-4);
+  --disclosure-divider: transparent;
   --field-content-gap: var(--space-1);
   --item-px: var(--space-4);
   --native-select-radius-sm: var(--control-radius);
@@ -411,7 +414,8 @@
   /* sky-600: a checked control's fill needs 3:1 on the page (WCAG 1.4.11); sky-500 is 2.6:1. */
   --accent: var(--sky-600);
   --accent-active: var(--sky-800);
-  --accent-hover: var(--sky-700);
+  /* Lighter, not darker: the ink on the accent is near-black, and sky-700 left it at 3.4:1. */
+  --accent-hover: color-mix(in oklch, var(--sky-500) 50%, var(--sky-600));
   --accent-ring: color-mix(in oklch, var(--sky-500) 25%, transparent);
   --accent-soft: color-mix(in oklch, var(--sky-500) 10%, transparent);
   --accent-text: var(--sky-700);

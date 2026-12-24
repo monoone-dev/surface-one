@@ -51,6 +51,8 @@
   padding: 0;
   border: 0;
   background: transparent;
+  /* The host draws the field's depth; the global input rule would repeat it. */
+  box-shadow: none;
   color: inherit;
   font: inherit;
   font-size: var(--control-font-size);

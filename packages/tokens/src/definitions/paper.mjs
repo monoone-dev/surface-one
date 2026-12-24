@@ -105,7 +105,7 @@ export default {
     "--checkbox-radius": "6px",
     "--choice-card-checked-edge": "var(--accent-edge)",
     "--choice-card-hover-bg":
-      "color-mix(in oklab, var(--input-border) 40%, var(--surface-input))",
+      "color-mix(in oklab, var(--text-primary) 6%, var(--surface-input))",
     "--choice-card-padding": "16px",
     "--choice-card-radius": "var(--radius-xl)",
     "--command-input-px": "var(--space-3)",
@@ -115,7 +115,7 @@ export default {
     "--command-item-radius": "calc(var(--radius) * 1.8)",
     "--command-radius": "var(--dialog-radius)",
     "--disclosure-panel-gap": "var(--space-4)",
-    "--disclosure-panel-p": "var(--space-4)",
+    "--disclosure-panel-p": "0 var(--space-4) var(--space-4)",
     "--disclosure-py": "var(--space-4)",
     "--disclosure-radius": "calc(var(--radius) * 1.8)",
     "--ease-spring": "cubic-bezier(0.25, 0.1, 0.25, 1)",
@@ -256,6 +256,13 @@ export default {
     "--toggle-outline-border": "var(--border)",
     "--toggle-outline-bg": "var(--btn-bg)",
     "--toggle-invalid-ring": "var(--danger-soft)",
+    "--menubar-radius": "var(--radius-pill)",
+    "--menubar-item-radius": "var(--radius-pill)",
+    "--navigation-menu-trigger-radius": "var(--radius-pill)",
+    /* --surface-hover equals the resting fill in light, so it would show no hover. */
+    "--toggle-hover-bg": "var(--segmented-item-hover-bg)",
+    "--segmented-item-hover-bg":
+      "color-mix(in oklab, var(--text-primary) 6%, var(--surface-input))",
     "--tabs-list-bg": "var(--surface-input)",
     "--tabs-list-border-width": "1px",
     "--tabs-list-gap": "2px",
@@ -275,7 +282,9 @@ export default {
     "--alert-dialog-header-gap": "var(--space-2)",
     "--dialog-media-bg": "var(--btn-secondary-bg)",
     "--sheet-border": "var(--border-strong)",
-    "--sheet-gap": "0px",
+    /* Also the only space between a drawer's handle and its title. */
+    "--sheet-gap": "var(--space-3)",
+    "--drawer-handle-bg": "var(--control-border)",
     "--scrim": "rgba(0, 0, 0, 0.5)",
     "--scrim-blur": "0px",
     "--menu-item-focus-ring": "inset 0 0 0 1px var(--text-tertiary)",
@@ -306,8 +315,9 @@ export default {
     "--choice-card-description-size": "var(--font-size-xs)",
     "--choice-card-indicator-checked": "var(--choice-card-checked-edge)",
     "--choice-card-indicator-dot": "var(--surface-base)",
+    /* 6% is the ceiling: a heavier tint drops --input-border below 3:1 against the fill. */
     "--native-select-hover-bg":
-      "color-mix(in oklab, var(--input-border) 50%, transparent)",
+      "color-mix(in oklab, var(--text-primary) 6%, var(--surface-input))",
     "--sidebar-section-text": "var(--text-tertiary)",
     "--sidebar-action-text": "var(--text-tertiary)",
     "--sidebar-icon-size": "20px",
@@ -402,7 +412,6 @@ export default {
     "--empty-title-leading": "calc(1.75 / 1.125)",
     "--empty-radius": "var(--radius-lg)",
     "--disclosure-gap": "var(--space-2)",
-    "--disclosure-divider": "transparent",
     "--disclosure-open-bg": "var(--surface-input)",
     "--badge-secondary-hover-fg": "var(--text-primary)",
     "--dialog-media-icon": "var(--space-6)",
@@ -477,6 +486,7 @@ export default {
     "--shell-panel-bg": "var(--parchment-900)",
     "--hatch-stripe": "rgba(255, 255, 255, 0.05)",
     "--switch-track-off": "var(--parchment-500)",
+    "--tabs-active-bg": "var(--parchment-700)",
     "--alert-status-description": "var(--text-primary)",
     /* Data viz: this skin's categorical and sequential chart colours (≥3:1 on its surfaces). */
     "--chart-1": "#8c9ff0",

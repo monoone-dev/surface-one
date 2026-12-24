@@ -132,6 +132,7 @@ export default {
     "--dialog-title-size": "var(--font-size-xl)",
     "--sheet-border": "var(--ln-line)",
     "--overlay-ring": "var(--ln-line)",
+    "--drawer-handle-bg": "color-mix(in srgb, var(--ln-ink) 25%, transparent)",
     "--menu-padding": "4px",
     "--menu-item-h": "30px",
     "--menu-item-px": "var(--space-2)",
@@ -180,12 +181,17 @@ export default {
     "--input-bg": "var(--ln-raised)",
     "--input-hover-border": "rgb(31 30 27 / 0.24)",
     "--input-disabled-bg": "var(--ln-hover)",
+    /* The full danger ink in dark too, where the base's half mix falls under 3:1. */
+    "--invalid-border": "var(--danger)",
+    "--btn-invalid-border": "var(--danger)",
     "--checkbox-hover-border": "var(--ln-ink-soft)",
     "--listbox-selected-bg": "var(--ln-hover)",
     "--switch-shadow": "inset 0 0 0 1px var(--ln-edge)",
     "--switch-thumb-shadow": "0 1px 2px rgb(31 30 27 / 0.18)",
     "--slider-thumb-bg": "var(--ln-raised)",
     "--slider-thumb-border": "var(--accent)",
+    /* The switch thumb's shadow, so the two thumbs match. */
+    "--slider-thumb-shadow": "var(--switch-thumb-shadow)",
     "--track-bg": "var(--ln-active)",
     /* ---- Tabs: a grey well, a white segment with a hairline ---- */
     "--tabs-list-bg": "var(--ln-hover)",
@@ -252,13 +258,13 @@ export default {
     "--ln-canvas": "#1f1f1e",
     "--ln-panel": "#1a1a19",
     "--ln-raised": "#282827",
-    "--ln-hover": "#2f2f2d",
+    "--ln-hover": "#333331",
     "--ln-active": "#373734",
     "--ln-ink": "#ecebe7",
     "--ln-ink-soft": "#d4d2cc",
-    "--ln-ink-muted": "#a29f97",
+    "--ln-ink-muted": "#a7a49c",
     "--ln-edge": "#86837b",
-    "--ln-line": "rgb(255 255 255 / 0.06)",
+    "--ln-line": "rgb(255 255 255 / 0.08)",
     "--ln-line-strong": "rgb(255 255 255 / 0.13)",
     "--ln-tile": "#1c1c1b",
     "--aurora-field":
@@ -266,6 +272,14 @@ export default {
     "--ln-shadow-float":
       "0 8px 24px -6px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3)",
     "--accent-option-default": "#de7f5c",
+    /* A dark shadow barely shows, so the firmer line draws the floating panels. */
+    "--overlay-ring": "var(--ln-line-strong)",
+    /* The active segment is lit above its well: the raised fill sits below it in dark. */
+    "--tabs-active-bg": "#484845",
+    /* Hover lifts, on the page and on a card alike. */
+    "--choice-card-hover-bg":
+      "color-mix(in srgb, var(--ln-ink) 5%, transparent)",
+    "--table-row-hover-bg": "color-mix(in srgb, var(--ln-ink) 5%, transparent)",
     "--shadow-md":
       "0 4px 12px -4px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3)",
     "--scrim": "rgb(0 0 0 / 0.45)",

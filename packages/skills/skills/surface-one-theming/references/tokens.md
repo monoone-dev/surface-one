@@ -262,7 +262,7 @@ Attributes on `<html>`: `data-skin` (studio | paper | minimalist | neumorphism |
 - `--accent: oklch(58.8% 0.158 241.966)`
 - `--accent-active: oklch(44.3% 0.11 240.79)`
 - `--accent-edge: oklch(58.8% 0.158 241.966)`
-- `--accent-hover: oklch(50% 0.134 242.749)`
+- `--accent-hover: color-mix(in oklch, oklch(68.5% 0.169 237.323) 50%, oklch(58.8% 0.158 241.966))`
 - `--accent-indicator: oklch(58.8% 0.158 241.966)`
 - `--accent-option-blue: oklch(48.8% 0.243 264.376)`
 - `--accent-option-default: oklch(68.5% 0.169 237.323)`
