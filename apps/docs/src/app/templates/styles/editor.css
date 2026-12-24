@@ -79,6 +79,9 @@
   color: var(--text-muted);
   font-size: var(--font-size-xs);
 }
+.doc[aria-current="true"] .doc-meta {
+  color: var(--text-primary);
+}
 .doc-pane {
   display: flex;
   flex-direction: column;

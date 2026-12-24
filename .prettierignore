@@ -9,6 +9,8 @@ package-lock.json
 /test-results
 /playwright-report
 CHANGELOG.md
+# Markdown with Nuxt Content components (::name), which prettier would reflow
+/apps/site/content
 /packages/vue/dist
 /packages/vue/src/styles/hosts.generated.css
 apps/docs/src/app/templates/sources

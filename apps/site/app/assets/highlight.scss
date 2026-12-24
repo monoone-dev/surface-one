@@ -1,0 +1,84 @@
+// ---------- Syntax highlighting (highlight.js classes, token colours) ----------
+// Hues are mixed toward the ink so every token keeps AA contrast on the code
+// surface in light and dark mode, in every skin.
+
+:root {
+  --code-keyword: color-mix(in oklab, var(--pink-500) 52%, var(--text-primary));
+  --code-string: color-mix(in oklab, var(--green-500) 48%, var(--text-primary));
+  --code-number: color-mix(
+    in oklab,
+    var(--orange-500) 50%,
+    var(--text-primary)
+  );
+  --code-function: color-mix(
+    in oklab,
+    var(--blue-500) 52%,
+    var(--text-primary)
+  );
+  --code-attr: color-mix(in oklab, var(--teal-500) 48%, var(--text-primary));
+  --code-tag: color-mix(in oklab, var(--blue-500) 45%, var(--text-primary));
+  --code-comment: var(--text-secondary);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-literal,
+.hljs-meta .hljs-keyword {
+  color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-meta .hljs-string {
+  color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable,
+.hljs-template-variable {
+  color: var(--code-number);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.class_,
+.hljs-section {
+  color: var(--code-function);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-params {
+  color: var(--code-attr);
+}
+
+.hljs-name,
+.hljs-tag,
+.hljs-type {
+  color: var(--code-tag);
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta,
+.hljs-deletion {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: var(--font-weight-semibold);
+}

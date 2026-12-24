@@ -146,6 +146,9 @@
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
 }
+.is-over .col-title {
+  color: var(--text-primary);
+}
 .is-over .wip {
   color: var(--danger-text);
   font-weight: var(--font-weight-semibold);

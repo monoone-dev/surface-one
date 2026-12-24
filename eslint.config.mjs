@@ -16,6 +16,9 @@ export default tseslint.config(
       "packages/tokens/css/**",
       "storybook-static/**",
       ".angular/**",
+      "**/.nuxt/**",
+      "**/.output/**",
+      "**/.data/**",
     ],
   },
   {

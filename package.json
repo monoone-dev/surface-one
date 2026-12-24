@@ -8,7 +8,8 @@
     "node": ">=24"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/site"
   ],
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true; npm run generate",
@@ -34,7 +35,7 @@
     "format:check": "prettier --check .",
     "typecheck": "ngc -p apps/docs/tsconfig.check.json",
     "lint:styles": "stylelint \"**/*.{css,scss,vue}\"",
-    "lint": "eslint packages apps/docs/src",
+    "lint": "eslint packages apps/docs/src apps/site",
     "test:stylelint-config": "npm test -w @surface-one/stylelint-config",
     "lint:commits": "commitlint --from origin/main --to HEAD",
     "lint:branch": "validate-branch-name",
@@ -52,6 +53,9 @@
     "typecheck:react-native": "npm run typecheck -w @surface-one/react-native",
     "playground:react-native": "npm run playground -w @surface-one/react-native",
     "release:version": "node scripts/release-version.mjs",
+    "site": "npm run build:tokens && npm run build:vue && npm run dev -w @surface-one/site",
+    "build:docs-site": "npm run build:tokens && npm run build:vue && npm run build -w @surface-one/site",
+    "typecheck:site": "npm run typecheck -w @surface-one/site",
     "docs:changelog": "node scripts/build-changelog.mjs",
     "docs:templates": "node scripts/build-template-sources.mjs",
     "docs:css": "node scripts/build-docs-css.mjs"

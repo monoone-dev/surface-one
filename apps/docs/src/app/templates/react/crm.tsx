@@ -410,7 +410,7 @@ export default function CrmTemplate() {
         <SonePageHeader>
           <SonePageHeaderContent>
             <SonePageHeaderEyebrow>Sales · Q4 2026</SonePageHeaderEyebrow>
-            <SonePageHeaderTitle>Deals</SonePageHeaderTitle>
+            <SonePageHeaderTitle as="h2">Deals</SonePageHeaderTitle>
             <SonePageHeaderDescription>
               Every open opportunity, from first contact to signed contract.
             </SonePageHeaderDescription>

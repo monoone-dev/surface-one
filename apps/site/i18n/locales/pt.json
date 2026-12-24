@@ -1,0 +1,388 @@
+{
+  "meta": {
+    "siteName": "SurfaceOne",
+    "tagline": "Componentes calmos e acessíveis para Angular, Vue e React",
+    "description": "SurfaceOne é um design system acessível para Angular, Vue / Nuxt e React / Next.js: mais de 70 famílias de componentes, design tokens independentes de framework, seis skins nos modos claro e escuro, e fontes com cobertura completa de latin-ext."
+  },
+  "a11y": {
+    "skipToContent": "Pular para o conteúdo",
+    "mainNav": "Principal",
+    "sectionNav": "Seção",
+    "breadcrumb": "Trilha de navegação",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "language": "Idioma",
+    "colorMode": "Modo de cor",
+    "externalLink": "(abre em uma nova aba)",
+    "copyCode": "Copiar código",
+    "codeSample": "Código {lang}",
+    "copied": "Copiado",
+    "onThisPage": "Nesta página",
+    "preview": "Pré-visualização ao vivo"
+  },
+  "nav": {
+    "home": "Início",
+    "components": "Componentes",
+    "guide": "Guia",
+    "theme": "Tema",
+    "templates": "Templates",
+    "changelog": "Changelog",
+    "storybook": "Storybook",
+    "github": "GitHub"
+  },
+  "colorMode": {
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "footer": {
+    "madeBy": "Feito pela {brand}.",
+    "license": "Publicado sob a licença MIT.",
+    "resources": "Recursos",
+    "project": "Projeto",
+    "changelog": "Changelog",
+    "contributing": "Como contribuir"
+  },
+  "home": {
+    "title": "SurfaceOne — design system para Angular, Vue e React",
+    "eyebrow": "Agora também com React e Next.js",
+    "heading": "Crie interfaces tranquilas e acessíveis com SurfaceOne",
+    "lead": "Componentes baseados em signals para Angular, Vue / Nuxt e React / Next.js, design tokens independentes de framework e seis skins cuidadosamente ajustados em claro e escuro — acessíveis por padrão e prontos para qualquer app.",
+    "getStarted": "Começar",
+    "browseComponents": "Ver componentes",
+    "openStorybook": "Abrir o Storybook",
+    "installLabel": "Instalação",
+    "stats": {
+      "components": "famílias de componentes",
+      "symbols": "componentes e diretivas",
+      "skins": "skins × claro/escuro",
+      "locales": "idiomas da documentação"
+    },
+    "featuresTitle": "Tudo o que a interface de um produto precisa",
+    "features": {
+      "tokens": {
+        "title": "Tokens em primeiro lugar",
+        "body": "Cada cor, raio, espaçamento e sombra é uma propriedade personalizada CSS. Os componentes leem tokens, nunca valores fixos."
+      },
+      "skins": {
+        "title": "Seis skins, dois modos",
+        "body": "Surface, Linen, Studio, Paper, Minimalist e Neumorphism redeclaram os mesmos tokens. Claro, escuro ou sistema — alternados com um único atributo."
+      },
+      "a11y": {
+        "title": "Acessível por padrão",
+        "body": "Botões de verdade, padrões ARIA das práticas WAI-ARIA, foco visível, movimento reduzido e contraste AA."
+      },
+      "signals": {
+        "title": "Signals e zoneless",
+        "body": "Standalone, OnPush, inputs e models com signals. Funciona com Angular zoneless e renderização no servidor."
+      },
+      "fonts": {
+        "title": "latin-ext em todo lugar",
+        "body": "Toda fonte incluída traz os subconjuntos latin e latin-ext, então ą, ł, ő, ř e ș nunca trocam de fonte no meio da palavra."
+      },
+      "frameworks": {
+        "title": "Um sistema, três frameworks",
+        "body": "Os tokens ficam em um pacote independente de framework. Angular, Vue / Nuxt e React / Next.js renderizam o mesmo markup sobre a mesma base."
+      }
+    },
+    "showcaseTitle": "Uma amostra dos componentes",
+    "showcaseLead": "Tudo abaixo é o pacote real, renderizado ao vivo com o tema que você escolheu.",
+    "ctaTitle": "Entregue sua próxima tela com SurfaceOne",
+    "ctaBody": "Instale o pacote, carregue os tokens e comece a compor.",
+    "frameworks": {
+      "label": "Framework",
+      "angular": "Angular",
+      "vue": "Vue / Nuxt",
+      "react": "React / Next.js",
+      "installStep": "Instalar",
+      "setupAngular": "Carregue os estilos no angular.json",
+      "setupVue": "Adicione o módulo Nuxt (ou o plugin SurfaceOne no Vue puro)",
+      "setupReact": "Importe os estilos uma vez, no layout raiz (Next.js) ou no main.tsx",
+      "worksWith": "Funciona com"
+    },
+    "previewLabel": "Pré-visualização ao vivo feita com componentes SurfaceOne: um cartão de receita com um minigráfico, membros da equipe com suas funções, interruptores de notificações e um chat de IA."
+  },
+  "components": {
+    "title": "Componentes",
+    "description": "Todos os componentes do SurfaceOne, agrupados por função: layout, elementos, formulários, dados, navegação, sobreposições, blocos de página, chat com IA, editor, mídia e fluxo.",
+    "lead": "Cada componente tem seu próprio entry point, então um app só inclui no bundle o que importa.",
+    "filterLabel": "Filtrar componentes",
+    "filterPlaceholder": "Filtrar por nome…",
+    "filterClear": "Limpar o filtro",
+    "noResults": "Nenhum componente corresponde a “{query}”.",
+    "count": "{count} componentes",
+    "categories": {
+      "layout": {
+        "name": "Layout",
+        "description": "Estruture uma tela: barras laterais, cards e divisores."
+      },
+      "element": {
+        "name": "Elemento",
+        "description": "Os blocos básicos: botões, badges, alertas e indicadores."
+      },
+      "form": {
+        "name": "Formulário",
+        "description": "Campos, seletores, interruptores, sliders e controles de escolha."
+      },
+      "data": {
+        "name": "Dados",
+        "description": "Exiba registros: tabelas, itens, listas e estados vazios."
+      },
+      "navigation": {
+        "name": "Navegação",
+        "description": "Percorra hierarquias."
+      },
+      "overlay": {
+        "name": "Sobreposição",
+        "description": "Diálogos, painéis, menus, tooltips e toasts."
+      },
+      "page": {
+        "name": "Página",
+        "description": "Cabeçalhos e ações de uma rota."
+      },
+      "chat": {
+        "name": "Chat com IA",
+        "description": "Threads, mensagens, balões e marcadores de status para assistentes."
+      },
+      "editor": {
+        "name": "Editor",
+        "description": "Renderize e escreva markdown."
+      },
+      "media": {
+        "name": "Mídia",
+        "description": "Gravação, reprodução, transcrições e linhas do tempo."
+      },
+      "flow": {
+        "name": "Fluxo",
+        "description": "Desenhe diagramas e fluxos de trabalho: uma tela de nós com conexões, controles, um minimapa e uma barra de ferramentas acoplável."
+      }
+    },
+    "page": {
+      "import": "Importação",
+      "usage": "Uso",
+      "api": "Referência da API",
+      "selector": "Seletor",
+      "exportAs": "Exportado como",
+      "inputs": "Inputs",
+      "outputs": "Outputs",
+      "name": "Nome",
+      "type": "Tipo",
+      "default": "Padrão",
+      "required": "obrigatório",
+      "twoWay": "bidirecional",
+      "noInputs": "Nenhum input.",
+      "openInStorybook": "Abrir no Storybook",
+      "viewSource": "Ver código-fonte",
+      "previous": "Anterior",
+      "next": "Próximo",
+      "preview": "Pré-visualização",
+      "code": "Código",
+      "framework": "Framework",
+      "vueMissing": "Ainda não há componente Vue.",
+      "vueReadme": "Veja o que o pacote Vue inclui",
+      "nuxtNote": "No Nuxt, adicione `{'@'}surface-one/vue/nuxt` a `modules` em `nuxt.config.ts`: ele importa automaticamente todos os componentes `Sone*`, então o import acima é opcional.",
+      "reactMissing": "Ainda não há componente React.",
+      "reactReadme": "Veja o que o pacote React inclui",
+      "availability": "Disponível em",
+      "available": "disponível",
+      "unavailable": "ainda não disponível",
+      "nativeAvailable": "Está disponível em React Native.",
+      "nativeMissing": "Ainda não está disponível em React Native.",
+      "nextNote": "No Next.js, use os componentes direto nos server components: os que guardam estado estão marcados com `\"use client\"` no pacote.",
+      "kind": {
+        "component": "Componente",
+        "directive": "Diretiva",
+        "pipe": "Pipe"
+      }
+    }
+  },
+  "guide": {
+    "title": "Guia",
+    "description": "Aprenda a instalar, personalizar o tema e usar o SurfaceOne em um app Angular."
+  },
+  "theme": {
+    "title": "Tema",
+    "description": "Design tokens, skins, modos de cor e cores de destaque do SurfaceOne — ao vivo.",
+    "lead": "Todos os valores desta página são lidos dos tokens ativos. Altere os controles e o site inteiro acompanha.",
+    "controls": "Controles do tema",
+    "skin": "Skin",
+    "mode": "Modo",
+    "accent": "Destaque",
+    "accentDefault": "Padrão da skin",
+    "skins": {
+      "studio": "Studio",
+      "paper": "Paper",
+      "minimalist": "Minimalist",
+      "neumorphism": "Neumorphism",
+      "surface": "Surface",
+      "linen": "Linen"
+    },
+    "accents": {
+      "blue": "Azul",
+      "teal": "Verde-azulado",
+      "green": "Verde",
+      "orange": "Laranja",
+      "pink": "Rosa"
+    },
+    "sections": {
+      "colors": "Papéis de cor",
+      "colorsLead": "Cores semânticas. Os componentes usam esses nomes, nunca um tom da paleta.",
+      "chart": "Cores de gráficos",
+      "chartLead": "Oito cores categóricas para séries, faixas e tipos de nó, uma escala sequencial de cinco passos e o par positivo / negativo. Cada uma mantém pelo menos 3:1 sobre as superfícies de cartão e de página em cada skin e modo.",
+      "palette": "Paletas de destaque",
+      "typography": "Tipografia",
+      "typographyLead": "A escala tipográfica compartilhada por todas as skins.",
+      "radius": "Raio",
+      "spacing": "Espaçamento",
+      "shadows": "Sombras",
+      "tokens": "Todos os tokens",
+      "tokensLead": "Os arquivos de tokens de {'@'}surface-one/tokens e as propriedades personalizadas que cada um declara."
+    },
+    "sample": "Um pequeno jabuti xereta viu dez cegonhas felizes — Zażółć gęślą jaźń",
+    "reset": "Redefinir"
+  },
+  "templates": {
+    "title": "Templates",
+    "description": "Telas prontas compostas com componentes do SurfaceOne: dashboard, chat com IA, configurações, notas de reunião, login e cadastro, um formulário com validação, mensagens, um espaço de trabalho com duas barras laterais, um editor de markdown, mídia, finanças, um CRM, uma loja online, um quadro de sprint, um editor de fluxos de trabalho, uma documentação, um changelog e uma landing page.",
+    "lead": "Telas completas construídas apenas com o pacote. Copie-as como ponto de partida.",
+    "view": "Ver template",
+    "back": "Todos os templates",
+    "vueMissing": "Este template ainda não tem versão para Vue.",
+    "reactMissing": "Este template ainda não tem versão para React.",
+    "viewport": "Tamanho da tela",
+    "devices": {
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "phone": "Celular"
+    },
+    "items": {
+      "dashboard": {
+        "title": "Dashboard",
+        "description": "Um shell de app com barra lateral, cabeçalho de página, cards de estatísticas e uma tabela de dados."
+      },
+      "chat": {
+        "title": "Chat com IA",
+        "description": "Uma thread de assistente com mensagens, marcadores, sugestões e um compositor."
+      },
+      "settings": {
+        "title": "Configurações",
+        "description": "Preferências agrupadas com campos, interruptores, cards de escolha e um segredo."
+      },
+      "notes": {
+        "title": "Notas de reunião",
+        "description": "Uma gravação com player de áudio, transcrição e notas renderizadas."
+      },
+      "login": {
+        "title": "Login",
+        "description": "Um cartão de login com botões do Google, Apple e GitHub, formulário de e-mail e senha, validação e opção de manter conectado."
+      },
+      "signup": {
+        "title": "Cadastro",
+        "description": "Um cadastro em tela dividida com SSO, medidor de força da senha, regras em tempo real e termos."
+      },
+      "form": {
+        "title": "Validação de formulário",
+        "description": "Um formulário longo em seções com validação reativa, regras entre campos e um resumo de erros com links para cada campo."
+      },
+      "messages": {
+        "title": "Mensagens",
+        "description": "Uma caixa de mensagens diretas com lista de conversas pesquisável, balões, indicador de digitação e compositor."
+      },
+      "workspace": {
+        "title": "Duas barras laterais",
+        "description": "Um espaço de tarefas com uma barra de navegação recolhível à esquerda e uma barra de detalhes à direita."
+      },
+      "editor": {
+        "title": "Editor de markdown",
+        "description": "Um editor de documentos com lista de arquivos, barra de formatação, modos de escrita, dividido e pré-visualização, e salvamento automático."
+      },
+      "media": {
+        "title": "Mídia",
+        "description": "Um estúdio de gravação com controle de gravação, biblioteca de gravações, player de áudio, linha do tempo de capítulos e transcrição ao vivo."
+      },
+      "finances": {
+        "title": "Finanças",
+        "description": "Um panorama financeiro com seletor de período, números-chave, gráfico de fluxo de caixa, gastos por categoria, orçamentos, contas e tabela de transações."
+      },
+      "crm": {
+        "title": "CRM",
+        "description": "Um CRM de vendas com quadro do funil de negócios, visualização em lista, estatísticas do funil e painel de detalhes com registro de atividades."
+      },
+      "ecommerce": {
+        "title": "E-commerce",
+        "description": "Uma loja online com filtros por categoria, uma grade de produtos com avaliações e lista de desejos, uma visualização rápida do produto e um carrinho com quantidades, cupom de desconto e resumo do pedido."
+      },
+      "board": {
+        "title": "Quadro",
+        "description": "Um quadro de sprint no estilo do Jira com raias, cartões de tarefas com tipo, prioridade, story points e responsável, filtros rápidos, arrastar e soltar e um painel de detalhes."
+      },
+      "workflow": {
+        "title": "Fluxo de trabalho",
+        "description": "Um editor de automações: uma tela de nós com gatilhos, condições e ações, uma barra de desenho que pode ficar em qualquer borda, um minimapa, um inspetor e uma execução de teste."
+      },
+      "documentation": {
+        "title": "Documentação",
+        "description": "Uma página de documentação com navegação agrupada e busca, texto legível com um exemplo de código, um aviso em destaque e uma lista de passos, links anterior / próximo e um sumário “Nesta página” que acompanha a rolagem."
+      },
+      "changelog": {
+        "title": "Changelog",
+        "description": "As notas de versão de um produto numa única linha do tempo: versão e data ao lado de cada lançamento, um breve resumo e listas Adicionado / Melhorado / Corrigido, um filtro por tipo, um botão de inscrição e uma lista fixa de versões à esquerda para saltar diretamente para qualquer lançamento."
+      },
+      "landing": {
+        "title": "Landing page",
+        "description": "Uma landing page de produto feita com os blocos de página: um cabeçalho com menu móvel, um hero com um cartão de pré-visualização, uma secção de funcionalidades, planos de preços e um rodapé com colunas de links."
+      }
+    }
+  },
+  "changelog": {
+    "title": "Registro de alterações",
+    "description": "Cada versão do SurfaceOne, da mais recente para a mais antiga: novos componentes, correções e mudanças incompatíveis, com a data de cada versão.",
+    "eyebrow": "Changelog",
+    "heading": "Novidades do SurfaceOne",
+    "lead": "Cada versão do design system, da mais recente para a mais antiga. Os tokens, os componentes Angular, o servidor MCP e as skills compartilham uma única versão.",
+    "npm": "Instalar pelo npm",
+    "github": "Todas as versões no GitHub",
+    "latest": "Mais recente",
+    "englishNote": "As notas de versão são publicadas em inglês.",
+    "versions": "Versões",
+    "show": "Mostrar alterações",
+    "all": "Todas",
+    "features": "Novidades",
+    "fixes": "Correções",
+    "docs": "Documentação",
+    "breaking": "Alterações incompatíveis",
+    "empty": "Nenhuma versão com este tipo de alteração."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "A página que você está procurando não existe.",
+    "back": "Voltar ao início"
+  },
+  "ui": {
+    "copy": "Copiar",
+    "showAll": "Mostrar todo o código",
+    "showLess": "Mostrar menos",
+    "framework": "Framework",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar componentes e guias…",
+    "noMatches": "Nenhum resultado.",
+    "reset": "Redefinir a prévia",
+    "expand": "Ampliar a prévia",
+    "close": "Fechar",
+    "installation": "Instalação",
+    "apiFilter": "Filtrar a API…",
+    "apiEmpty": "Nenhuma parte da API corresponde a “{query}”.",
+    "apiVue": "As props do Vue têm os mesmos nomes dos inputs do Angular abaixo. Inputs bidirecionais são `v-model`.",
+    "apiNative": "Estas partes aceitam as mesmas props das equivalentes em React, quando fazem sentido em um celular.",
+    "missing": "{name} ainda não tem versão para {framework}.",
+    "samePreview": "A prévia usa a versão Vue. {framework} gera a mesma marcação e os mesmos estilos.",
+    "heroOne": "Um sistema.",
+    "heroTwo": "Quatro frameworks.",
+    "heroLead": "Um design system de código aberto com {count} famílias de componentes acessíveis para Angular, Vue, React e React Native.",
+    "liveLead": "Escolha um skin para mudar o estilo do site inteiro.",
+    "startTitle": "Comece no seu framework",
+    "startBody": "Sua escolha vale para todas as páginas: instalação, código e API.",
+    "backToTop": "Voltar ao topo",
+    "previewNote": "Prévia de {name}"
+  }
+}
