@@ -62,8 +62,7 @@ export function SoneAccordion<E extends ElementType = "div">({
   ...rest
 }: PolymorphicProps<E, SoneAccordionOwnProps>): ReactElement {
   const accordion = usePrimitive(accordionPrimitive, {
-    value,
-    defaultValue,
+    ...(value === undefined ? { defaultValue } : { value }),
     onValueChange: (next) => onValueChange?.(next),
     type,
     collapsible,

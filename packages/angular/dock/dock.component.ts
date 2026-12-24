@@ -7,15 +7,19 @@ import {
   forwardRef,
   inject,
   input,
-  signal,
 } from "@angular/core";
-import { rovingFocusTarget } from "@surface-one/angular/core";
+import {
+  usePart,
+  usePrimitive,
+  type PrimitiveHandle,
+} from "@ui-sdk/angular/primitive";
 import {
   SONE_TOOLTIP_SIDE,
   type TooltipSide,
 } from "@surface-one/angular/tooltip";
 
 import { SoneDockItemDirective } from "./dock-item.directive";
+import { dockPrimitive, type DockPrimitive } from "./dock.primitive";
 import {
   SONE_DOCK,
   type DockAlign,
@@ -45,16 +49,13 @@ const TOOLTIP_SIDE: Record<DockPosition, TooltipSide> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: "<ng-content />",
   host: {
-    "data-slot": "dock",
-    role: "toolbar",
     "[attr.aria-label]": "ariaLabel()",
     "[attr.aria-orientation]": "orientation()",
+    "[attr.data-orientation]": "orientation()",
     "[attr.data-position]": "position()",
     "[attr.data-align]": "align()",
-    "[attr.data-orientation]": "orientation()",
     "[attr.data-size]": "size()",
     "[attr.data-floating]": "floating() ? '' : null",
-    "(keydown)": "onKeydown($event)",
   },
   providers: [
     {
@@ -90,40 +91,23 @@ export class SoneDockComponent implements SoneDockContext {
       : "horizontal",
   );
 
+  /** @internal The UI SDK instance the tools render from. */
+  readonly handle: PrimitiveHandle<DockPrimitive> = usePrimitive(
+    dockPrimitive,
+    () => ({ orientation: this.orientation() }),
+  );
+
   private readonly items = contentChildren(SoneDockItemDirective, {
     descendants: true,
   });
-  private readonly current = signal<SoneDockItemDirective | null>(null);
 
-  /** The last focused tool, else the active one, else the first. */
-  readonly tabStop = computed<SoneDockItemDirective | null>(() => {
-    const enabled = this.items().filter((i) => !i.disabled());
-    const current = this.current();
-    if (current && enabled.includes(current)) return current;
-    return enabled.find((i) => i.active()) ?? enabled[0] ?? null;
+  /** @internal The Tab stop in server HTML: the active tool, else the first enabled one. */
+  readonly first = computed<unknown>(() => {
+    const enabled = this.items().filter((item) => !item.disabled());
+    return enabled.find((item) => item.active()) ?? enabled[0];
   });
 
-  focused(item: unknown): void {
-    if (item instanceof SoneDockItemDirective) this.current.set(item);
-  }
-
-  protected onKeydown(e: KeyboardEvent): void {
-    const vertical = this.orientation() === "vertical";
-    const rtl =
-      !vertical &&
-      (e.currentTarget as HTMLElement).closest("[dir]")?.getAttribute("dir") ===
-        "rtl";
-    const enabled = this.items().filter((i) => !i.disabled());
-    const at = enabled.findIndex(
-      (i) => i.el.nativeElement === (e.target as Element),
-    );
-    const item = rovingFocusTarget(e, enabled, at, {
-      orientation: vertical ? "vertical" : "horizontal",
-      rtl,
-      paging: false,
-    });
-    if (!item) return;
-    this.current.set(item);
-    item.el.nativeElement.focus();
+  constructor() {
+    usePart(this.handle, "root");
   }
 }

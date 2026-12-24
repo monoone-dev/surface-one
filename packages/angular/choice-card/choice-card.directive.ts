@@ -10,74 +10,59 @@ import {
   inject,
   input,
 } from "@angular/core";
-import { rovingFocusTarget } from "@surface-one/angular/core";
+import {
+  usePart,
+  usePrimitive,
+  type PrimitiveHandle,
+} from "@ui-sdk/angular/primitive";
+import { soneId } from "@surface-one/angular/core";
 
-@Directive({
-  selector: "[soneChoiceGroup]",
-  host: {
-    role: "radiogroup",
-    "data-slot": "choice-group",
-    "[attr.aria-orientation]": "orientation()",
-    "(keydown)": "onKeydown($event)",
-  },
-})
+import { choicePrimitive, type ChoicePrimitive } from "./choice-card.primitive";
+
+@Directive({ selector: "[soneChoiceGroup]" })
 export class SoneChoiceGroupDirective {
   readonly orientation = input<"vertical" | "horizontal" | null>(null);
+
+  /** @internal The UI SDK instance the cards render from. */
+  readonly handle: PrimitiveHandle<ChoicePrimitive> = usePrimitive(
+    choicePrimitive,
+    () => ({ orientation: this.orientation() }),
+  );
 
   private readonly cards = contentChildren(
     forwardRef(() => SoneChoiceCardDirective),
     { descendants: true },
   );
 
-  // The checked card, else the first ENABLED one — a disabled first card would
-  // leave the group with no reachable Tab stop.
-  readonly tabStop = computed<SoneChoiceCardDirective | undefined>(() => {
+  /** @internal The Tab stop in server HTML: the checked card, else the first enabled one. */
+  readonly first = computed<SoneChoiceCardDirective | undefined>(() => {
     const cards = this.cards();
     return (
-      cards.find((c) => c.selected()) ??
-      cards.find((c) => !c.isDisabled()) ??
+      cards.find((card) => card.selected()) ??
+      cards.find((card) => !card.isDisabled()) ??
       cards[0]
     );
   });
 
-  protected onKeydown(event: KeyboardEvent): void {
-    const cards = this.cards().filter((c) => !c.isDisabled());
-    const current = cards.findIndex((c) =>
-      c.host.contains(event.target as Node),
-    );
-    const target = rovingFocusTarget(event, cards, current, {
-      orientation: "both",
-    });
-    if (!target) return;
-    target.host.focus();
-    if (!target.selected()) target.host.click();
+  constructor() {
+    usePart(this.handle, "group");
   }
 }
 
 @Directive({
   selector: "[soneChoiceCard]",
-  host: {
-    class: "choice-card",
-    "data-slot": "choice-card",
-    "[attr.role]": "role",
-    "[attr.data-state]": "selected() ? 'checked' : 'unchecked'",
-    "[attr.data-orientation]": "orientation()",
-    "[attr.data-with-indicator]": "indicator() ? '' : null",
-    "[attr.aria-checked]": "isRadio ? selected() : null",
-    "[attr.aria-pressed]": "isRadio ? null : selected()",
-    "[attr.tabindex]": "tabIndex()",
-  },
+  host: { class: "choice-card" },
 })
 export class SoneChoiceCardDirective {
   private readonly group = inject(SoneChoiceGroupDirective, { optional: true });
-  private readonly staticRole = inject(new HostAttributeToken("role"), {
-    optional: true,
-  });
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** A radio in a group; outside one only if its owner says `role="radio"`. */
+  private readonly radio =
+    !!this.group ||
+    inject(new HostAttributeToken("role"), { optional: true }) === "radio";
 
-  protected readonly role = this.group ? "radio" : this.staticRole;
-  protected readonly isRadio = this.role === "radio";
-
+  // No input named `disabled` on purpose: owners bind the native `[disabled]` (or a
+  // disabled `<fieldset>` wraps the set), and an `input()` would swallow that binding.
   readonly selected = input(false, { transform: booleanAttribute });
   readonly orientation = input<"vertical" | "horizontal">("vertical");
 
@@ -85,14 +70,21 @@ export class SoneChoiceCardDirective {
     forwardRef(() => SoneChoiceCardIndicatorDirective),
   );
 
-  protected readonly tabIndex = computed(() => {
-    if (!this.group) return null;
-    return this.group.tabStop() === this ? 0 : -1;
-  });
+  constructor() {
+    const uid = soneId("sone-choice-card");
+    const handle =
+      this.group?.handle ??
+      usePrimitive(choicePrimitive, () => ({ standalone: true }));
+    usePart(handle, "card", () => ({
+      value: uid,
+      selected: this.selected(),
+      orientation: this.orientation(),
+      indicator: !!this.indicator(),
+      radio: this.radio,
+      first: this.group?.first() === this,
+    }));
+  }
 
-  // Read from the DOM at event time on purpose: owners bind the native `[disabled]`
-  // (or a disabled `<fieldset>` wraps the set); an `input()` named `disabled` here
-  // would swallow that binding.
   isDisabled(): boolean {
     return (
       this.host.matches(":disabled") ||

@@ -1,10 +1,16 @@
 import { createElement, type ElementType } from "react";
-import type { PartProps } from "@ui-sdk/react/primitive";
+import type { usePart, PartProps } from "@ui-sdk/react/primitive";
+import type { Primitive } from "@ui-sdk/core";
 
 type Props = Record<string, unknown>;
 
 /** Attributes the owner of a part may replace (`role="group"` on a region, a `data-slot`). */
 const OWNED = /^(role$|data-|aria-)/;
+
+/** Whose part it is: the nearest instance of a primitive, or the one of `usePrimitive`. */
+export type PartOwner<P extends Primitive> = Parameters<
+  typeof usePart<P, never>
+>[0];
 
 /**
  * The element props of a UI SDK part (`usePart`) rendered as `tag` — an element or a
@@ -23,8 +29,17 @@ export function renderPart(
   );
   return {
     ...(props as Props),
-    // `className` last, where every other part prints it.
-    render: (part) =>
-      createElement(tag, { ...(part as Props), ...owned, className }),
+    // The part's attributes first, then the owner's, `className` last: the order every
+    // other part prints them in.
+    render: (part) => {
+      const all = Object.entries(part as Props);
+      const own = all.filter(([name]) => name in props);
+      const derived = all.filter(([name]) => !(name in props));
+      return createElement(tag, {
+        ...Object.fromEntries([...derived, ...own]),
+        ...owned,
+        className,
+      });
+    },
   };
 }

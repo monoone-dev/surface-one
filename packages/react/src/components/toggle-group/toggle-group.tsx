@@ -3,22 +3,22 @@
 import {
   createContext,
   createElement,
-  useCallback,
   useContext,
+  useId,
   useMemo,
-  useState,
   type CSSProperties,
   type ElementType,
-  type FocusEvent,
-  type KeyboardEvent,
-  type MouseEvent,
   type ReactElement,
 } from "react";
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 
-import { moveGroupFocus } from "@surface-one/core";
-import { useControllable } from "@surface-one/core/react/controllable";
+import {
+  tabsPrimitive,
+  toggleGroupPrimitive,
+} from "@surface-one/core/toggle-group-primitive";
 
 import { cx, flag, type PolymorphicProps } from "../../utils/part";
+import { renderPart, type PartOwner } from "../../utils/ui-sdk";
 
 export type ToggleVariant = "default" | "outline" | "dashed";
 export type ToggleSize = "sm" | "default" | "lg";
@@ -29,25 +29,16 @@ export type ToggleGroupType = "single" | "multiple";
 /** The group's value: the pressed item's value (`single`) or the pressed values (`multiple`). */
 export type ToggleGroupValue = string | readonly string[] | null;
 
-const toList = (v: ToggleGroupValue | undefined): readonly string[] =>
-  v == null ? [] : typeof v === "string" ? [v] : v;
-
-type KeyHandler = ((e: KeyboardEvent<HTMLElement>) => void) | undefined;
-type ClickHandler = ((e: MouseEvent<HTMLElement>) => void) | undefined;
-type FocusHandler = ((e: FocusEvent<HTMLElement>) => void) | undefined;
-
-interface ToggleGroupContextValue {
+/** What the items take from their group, next to its UI SDK instance. */
+interface ToggleGroupLook {
   readonly variant: ToggleVariant;
   readonly size: ToggleSize;
-  readonly type: ToggleGroupType | null;
-  readonly disabled: boolean;
-  readonly tabStop: string | null;
-  readonly isOn: (value: string) => boolean;
-  readonly toggle: (value: string) => void;
-  readonly focused: (value: string) => void;
 }
 
-const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(null);
+const ToggleGroupContext = createContext<ToggleGroupLook | null>(null);
+const TabsListContext = createContext(false);
+const NO_OPTIONS = {};
+const STANDALONE = { standalone: true };
 
 export interface SoneToggleGroupOwnProps {
   readonly variant?: ToggleVariant;
@@ -81,78 +72,43 @@ export function SoneToggleGroup<E extends ElementType = "div">({
   orientation = "horizontal",
   stretch = false,
   type = null,
-  value: valueProp,
+  value,
   defaultValue = null,
   onValueChange,
   disabled = false,
   className,
   style,
-  onKeyDown,
-  children,
   ...rest
 }: PolymorphicProps<E, SoneToggleGroupOwnProps>): ReactElement {
-  const [value, setValue] = useControllable<ToggleGroupValue>(
-    valueProp,
-    defaultValue,
-    onValueChange,
+  const group = usePrimitive(toggleGroupPrimitive, {
+    ...(value === undefined ? { defaultValue } : { value }),
+    onValueChange: (next) => onValueChange?.(next),
+    type,
+    orientation,
+    disabled,
+  });
+  const look = useMemo<ToggleGroupLook>(
+    () => ({ variant, size }),
+    [variant, size],
   );
-  const [focusedValue, setFocusedValue] = useState<string | null>(null);
-  const isOn = useCallback((v: string) => toList(value).includes(v), [value]);
-  const toggle = useCallback(
-    (v: string) => {
-      if (disabled) return;
-      const list = toList(value);
-      const on = list.includes(v);
-      if (type === "multiple")
-        setValue(on ? list.filter((x) => x !== v) : [...list, v]);
-      else setValue(on ? null : v);
-    },
-    [disabled, type, value, setValue],
-  );
-  const tabStop = type ? (focusedValue ?? toList(value)[0] ?? null) : null;
-  const context = useMemo<ToggleGroupContextValue>(
-    () => ({
-      variant,
-      size,
-      type,
-      disabled,
-      tabStop,
-      isOn,
-      toggle,
-      focused: setFocusedValue,
-    }),
-    [variant, size, type, disabled, tabStop, isOn, toggle],
-  );
-  const role = (rest as { role?: string }).role ?? (type ? "group" : undefined);
   return (
-    <ToggleGroupContext.Provider value={context}>
-      {createElement(
-        as ?? "div",
-        {
-          "data-slot": "toggle-group",
+    <ToggleGroupContext.Provider value={look}>
+      {usePart(
+        group,
+        "root",
+        {},
+        renderPart(as ?? "div", cx("toggle-group", className), {
           "data-variant": variant,
           "data-size": size,
           "data-spacing": spacing,
-          "data-orientation": orientation,
           "data-stretch": flag(stretch),
-          role,
+          role: type ? "group" : undefined,
           ...rest,
-          className: cx("toggle-group", className),
           style: {
             "--toggle-group-spacing": spacing,
             ...(style as CSSProperties | undefined),
           } as CSSProperties,
-          onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-            moveGroupFocus(
-              e.currentTarget,
-              "toggle-group-item",
-              orientation === "vertical",
-              e,
-            );
-            (onKeyDown as KeyHandler)?.(e);
-          },
-        },
-        children,
+        }),
       )}
     </ToggleGroupContext.Provider>
   );
@@ -165,44 +121,64 @@ export interface SoneToggleGroupItemOwnProps {
   readonly disabled?: boolean;
 }
 
-/**
- * `[soneToggleGroupItem]` — takes its variant and size from the group, and its pressed
- * state too when it has a `value` in a group with `type`.
- */
-export function SoneToggleGroupItem<E extends ElementType = "button">({
+type ToggleGroupItemProps = PolymorphicProps<
+  ElementType,
+  SoneToggleGroupItemOwnProps
+>;
+
+function ToggleGroupItemPart({
+  owner,
   as,
   pressed = false,
   value,
   disabled = false,
   className,
-  onClick,
-  onFocus,
   ...rest
-}: PolymorphicProps<E, SoneToggleGroupItemOwnProps>): ReactElement {
+}: ToggleGroupItemProps & {
+  readonly owner: PartOwner<typeof toggleGroupPrimitive>;
+}): ReactElement | null {
   const group = useContext(ToggleGroupContext);
-  const grouped = !!group?.type && value !== undefined;
-  const on = grouped ? group!.isOn(value!) : pressed;
-  const isDisabled = disabled || !!group?.disabled;
-  const stop = group?.tabStop ?? null;
-  return createElement(as ?? "button", {
-    "data-slot": "toggle-group-item",
-    "data-variant": group?.variant ?? "default",
-    "data-size": group?.size ?? "default",
-    "data-state": on ? "on" : "off",
-    "aria-pressed": String(on),
-    disabled: isDisabled || undefined,
-    tabIndex: stop === null ? undefined : value === stop ? 0 : -1,
-    ...rest,
-    onClick: (e: MouseEvent<HTMLElement>) => {
-      (onClick as ClickHandler)?.(e);
-      if (grouped && !isDisabled && !e.defaultPrevented) group!.toggle(value!);
-    },
-    onFocus: (e: FocusEvent<HTMLElement>) => {
-      (onFocus as FocusHandler)?.(e);
-      if (value !== undefined) group?.focused(value);
-    },
-    className: cx("toggle", className),
-  });
+  const uid = useId();
+  const item = useMemo(
+    () => ({
+      value: value ?? uid,
+      unnamed: value === undefined,
+      pressed,
+      disabled,
+    }),
+    [value, uid, pressed, disabled],
+  );
+  return usePart(
+    owner,
+    "item",
+    item,
+    renderPart(as ?? "button", cx("toggle", className), {
+      "data-variant": group?.variant ?? "default",
+      "data-size": group?.size ?? "default",
+      ...rest,
+    }),
+  );
+}
+
+/** Outside a group the item is one of its own: no `type`, so `pressed` decides. */
+function LoneToggleGroupItem(props: ToggleGroupItemProps): ReactElement {
+  const own = usePrimitive(toggleGroupPrimitive, NO_OPTIONS);
+  return <ToggleGroupItemPart owner={own} {...props} />;
+}
+
+/**
+ * `[soneToggleGroupItem]` — takes its variant and size from the group, and its pressed
+ * state too when it has a `value` in a group with `type`.
+ */
+export function SoneToggleGroupItem<E extends ElementType = "button">(
+  props: PolymorphicProps<E, SoneToggleGroupItemOwnProps>,
+): ReactElement {
+  const item = props as ToggleGroupItemProps;
+  return useContext(ToggleGroupContext) ? (
+    <ToggleGroupItemPart owner={toggleGroupPrimitive} {...item} />
+  ) : (
+    <LoneToggleGroupItem {...item} />
+  );
 }
 
 export interface SoneToggleOwnProps {
@@ -248,29 +224,26 @@ export function SoneTabsList<E extends ElementType = "div">({
   orientation = "horizontal",
   stretch = false,
   className,
-  onKeyDown,
   ...rest
 }: PolymorphicProps<E, SoneTabsListOwnProps>): ReactElement {
   const isTablist = (rest as { role?: string }).role === "tablist";
-  return createElement(as ?? "div", {
-    "data-slot": "tabs-list",
-    "data-variant": variant,
-    "data-orientation": orientation,
-    "data-stretch": flag(stretch),
-    "aria-orientation":
-      isTablist && orientation === "vertical" ? "vertical" : undefined,
-    ...rest,
-    className: cx("tabs-list", className),
-    onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-      moveGroupFocus(
-        e.currentTarget,
-        "tabs-trigger",
-        orientation === "vertical",
-        e,
-      );
-      (onKeyDown as KeyHandler)?.(e);
-    },
-  });
+  const list = usePrimitive(tabsPrimitive, { orientation });
+  return (
+    <TabsListContext.Provider value={true}>
+      {usePart(
+        list,
+        "list",
+        {},
+        renderPart(as ?? "div", cx("tabs-list", className), {
+          "data-variant": variant,
+          "data-stretch": flag(stretch),
+          "aria-orientation":
+            isTablist && orientation === "vertical" ? "vertical" : undefined,
+          ...rest,
+        }),
+      )}
+    </TabsListContext.Provider>
+  );
 }
 
 export interface SoneTabsTriggerOwnProps {
@@ -279,23 +252,44 @@ export interface SoneTabsTriggerOwnProps {
   readonly icon?: boolean;
 }
 
-export function SoneTabsTrigger<E extends ElementType = "button">({
+type TabsTriggerProps = PolymorphicProps<ElementType, SoneTabsTriggerOwnProps>;
+
+function TabsTriggerPart({
+  owner,
   as,
   active = false,
   icon = false,
   className,
   ...rest
-}: PolymorphicProps<E, SoneTabsTriggerOwnProps>): ReactElement {
-  const isTab = (rest as { role?: string }).role === "tab";
-  return createElement(as ?? "button", {
-    "data-slot": "tabs-trigger",
-    "data-state": active ? "active" : "inactive",
-    "aria-selected": isTab ? String(active) : undefined,
-    // A tablist is one Tab stop (WAI-ARIA Tabs): the active tab; arrows move between tabs.
-    tabIndex: isTab ? (active ? 0 : -1) : undefined,
-    "aria-pressed": isTab ? undefined : String(active),
-    "data-icon": flag(icon),
-    ...rest,
-    className: cx("tabs-trigger", className),
-  });
+}: TabsTriggerProps & {
+  readonly owner: PartOwner<typeof tabsPrimitive>;
+}): ReactElement | null {
+  const tab = (rest as { role?: string }).role === "tab";
+  const value = useId();
+  const trigger = useMemo(() => ({ value, active, tab }), [value, active, tab]);
+  return usePart(
+    owner,
+    "trigger",
+    trigger,
+    renderPart(as ?? "button", cx("tabs-trigger", className), {
+      "data-icon": flag(icon),
+      ...rest,
+    }),
+  );
+}
+
+function LoneTabsTrigger(props: TabsTriggerProps): ReactElement {
+  const own = usePrimitive(tabsPrimitive, STANDALONE);
+  return <TabsTriggerPart owner={own} {...props} />;
+}
+
+export function SoneTabsTrigger<E extends ElementType = "button">(
+  props: PolymorphicProps<E, SoneTabsTriggerOwnProps>,
+): ReactElement {
+  const trigger = props as TabsTriggerProps;
+  return useContext(TabsListContext) ? (
+    <TabsTriggerPart owner={tabsPrimitive} {...trigger} />
+  ) : (
+    <LoneTabsTrigger {...trigger} />
+  );
 }
