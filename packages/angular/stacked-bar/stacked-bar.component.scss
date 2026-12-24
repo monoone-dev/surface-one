@@ -38,7 +38,7 @@
 .segment.has-gap {
   border-inline-end: calc(var(--space-1) / 2) solid var(--surface-raised);
 }
-:host(:dir(rtl)) .segment {
+:host(#{sone.$rtl}) .segment {
   transform: translateX(calc((100 - var(--_end)) * 1%));
   animation-name: sone-stacked-bar-grow-rtl;
 }
