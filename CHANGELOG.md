@@ -5,6 +5,19 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.37.0](https://github.com/monoone-dev/surface-one/compare/v0.36.0...v0.37.0) (2026-12-24)
+
+
+### Features
+
+* **input-number:** repeat steps while held and open hover cards on keyboard focus only ([92ad5e5](https://github.com/monoone-dev/surface-one/commit/92ad5e54ac3429cf56385f1b5868b398e472fed0))
+* **input-number:** repeat steps while held and open hover cards on keyboard focus only ([fd4835e](https://github.com/monoone-dev/surface-one/commit/fd4835ec607c081fc70b3d28247108c5bdc507cd))
+* **navigation-menu:** join ui sdk's stack of layers, toasters too ([09ec865](https://github.com/monoone-dev/surface-one/commit/09ec8654e07e0f14be1441762da08ed0a17aa0b4))
+* **navigation-menu:** move navigation menu, toaster and tooltip to ui sdk ([8be5c65](https://github.com/monoone-dev/surface-one/commit/8be5c6556d12dc59a5ca76290cf041b40bff0c4e))
+* **react-native:** repeat number field steps while a button is held ([63a2c46](https://github.com/monoone-dev/surface-one/commit/63a2c46cadb36260afce64ed83c15fd7feb9e8ad))
+* **react-native:** repeat number field steps while a button is held ([84d2c04](https://github.com/monoone-dev/surface-one/commit/84d2c04d52e95d2d3264199943e55b82940c0247))
+* **tooltip:** share one tooltip and let escape close it alone ([d68469b](https://github.com/monoone-dev/surface-one/commit/d68469b1333275151505caa42c7cc6ea44b0aaf5))
+
 ## [0.36.0](https://github.com/monoone-dev/surface-one/compare/v0.35.0...v0.36.0) (2026-12-24)
 
 
