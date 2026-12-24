@@ -1,10 +1,10 @@
 import { Directive, afterNextRender, input } from "@angular/core";
 
 import {
-  createTypeaheadBuffer,
-  isTypeaheadKey,
-  listNavigationIndex,
-  typeaheadIndex,
+  createMenuKeys,
+  enabledMenuItems,
+  focusPanelItself,
+  menuClosesOnClick,
 } from "@surface-one/angular/core";
 import {
   SoneOverlayTriggerBase,
@@ -12,10 +12,6 @@ import {
 } from "@surface-one/angular/popover";
 
 import { SoneMenuDirective } from "./menu.directive";
-
-const MENU_ITEM_SELECTOR =
-  "[role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']";
-const KEEP_OPEN_SELECTOR = "[aria-haspopup='menu'], [data-menu-keep-open]";
 
 /**
  * `[soneMenuTrigger]` — a menu button (spartan/ui `brnMenuTrigger`, WAI-ARIA menu
@@ -35,7 +31,10 @@ export class SoneMenuTriggerDirective extends SoneOverlayTriggerBase {
 
   private focusOnOpen: "first" | "last" | null = null;
   private menu: SoneMenuDirective | null = null;
-  private readonly typeahead = createTypeaheadBuffer();
+  private readonly menuKeys = createMenuKeys({
+    items: () => enabledMenuItems(this.positioner),
+    close: (restoreFocus) => this.close(restoreFocus),
+  });
 
   protected override beforeOpen(focus: "first" | "last" | null): void {
     this.focusOnOpen = focus;
@@ -80,80 +79,19 @@ export class SoneMenuTriggerDirective extends SoneOverlayTriggerBase {
       });
       return;
     }
-    const panel = this.panel;
-    if (!panel) return;
-    if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");
-    panel.focus();
+    if (this.panel) focusPanelItself(this.panel);
   }
 
   protected override onPanelKeydown(event: KeyboardEvent): void {
-    const key = event.key;
-    if (key === "Tab") {
-      // APG menu: Tab closes the menu. An enclosing dialog may already have moved
-      // focus on (default prevented); otherwise focusing the trigger lets the
-      // browser's own Tab move on from it.
-      this.close(!event.defaultPrevented);
-      return;
-    }
-    if (key === "Escape") {
-      super.onPanelKeydown(event);
-      return;
-    }
-    const items = this.items();
-    const active = this.doc.activeElement as HTMLElement | null;
-    const current = items.findIndex((item) => item === active);
-    const next = listNavigationIndex(key, current, items.length);
-    if (next !== null) {
-      event.preventDefault();
-      items[next]?.focus();
-      return;
-    }
-    if ((key === "Enter" || key === " ") && active && current >= 0) {
-      event.preventDefault();
-      active.click();
-      return;
-    }
-    if (isTypeaheadKey(event)) {
-      const labels = items.map((item) => item.textContent ?? "");
-      const index = typeaheadIndex(labels, current, this.typeahead(key));
-      if (index >= 0) {
-        event.preventDefault();
-        items[index]?.focus();
-      }
-    }
+    this.menuKeys(event);
   }
 
   protected override onPanelClick(event: MouseEvent): void {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const item = target.closest<HTMLElement>(MENU_ITEM_SELECTOR);
-    if (
-      !item ||
-      !this.positioner?.contains(item) ||
-      item.matches(KEEP_OPEN_SELECTOR) ||
-      item.getAttribute("aria-disabled") === "true" ||
-      (item instanceof HTMLButtonElement && item.disabled)
-    ) {
-      return;
-    }
-    this.close(true);
+    if (menuClosesOnClick(this.positioner, event.target)) this.close(true);
   }
 
   private focusItem(which: "first" | "last"): void {
-    const items = this.items();
+    const items = enabledMenuItems(this.positioner);
     items[which === "first" ? 0 : items.length - 1]?.focus();
-  }
-
-  private items(): HTMLElement[] {
-    const positioner = this.positioner;
-    if (!positioner) return [];
-    return Array.from(
-      positioner.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR),
-    ).filter(
-      (item) =>
-        item.getAttribute("aria-disabled") !== "true" &&
-        !(item instanceof HTMLButtonElement && item.disabled) &&
-        !item.closest("[hidden]"),
-    );
   }
 }

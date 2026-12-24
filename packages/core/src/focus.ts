@@ -1,43 +1,14 @@
 // Focus handling of the modal overlays (dialog, alert dialog, sheet) — the DOM half of
 // the Angular `SoneOverlayBase`, shared by the Vue `useOverlay` and the React
 // `useOverlay`. Browser-only: call these from handlers and effects, never at import.
-//
-// TABBABLE_SELECTOR, isTabbable and tabbableElements are the ones of
-// packages/angular/core/focus-scope.ts (test/focus.test.ts keeps them identical);
-// that file imports @angular/core, so core cannot re-export it.
+import { tabbableElements } from "../../angular/core/overlay-dom";
+import { bindModalLayer } from "../../angular/core/overlay-layer";
 
-/** What can take focus with Tab (before the `isTabbable` checks). */
-export const TABBABLE_SELECTOR =
-  'a[href], area[href], button, input:not([type="hidden"]), select, textarea, ' +
-  'iframe, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
-
-export function isTabbable(el: HTMLElement): boolean {
-  if (el.tabIndex < 0) return false;
-  if ((el as HTMLButtonElement).disabled) return false;
-  if (el.closest("fieldset:disabled, [inert]")) return false;
-  // `offsetParent` is null for visible `position: fixed` elements, so check rendered boxes instead.
-  return el.getClientRects().length > 0;
-}
-
-/** The Tab stops inside `root` in document order; a named radio group is ONE stop, as the browser treats it. */
-export function tabbableElements(root: ParentNode): HTMLElement[] {
-  const all = Array.from(
-    root.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR),
-  ).filter(isTabbable);
-  const groupStop = new Map<string, HTMLInputElement>();
-  for (const el of all) {
-    if (!(el instanceof HTMLInputElement) || el.type !== "radio" || !el.name)
-      continue;
-    const current = groupStop.get(el.name);
-    if (!current || (el.checked && !current.checked))
-      groupStop.set(el.name, el);
-  }
-  return all.filter(
-    (el) =>
-      !(el instanceof HTMLInputElement && el.type === "radio" && el.name) ||
-      groupStop.get(el.name) === el,
-  );
-}
+export {
+  TABBABLE_SELECTOR,
+  isTabbable,
+  tabbableElements,
+} from "../../angular/core/overlay-dom";
 
 /** Tab / Shift+Tab inside `panel`: the next stop after the focused one, wrapping around. */
 export function cycleFocus(
@@ -151,6 +122,7 @@ export function createModalFocus(options: ModalFocusOptions): ModalFocus {
   const token = {};
   let active = false;
   let ready = false;
+  let leaveLayers: (() => void) | null = null;
   const isTopmost = (): boolean =>
     openOverlays[openOverlays.length - 1] === token;
   const cycle = (backwards: boolean): void =>
@@ -160,7 +132,7 @@ export function createModalFocus(options: ModalFocusOptions): ModalFocus {
   };
 
   // Focus fell out of every element (on `<body>`): the panel's own keydown cannot
-  // hear the key, so the topmost overlay answers here.
+  // hear Tab, so the topmost overlay answers here (Escape comes from `bindModalLayer`).
   const onDocumentKeydown = (event: KeyboardEvent): void => {
     if (!ready || !isTopmost() || event.defaultPrevented) return;
     const current = document.activeElement;
@@ -173,9 +145,6 @@ export function createModalFocus(options: ModalFocusOptions): ModalFocus {
     if (event.key === "Tab") {
       event.preventDefault();
       cycle(event.shiftKey);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      dismissIfAllowed();
     }
   };
 
@@ -203,13 +172,20 @@ export function createModalFocus(options: ModalFocusOptions): ModalFocus {
       return true;
     },
     ready() {
-      if (active) ready = true;
-      return active;
+      if (!active) return false;
+      ready = true;
+      leaveLayers ??= bindModalLayer(
+        options.layer() ?? document.body,
+        dismissIfAllowed,
+      );
+      return true;
     },
     deactivate() {
       if (!active) return false;
       active = false;
       ready = false;
+      leaveLayers?.();
+      leaveLayers = null;
       const i = openOverlays.indexOf(token);
       if (i >= 0) openOverlays.splice(i, 1);
       document.removeEventListener("keydown", onDocumentKeydown);

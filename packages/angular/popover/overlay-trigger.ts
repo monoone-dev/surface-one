@@ -20,9 +20,10 @@ import {
 
 import {
   SONE_FOCUS_SCOPE,
-  computeFloatingPosition,
-  listenForReposition,
-  tabbableElements,
+  createOverlayLayer,
+  focusPopoverPanel,
+  popoverPanelKeyDown,
+  popoverTriggerKeyDown,
   type FloatingAlign,
   type FloatingRect,
   type FloatingSide,
@@ -54,15 +55,13 @@ export interface SoneOverlayContext {
 export type SoneOverlayContent =
   TemplateRef<SoneOverlayContext> | SoneOverlayPanel;
 
-/** Open triggers, oldest first: Escape on `<body>` closes the newest one only. */
-const openTriggers: SoneOverlayTriggerBase[] = [];
-
 /**
  * The open / close / place / dismiss logic shared by `sonePopoverTrigger` and
  * `soneMenuTrigger` (spartan/ui's brnPopoverTrigger / brnMenuTrigger). The panel
  * is rendered into an overlay layer appended to `<body>` (so no ancestor's
  * `overflow`, `transform` or stacking context can clip it), placed next to the
- * trigger with `computeFloatingPosition`, and re-placed on scroll and resize.
+ * trigger, re-placed on scroll and resize, and dismissed through the stack of layers
+ * every overlay shares (`createOverlayLayer`, on UI SDK).
  */
 @Directive({
   host: {
@@ -110,6 +109,16 @@ export abstract class SoneOverlayTriggerBase {
   private placeholder: Comment | null = null;
   private cleanups: (() => void)[] = [];
   private readonly closeFn = (): void => this.close(true);
+  private readonly layer = createOverlayLayer({
+    anchor: () => this.anchorElement(),
+    trigger: () => this.host,
+    anchorRect: () => this.anchorRect(),
+    side: () => this.side(),
+    align: () => this.align(),
+    offset: () => this.offset(),
+    keepOpenOnOutsideClick: () => this.keepOpenOnOutsideClick(),
+    close: (restoreFocus) => this.close(restoreFocus),
+  });
 
   constructor() {
     effect(() => {
@@ -143,7 +152,7 @@ export abstract class SoneOverlayTriggerBase {
 
   /** Re-measures and re-places the open panel (e.g. after its content changed size). */
   reposition(): void {
-    this.place();
+    this.layer.place();
   }
 
   protected onTriggerClick(event: MouseEvent): void {
@@ -157,26 +166,12 @@ export abstract class SoneOverlayTriggerBase {
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
     if (!this.open()) return;
-    if (event.key === "Escape") {
-      // Before an enclosing dialog's own Escape handler: close the innermost layer first.
-      event.preventDefault();
-      event.stopPropagation();
-      this.close(true);
-      return;
-    }
-    if (
-      event.key === "Tab" &&
-      !event.shiftKey &&
-      !this.scope &&
-      this.positioner
-    ) {
-      // The panel sits right after its trigger in the Tab order.
-      const first = tabbableElements(this.positioner)[0];
-      if (first) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
+    popoverTriggerKeyDown(
+      event,
+      this.positioner,
+      (restoreFocus) => this.close(restoreFocus),
+      !this.scope,
+    );
   }
 
   /** Hook: called before a click / key opens the panel. */
@@ -186,24 +181,14 @@ export abstract class SoneOverlayTriggerBase {
   protected abstract focusPanel(): void;
 
   protected onPanelKeydown(event: KeyboardEvent): void {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      this.close(true);
-      return;
-    }
-    if (event.key !== "Tab" || this.scope || !this.positioner) return;
-    // Outside a dialog the panel's Tab stops sit between the trigger and whatever
-    // follows it (inside one, the dialog's focus scope orders them).
-    const stops = tabbableElements(this.positioner);
-    const active = this.doc.activeElement;
-    if (event.shiftKey && active === stops[0]) {
-      event.preventDefault();
-      this.host.focus();
-    } else if (!event.shiftKey && active === stops[stops.length - 1]) {
-      // Focus the trigger and let the browser's own Tab move on from there.
-      this.close(true);
-    }
+    // Inside a dialog, its focus scope orders the panel's Tab stops.
+    popoverPanelKeyDown(
+      event,
+      this.positioner,
+      this.host,
+      (restoreFocus) => this.close(restoreFocus),
+      !this.scope,
+    );
   }
 
   protected onPanelClick(_event: MouseEvent): void {}
@@ -215,7 +200,7 @@ export abstract class SoneOverlayTriggerBase {
       return;
     }
     if (this.attached === content) {
-      this.place();
+      this.layer.place();
       return;
     }
     this.detach(false);
@@ -252,7 +237,6 @@ export abstract class SoneOverlayTriggerBase {
     this.positioner = positioner;
     this.panel = panel;
     this.attached = content;
-    openTriggers.push(this);
 
     if (panel) {
       if (!panel.id) panel.id = soneId("sone-overlay-panel");
@@ -260,37 +244,20 @@ export abstract class SoneOverlayTriggerBase {
     }
     this.onAttach(panel);
 
-    const listen = <K extends keyof HTMLElementEventMap>(
-      target: HTMLElement | Document,
+    const listen = <K extends "keydown" | "click">(
       type: K,
       handler: (event: HTMLElementEventMap[K]) => void,
-      capture = false,
     ): void => {
       const fn = handler as EventListener;
-      target.addEventListener(type, fn, capture);
-      this.cleanups.push(() => target.removeEventListener(type, fn, capture));
+      positioner.addEventListener(type, fn);
+      this.cleanups.push(() => positioner.removeEventListener(type, fn));
     };
     // The scope registers its own key handling, so register it first; a closed panel unregisters.
     if (this.scope)
       this.cleanups.push(this.scope.registerPortal(this.host, positioner));
-    listen(positioner, "keydown", (e) => this.onPanelKeydown(e));
-    listen(positioner, "click", (e) => this.onPanelClick(e));
-    listen(positioner, "focusout", (e) => this.onPanelFocusOut(e));
-    listen(doc, "pointerdown", (e) => this.onDocumentPointerDown(e), true);
-    listen(doc, "keydown", (e) => this.onDocumentKeydown(e));
-    const win = doc.defaultView;
-    if (win) {
-      this.cleanups.push(
-        listenForReposition(
-          win,
-          positioner,
-          () => this.anchorElement(),
-          () => this.place(),
-        ),
-      );
-    }
-
-    this.place();
+    listen("keydown", (e) => this.onPanelKeydown(e));
+    listen("click", (e) => this.onPanelClick(e));
+    this.layer.attach(positioner);
     this.focusPanel();
   }
 
@@ -320,8 +287,7 @@ export abstract class SoneOverlayTriggerBase {
     if (!this.attached) return;
     this.onDetach();
     for (const fn of this.cleanups.splice(0)) fn();
-    const i = openTriggers.indexOf(this);
-    if (i >= 0) openTriggers.splice(i, 1);
+    this.layer.detach();
     const content = this.attached;
     if (this.view) {
       this.view.destroy();
@@ -341,84 +307,6 @@ export abstract class SoneOverlayTriggerBase {
     this.attached = null;
     this._controls.set(null);
     if (restoreFocus) this.host.focus();
-  }
-
-  private place(): void {
-    const positioner = this.positioner;
-    const win = this.doc.defaultView;
-    if (!positioner || !win) return;
-    positioner.style.maxHeight = "";
-    positioner.style.left = "0px";
-    positioner.style.top = "0px";
-    const placed = computeFloatingPosition(
-      this.anchorRect(),
-      { width: positioner.offsetWidth, height: positioner.offsetHeight },
-      {
-        width: this.doc.documentElement.clientWidth || win.innerWidth,
-        height: win.innerHeight,
-      },
-      { side: this.side(), align: this.align(), offset: this.offset() },
-    );
-    positioner.style.left = `${Math.round(placed.x)}px`;
-    positioner.style.top = `${Math.round(placed.y)}px`;
-    positioner.style.maxHeight = `${placed.maxHeight}px`;
-    positioner.setAttribute("data-side", placed.side);
-    positioner.setAttribute("data-align", placed.align);
-    positioner.setAttribute("data-placed", "");
-  }
-
-  /** True when `target` is part of this layer: the trigger, the panel, or an overlay opened above it. */
-  private isInsideLayer(target: Node): boolean {
-    const positioner = this.positioner;
-    if (!positioner) return false;
-    if (
-      this.host.contains(target) ||
-      this.anchorElement().contains(target) ||
-      positioner.contains(target)
-    )
-      return true;
-    // Overlays opened later (a nested popover, a dialog opened from the panel)
-    // are appended to <body> after this one.
-    const body = this.doc.body;
-    let top: Node = target;
-    while (top.parentNode && top.parentNode !== body) top = top.parentNode;
-    return (
-      top.parentNode === body &&
-      !!(
-        positioner.compareDocumentPosition(top) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-      )
-    );
-  }
-
-  private onDocumentPointerDown(event: PointerEvent): void {
-    const target = event.target;
-    if (
-      this.keepOpenOnOutsideClick() ||
-      !(target instanceof Node) ||
-      this.isInsideLayer(target)
-    ) {
-      return;
-    }
-    this.close(false);
-  }
-
-  private onDocumentKeydown(event: KeyboardEvent): void {
-    // Focus fell to <body>: neither the trigger nor the panel can hear the key.
-    if (event.key !== "Escape" || event.defaultPrevented) return;
-    const active = this.doc.activeElement;
-    if (active && active !== this.doc.body) return;
-    if (openTriggers[openTriggers.length - 1] !== this) return;
-    event.preventDefault();
-    this.close(true);
-  }
-
-  private onPanelFocusOut(event: FocusEvent): void {
-    const next = event.relatedTarget;
-    // `null`: focus left the window, or a click on something unfocusable (the
-    // pointerdown handler owns clicks).
-    if (!(next instanceof Node) || this.isInsideLayer(next)) return;
-    this.close(false);
   }
 }
 
@@ -440,15 +328,6 @@ export class SonePopoverTriggerDirective extends SoneOverlayTriggerBase {
   protected readonly haspopup = "dialog";
 
   protected focusPanel(): void {
-    const panel = this.panel;
-    if (!panel) return;
-    const target =
-      panel.querySelector<HTMLElement>("[autofocus], [data-autofocus]") ??
-      tabbableElements(panel)[0] ??
-      panel;
-    if (target === panel && !panel.hasAttribute("tabindex")) {
-      panel.setAttribute("tabindex", "-1");
-    }
-    target.focus();
+    focusPopoverPanel(this.panel);
   }
 }

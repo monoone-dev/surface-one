@@ -18,7 +18,9 @@ import {
   booleanAttribute,
 } from "@angular/core";
 
-import { type SoneFocusScope, tabbableElements } from "./focus-scope";
+import { type SoneFocusScope } from "./focus-scope";
+import { tabbableElements } from "./overlay-dom";
+import { bindModalLayer } from "./overlay-layer";
 
 /**
  * The shared base of `sone-dialog`, `sone-alert-dialog` and `sone-sheet`: the focus
@@ -95,6 +97,8 @@ export abstract class SoneOverlayBase
   private readonly injector = inject(Injector);
   private returnFocus: HTMLElement | null = null;
   private active = false;
+  /** Leaves the stack of layers shared with the popovers and menus. */
+  private leaveLayers: (() => void) | null = null;
 
   /** Panels portaled out of this overlay by triggers inside it (`SONE_FOCUS_SCOPE`). */
   private readonly portals: { anchor: HTMLElement; panel: HTMLElement }[] = [];
@@ -122,6 +126,9 @@ export abstract class SoneOverlayBase
         const panel = this.panel()?.nativeElement;
         if (!this.active || !panel) return;
         this.ready = true;
+        this.leaveLayers = bindModalLayer(this.host, () => {
+          if (this.dismissible()) this.dismissNow();
+        });
         this.panelElement = panel;
         const target = panel.querySelector<HTMLElement>(
           "[autofocus], [data-autofocus]",
@@ -144,6 +151,8 @@ export abstract class SoneOverlayBase
     if (!this.active) return;
     this.active = false;
     this.ready = false;
+    this.leaveLayers?.();
+    this.leaveLayers = null;
     const panelEl = this.panelElement;
     this.panelElement = null;
     const i = openOverlays.indexOf(this);
@@ -309,7 +318,7 @@ export abstract class SoneOverlayBase
   }
 
   // Focus fell out of every element (on `<body>`): the panel's own `(keydown)` cannot
-  // hear the key, so the topmost overlay answers here.
+  // hear Tab, so the topmost overlay answers here (Escape comes from `bindModalLayer`).
   protected onDocumentKeydown(event: KeyboardEvent): void {
     if (!this.ready || !this.isTopmost() || event.defaultPrevented) return;
     const active = this.doc.activeElement;
@@ -322,9 +331,6 @@ export abstract class SoneOverlayBase
     if (event.key === "Tab") {
       event.preventDefault();
       this.cycleFocus(event.shiftKey);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      if (this.dismissible()) this.dismissNow();
     }
   }
 

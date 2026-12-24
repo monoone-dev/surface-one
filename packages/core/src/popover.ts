@@ -2,13 +2,13 @@
 // (packages/angular/popover/overlay-trigger.ts) for the Vue and React SonePopover.
 // Browser-only.
 import type { FloatingAlign, FloatingSide } from "./angular";
-import { tabbableElements } from "./focus";
-import { listenForReposition, type MenuTriggerKeyEvent } from "./menu";
 import {
-  isInsideOverlayLayer,
-  openOverlayTriggers,
+  createOverlayLayer,
+  focusPopoverPanel,
   overlayPanelId,
-  placeOverlay,
+  popoverPanelKeyDown,
+  popoverTriggerKeyDown,
+  type OverlayKeyEvent,
 } from "./overlay";
 
 export interface PopoverTriggerOptions {
@@ -34,7 +34,7 @@ export interface PopoverTrigger {
   /** The trigger's click: opens, or closes an open popover. */
   triggerClick(): void;
   /** While open: Escape closes (focus back on the trigger), Tab moves into the panel. */
-  triggerKeyDown(event: MenuTriggerKeyEvent): void;
+  triggerKeyDown(event: OverlayKeyEvent): void;
   /** The positioner is in the DOM: place it, listen, move focus in. */
   attached(): void;
   /** The positioner is (about to be) removed. Safe to call more than once. */
@@ -55,104 +55,32 @@ export interface PopoverTrigger {
 export function createPopoverTrigger(
   options: PopoverTriggerOptions,
 ): PopoverTrigger {
-  const token = {};
-  const cleanups: (() => void)[] = [];
-  let attachedTo: HTMLElement | null = null;
-
-  const doc = (): Document =>
-    options.trigger()?.ownerDocument ?? globalThis.document;
-
-  const place = (): void => {
-    const positioner = attachedTo;
-    const trigger = options.trigger();
-    if (!positioner || !trigger) return;
-    placeOverlay(positioner, trigger, {
-      side: options.side(),
-      align: options.align(),
-      offset: options.offset(),
-    });
-  };
-
-  const isInsideLayer = (target: Node): boolean =>
-    !!attachedTo && isInsideOverlayLayer(attachedTo, options.trigger(), target);
-
-  const detached = (): void => {
-    if (!attachedTo) return;
-    for (const fn of cleanups.splice(0)) fn();
-    const i = openOverlayTriggers.indexOf(token);
-    if (i >= 0) openOverlayTriggers.splice(i, 1);
-    attachedTo = null;
-  };
+  const layer = createOverlayLayer({
+    anchor: options.trigger,
+    side: options.side,
+    align: options.align,
+    offset: options.offset,
+    keepOpenOnOutsideClick: options.keepOpenOnOutsideClick,
+    close: (restoreFocus) => close(restoreFocus),
+  });
+  const movesFocus = (): boolean => options.moveFocus?.() ?? true;
 
   const close = (restoreFocus = false): void => {
-    const focusWasInside =
-      !!attachedTo && attachedTo.contains(doc().activeElement);
+    const positioner = layer.element();
+    const focusWasInside = !!positioner?.contains(
+      positioner.ownerDocument.activeElement,
+    );
     detached();
     options.setOpen(false);
     if (restoreFocus || focusWasInside) options.trigger()?.focus();
   };
 
-  const onPanelKeydown = (event: KeyboardEvent): void => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-      return;
-    }
-    if (event.key !== "Tab" || !attachedTo) return;
-    // The panel's Tab stops sit between the trigger and whatever follows it.
-    const stops = tabbableElements(attachedTo);
-    const active = doc().activeElement;
-    if (event.shiftKey && active === stops[0]) {
-      event.preventDefault();
-      options.trigger()?.focus();
-    } else if (!event.shiftKey && active === stops[stops.length - 1]) {
-      // Focus the trigger and let the browser's own Tab move on from there.
-      close(true);
-    }
-  };
+  const onPanelKeydown = (event: KeyboardEvent): void =>
+    popoverPanelKeyDown(event, layer.element(), options.trigger(), close);
 
-  const onPanelFocusOut = (event: FocusEvent): void => {
-    const next = event.relatedTarget;
-    // `null`: focus left the window, or a click on something unfocusable (the
-    // pointerdown handler owns clicks).
-    if (!(next instanceof Node) || isInsideLayer(next)) return;
-    close(false);
-  };
-
-  const onDocumentPointerDown = (event: PointerEvent): void => {
-    const target = event.target;
-    if (
-      options.keepOpenOnOutsideClick() ||
-      !(target instanceof Node) ||
-      isInsideLayer(target)
-    ) {
-      return;
-    }
-    close(false);
-  };
-
-  const onDocumentKeydown = (event: KeyboardEvent): void => {
-    // Focus fell to <body>: neither the trigger nor the panel can hear the key.
-    if (event.key !== "Escape" || event.defaultPrevented) return;
-    const active = doc().activeElement;
-    if (active && active !== doc().body) return;
-    if (openOverlayTriggers[openOverlayTriggers.length - 1] !== token) return;
-    event.preventDefault();
-    close(true);
-  };
-
-  const focusPanel = (): void => {
-    const panel = attachedTo?.firstElementChild;
-    if (!(panel instanceof HTMLElement)) return;
-    const target =
-      panel.querySelector<HTMLElement>("[autofocus], [data-autofocus]") ??
-      tabbableElements(panel)[0] ??
-      panel;
-    if (target === panel && !panel.hasAttribute("tabindex")) {
-      panel.setAttribute("tabindex", "-1");
-    }
-    target.focus();
+  const detached = (): void => {
+    layer.element()?.removeEventListener("keydown", onPanelKeydown);
+    layer.detach();
   };
 
   return {
@@ -165,66 +93,25 @@ export function createPopoverTrigger(
     },
     triggerKeyDown(event) {
       if (!options.isOpen()) return;
-      if (event.key === "Escape") {
-        // Before an enclosing dialog's own Escape handler: close the innermost layer first.
-        event.preventDefault();
-        event.stopPropagation();
-        close(true);
-        return;
-      }
-      if (
-        event.key === "Tab" &&
-        !event.shiftKey &&
-        attachedTo &&
-        (options.moveFocus?.() ?? true)
-      ) {
-        // The panel sits right after its trigger in the Tab order.
-        const first = tabbableElements(attachedTo)[0];
-        if (first) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
+      popoverTriggerKeyDown(event, layer.element(), close, movesFocus());
     },
     attached() {
       const positioner = options.positioner();
       if (!positioner || !options.isOpen()) return;
-      if (attachedTo === positioner) {
-        place();
+      if (layer.element() === positioner) {
+        layer.place();
         return;
       }
       detached();
-      attachedTo = positioner;
-      openOverlayTriggers.push(token);
       const panel = positioner.firstElementChild;
       if (panel instanceof HTMLElement && !panel.id)
         panel.id = overlayPanelId();
-      const listen = <K extends keyof DocumentEventMap>(
-        target: HTMLElement | Document,
-        type: K,
-        handler: (event: DocumentEventMap[K]) => void,
-        capture = false,
-      ): void => {
-        const fn = handler as EventListener;
-        target.addEventListener(type, fn, capture);
-        cleanups.push(() => target.removeEventListener(type, fn, capture));
-      };
-      const d = doc();
-      listen(positioner, "keydown", onPanelKeydown);
-      listen(positioner, "focusout", onPanelFocusOut);
-      listen(d, "pointerdown", onDocumentPointerDown, true);
-      listen(d, "keydown", onDocumentKeydown);
-      const win = d.defaultView;
-      if (win) {
-        cleanups.push(
-          listenForReposition(win, positioner, options.trigger, place),
-        );
-      }
-      place();
-      if (options.moveFocus?.() ?? true) focusPanel();
+      positioner.addEventListener("keydown", onPanelKeydown);
+      layer.attach(positioner);
+      if (movesFocus()) focusPopoverPanel(panel);
     },
     detached,
     close,
-    reposition: place,
+    reposition: layer.place,
   };
 }
