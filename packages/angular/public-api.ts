@@ -6,4 +6,4 @@
  *
  * The primary entry point carries only the package version.
  */
-export const VERSION = "0.34.0";
+export const VERSION = "0.35.0";
