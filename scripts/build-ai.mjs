@@ -27,7 +27,18 @@ import { reactApi } from "./lib/react-api.mjs";
 import { catalogEntries, literalText, parse, ts } from "./lib/source.mjs";
 import * as sass from "sass";
 
-const { en } = await import(abs(`${docs}/i18n/messages/en.ts`));
+// The copy is what the published site renders: its messages and its Markdown pages.
+const en = readJson("apps/site/i18n/locales/en.json");
+const sitePage = (path) => {
+  const file = `apps/site/content/en/${path}.md`;
+  const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(read(file));
+  const field = (name) => {
+    const value = new RegExp(`^${name}: (.*)$`, "m").exec(head)?.[1];
+    if (value === undefined) throw new Error(`${file}: no ${name}`);
+    return value.startsWith('"') ? JSON.parse(value) : value;
+  };
+  return { field, body: body.trim() };
+};
 const { SNIPPETS } = await import(abs(`${docs}/i18n/snippets.ts`));
 const api = readJson(`${docs}/catalog/api.generated.json`);
 const SITE_URL = siteUrl();
@@ -123,7 +134,7 @@ const components = catalog.map((entry) => {
     name: entry.name,
     category: entry.category,
     categoryName: en.components.categories[entry.category].name,
-    description: en.components.entries[entry.slug] ?? "",
+    description: sitePage(`components/${entry.slug}`).field("description"),
     import: entryApi.import,
     symbols: entryApi.symbols,
     storybook: entryApi.stories.map(
@@ -248,26 +259,29 @@ const components = catalog.map((entry) => {
 }
 
 // ---------- Guide pages as markdown ----------
-function blocksToMarkdown(blocks) {
-  return blocks
-    .map((b) => {
-      if ("h2" in b) return `## ${b.h2}`;
-      if ("p" in b) return b.p;
-      if ("note" in b) return `> ${b.note}`;
-      if ("list" in b) return b.list.map((i) => `- ${i}`).join("\n");
-      const s = SNIPPETS[b.code];
-      return s ? "```" + s.lang + "\n" + s.code + "\n```" : "";
-    })
-    .join("\n\n");
-}
+/** The site's `::note` blocks as plain Markdown quotes. */
+const plainMarkdown = (body) =>
+  body.replace(
+    /^::note\n([\s\S]*?)\n::$/gm,
+    (_, text) => `> ${text.trim().replace(/\n/g, "\n> ")}`,
+  );
 
-const guide = Object.entries(en.guide.pages).map(([slug, page]) => ({
-  path: `/docs/angular/guide/${slug}`,
-  url: `${SITE_URL}/guide/${slug}/`,
-  title: page.title,
-  description: page.description,
-  markdown: `# ${page.title}\n\n${page.description}\n\n${blocksToMarkdown(page.blocks)}\n`,
-}));
+const guide = walk("apps/site/content/en/guide", (_, name) =>
+  name.endsWith(".md"),
+)
+  .map((file) => {
+    const slug = file.split("/").pop().replace(/\.md$/, "");
+    const { field, body } = sitePage(`guide/${slug}`);
+    return { slug, order: Number(field("order")), field, body };
+  })
+  .sort((a, b) => a.order - b.order)
+  .map(({ slug, field, body }) => ({
+    path: `/docs/angular/guide/${slug}`,
+    url: `${SITE_URL}/guide/${slug}/`,
+    title: field("title"),
+    description: field("description"),
+    markdown: `# ${field("title")}\n\n${field("description")}\n\n${plainMarkdown(body)}\n`,
+  }));
 /** A package README as a docs page, without its Development and License sections. */
 const readme = (dir) =>
   read(`${dir}/README.md`)

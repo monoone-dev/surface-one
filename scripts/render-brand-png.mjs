@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 import { abs, readText } from "./lib/repo.mjs";
 
 const brand = (f) => readText(`packages/tokens/brand/${f}`);
-const pub = (f) => abs(`apps/docs/public/${f}`);
+const pub = (f) => abs(`apps/site/public/${f}`);
 const font = readFileSync(abs("packages/tokens/fonts/geist.woff2")).toString(
   "base64",
 );
@@ -41,4 +41,4 @@ await shot(
   false,
 );
 await browser.close();
-console.log("brand PNGs → apps/docs/public/");
+console.log("brand PNGs → apps/site/public/");
