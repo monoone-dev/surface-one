@@ -630,7 +630,7 @@ export default function BoardTemplate() {
             <SonePageHeaderEyebrow>
               Projects / Surface One
             </SonePageHeaderEyebrow>
-            <SonePageHeaderTitle>{SPRINT.name}</SonePageHeaderTitle>
+            <SonePageHeaderTitle as="h2">{SPRINT.name}</SonePageHeaderTitle>
             <SonePageHeaderDescription>
               {SPRINT.goal}{" "}
               <span className="sprint-dates">

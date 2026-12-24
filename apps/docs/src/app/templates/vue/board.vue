@@ -594,7 +594,7 @@ onBeforeUnmount(() =>
       <SonePageHeader>
         <SonePageHeaderContent>
           <SonePageHeaderEyebrow>Projects / Surface One</SonePageHeaderEyebrow>
-          <SonePageHeaderTitle>{{ sprint.name }}</SonePageHeaderTitle>
+          <SonePageHeaderTitle as="h2">{{ sprint.name }}</SonePageHeaderTitle>
           <SonePageHeaderDescription>
             {{ sprint.goal }}
             <span class="sprint-dates"

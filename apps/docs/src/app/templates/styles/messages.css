@@ -112,6 +112,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.person[aria-current="true"] :is(.person-time, .person-preview) {
+  color: var(--text-primary);
+}
 .unread {
   flex: none;
 }

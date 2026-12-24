@@ -34,7 +34,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .perks li {
   display: flex;
@@ -56,7 +56,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: var(--font-size-sm);
 }
 /* The whole column is the island; its padding keeps the form 28rem wide at most, centred. */
@@ -127,6 +127,7 @@
 .link {
   color: var(--accent-text);
   text-underline-offset: 2px;
+  text-decoration: underline;
 }
 .submit {
   width: 100%;
