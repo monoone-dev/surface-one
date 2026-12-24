@@ -11677,8 +11677,8 @@
           },
           {
             "name": "soneTooltipShowDelay",
-            "type": "",
-            "default": "SHOW_DELAY_MS",
+            "type": "number",
+            "default": "350",
             "required": false,
             "model": false,
             "description": ""
@@ -13950,7 +13950,7 @@
         "kind": "directive",
         "selector": "[soneTooltip]",
         "exportAs": "",
-        "description": "Replaces the host's native `title` rather than sitting beside it — both at once would show two tooltips. The bubble is `aria-hidden`; the control keeps naming itself as it already did, or a screen reader would announce the name twice.",
+        "description": "A short label on hover and keyboard focus. Replaces the host's native `title` rather than sitting beside it — both at once would show two tooltips. The bubble is `aria-hidden`; the control keeps naming itself as it already did, or a screen reader would announce the name twice. Escape hides it and leaves the dialog or menu under it.",
         "file": "packages/angular/tooltip/tooltip.directive.ts",
         "inputs": [
           {
@@ -13995,8 +13995,8 @@
           },
           {
             "name": "soneTooltipShowDelay",
-            "type": "",
-            "default": "SHOW_DELAY_MS",
+            "type": "number",
+            "default": "350",
             "required": false,
             "model": false,
             "description": ""

@@ -166,12 +166,9 @@ export class SoneSidebarMenuTooltipDirective extends SoneTooltipDirective {
   });
   /* eslint-enable @angular-eslint/no-input-rename */
 
-  protected override schedule(): void {
-    if (!this.owner?.iconCollapsed()) {
-      this.hide();
-      return;
-    }
-    super.schedule();
+  /** The rows show their labels unless the sidebar is collapsed to its icons. */
+  protected override isDisabled(): boolean {
+    return !this.owner?.iconCollapsed() || super.isDisabled();
   }
 }
 

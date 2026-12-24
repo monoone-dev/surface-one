@@ -32,7 +32,7 @@ export interface NavigationMenu {
   itemEnter(item: string, pointerType: string): void;
   /** The pointer left an item. */
   itemLeave(pointerType: string): void;
-  /** ArrowDown on a trigger opens its content on the first link. */
+  /** ArrowDown on a trigger opens its content on the first link; Escape closes it. */
   triggerKeyDown(
     item: string,
     event: NavigationMenuKeyEvent,
@@ -49,6 +49,8 @@ export interface NavigationMenu {
   focusOut(root: HTMLElement, next: EventTarget | null): void;
   /** A pointer went down somewhere: outside the menu, it closes. */
   pointerDown(root: HTMLElement, target: EventTarget | null): void;
+  /** Close now: Escape wherever the focus is, or a press outside (`bindInlineLayer`). */
+  dismiss(): void;
   /** A link inside a content was followed: close. */
   linkClick(): void;
   /** Drop pending timers (on destroy). */
@@ -97,6 +99,10 @@ export function createNavigationMenu(
         fn();
       }, delay);
   };
+  const dismiss = (): void => {
+    cancel();
+    if (options.value() !== null) options.setValue(null);
+  };
   const isMouse = (type: string): boolean => type === "mouse" || type === "pen";
 
   return {
@@ -135,6 +141,12 @@ export function createNavigationMenu(
       later(options.closeDelay(), () => options.setValue(null));
     },
     triggerKeyDown(item, event, content) {
+      if (event.key === "Escape" && options.value() !== null) {
+        event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+        return;
+      }
       if (event.key !== "ArrowDown") return;
       event.preventDefault();
       cancel();
@@ -181,18 +193,14 @@ export function createNavigationMenu(
       if (next instanceof Node && root.contains(next)) return;
       // `null`: a click on nothing focusable, or the window lost focus — the pointer owns those.
       if (next === null) return;
-      cancel();
-      if (options.value() !== null) options.setValue(null);
+      dismiss();
     },
     pointerDown(root, target) {
       if (target instanceof Node && root.contains(target)) return;
-      cancel();
-      if (options.value() !== null) options.setValue(null);
+      dismiss();
     },
-    linkClick() {
-      cancel();
-      if (options.value() !== null) options.setValue(null);
-    },
+    dismiss,
+    linkClick: dismiss,
     cancel,
   };
 }

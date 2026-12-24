@@ -41,8 +41,11 @@ describe("attachSoneTooltip", () => {
     button.dispatchEvent(new MouseEvent("mouseleave"));
     expect(bubble()).toBeNull();
 
+    // Focus from the keyboard shows it too.
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
     button.dispatchEvent(new FocusEvent("focusin"));
     vi.advanceTimersByTime(350);
+    expect(bubble()?.textContent).toBe("Copy");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(bubble()).toBeNull();
 

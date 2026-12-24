@@ -1,6 +1,8 @@
 // What the menu, popover and combobox triggers outside Angular share. The layer itself
 // (placement, dismissal, the stack of open layers) is packages/angular/core's, on UI SDK.
 export {
+  bindInlineLayer,
+  bindToasterLayer,
   createOverlayLayer,
   focusPopoverPanel,
   popoverPanelKeyDown,

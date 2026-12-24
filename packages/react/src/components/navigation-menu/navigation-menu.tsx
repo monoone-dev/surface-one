@@ -19,7 +19,11 @@ import {
   type RefObject,
 } from "react";
 
-import { createNavigationMenu, type NavigationMenu } from "@surface-one/core";
+import {
+  bindInlineLayer,
+  createNavigationMenu,
+  type NavigationMenu,
+} from "@surface-one/core";
 
 import { useControllable } from "@surface-one/core/react/controllable";
 import { cx, definePart, type PolymorphicProps } from "../../utils/part";
@@ -109,15 +113,14 @@ export function SoneNavigationMenu<E extends ElementType = "nav">({
     }),
   );
   useEffect(() => controller.cancel, [controller]);
-  useEffect(() => {
-    if (value === null) return;
-    const onPointerDown = (event: PointerEvent): void => {
-      if (root.current) controller.pointerDown(root.current, event.target);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    return () =>
-      document.removeEventListener("pointerdown", onPointerDown, true);
-  }, [value, controller]);
+  const open = value !== null;
+  useEffect(
+    () =>
+      open && root.current
+        ? bindInlineLayer(root.current, controller.dismiss)
+        : undefined,
+    [open, controller],
+  );
 
   const rootRef = useMemo(() => mergeRefs(root, ref as never), [ref]);
   const context = useMemo(() => ({ value, controller }), [value, controller]);
