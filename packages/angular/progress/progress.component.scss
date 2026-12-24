@@ -1,3 +1,5 @@
+@use "../core/styles/mixins" as sone;
+
 :host {
   display: block;
   position: relative;
@@ -23,7 +25,7 @@
   transform: translateX(calc((var(--_progress-pct, 0) - 100) * 1%));
   transition: transform var(--transition);
 }
-:host(:dir(rtl)) .fill {
+:host(#{sone.$rtl}) .fill {
   transform: translateX(calc((100 - var(--_progress-pct, 0)) * 1%));
 }
 
@@ -44,7 +46,7 @@
   transform: translateX(-100%);
   animation: sone-progress-sweep var(--duration-sweep) ease-in-out infinite;
 }
-:host(:dir(rtl)) .fill--indeterminate {
+:host(#{sone.$rtl}) .fill--indeterminate {
   transform: translateX(100%);
   animation-name: sone-progress-sweep-rtl;
 }
@@ -68,7 +70,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fill--indeterminate,
-  :host(:dir(rtl)) .fill--indeterminate {
+  :host(#{sone.$rtl}) .fill--indeterminate {
     animation: none;
     transform: none;
     width: 100%;

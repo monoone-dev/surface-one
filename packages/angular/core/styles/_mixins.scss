@@ -7,6 +7,11 @@
 //
 // The global `.css` stylesheets cannot use these; they spell out the same declarations.
 
+/// A host in a right-to-left part of the page, by the `dir` attribute: `:host(#{sone.$rtl})`.
+/// Not `:dir(rtl)`, which bundlers rewrite to a list of languages. An `ltr` part inside an
+/// `rtl` one stays left-to-right.
+$rtl: ':is([dir="rtl"], [dir="rtl"] *):not([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)';
+
 /// The transparent outline every focus indicator carries. It is invisible normally, but in
 /// forced-colors mode (Windows High Contrast) box-shadows are dropped and outlines are
 /// painted in a system colour, so the focus stays visible there. `$inset: true` draws it
