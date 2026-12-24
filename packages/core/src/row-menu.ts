@@ -5,8 +5,9 @@ import {
   placeRowMenuPanel,
   rowMenuClosesOnClick,
   rowMenuEnabledItems,
-  rowMenuNavigationTarget,
 } from "./angular";
+import { createRowMenuLayer } from "../../angular/core/row-menu-layer";
+import type { OverlayKeyEvent } from "./overlay";
 import { listenForReposition } from "./menu";
 
 export type RowMenuSide = "bottom" | "top" | "right";
@@ -29,9 +30,8 @@ export interface RowMenuOptions {
 }
 
 /** The fields of a DOM or React keyboard event the row menu reads. */
-export interface RowMenuKeyEvent {
-  readonly key: string;
-  preventDefault(): void;
+export interface RowMenuKeyEvent extends OverlayKeyEvent {
+  readonly defaultPrevented: boolean;
 }
 
 export interface RowMenu {
@@ -41,7 +41,7 @@ export interface RowMenu {
   triggerKeyDown(event: RowMenuKeyEvent): void;
   /** A click in the panel: an activated item closes the menu. */
   panelClick(event: { readonly target: EventTarget | null }): void;
-  /** Arrow Up / Down, Home / End move over the items; Tab closes. */
+  /** Arrow keys, Home / End and typeahead move over the items; Escape and Tab close. */
   panelKeyDown(event: RowMenuKeyEvent): void;
   /** The panel is in the DOM: place it, listen, move focus in. */
   attached(): void;
@@ -102,13 +102,12 @@ export function createRowMenu(options: RowMenuOptions): RowMenu {
     if (options.isOpen()) options.setOpen(false);
   };
 
-  const closeAndRestoreFocus = (): void => {
-    const panel = options.panel();
-    const focusWasInPanel =
-      !!panel && panel.contains(panel.ownerDocument.activeElement);
-    close();
-    if (focusWasInPanel) options.trigger()?.focus();
-  };
+  const layer = createRowMenuLayer({
+    host: options.host,
+    trigger: options.trigger,
+    panel: options.panel,
+    close,
+  });
 
   const toggle = (focus: "first" | "last" | null): void => {
     if (options.disabled()) return;
@@ -128,6 +127,7 @@ export function createRowMenu(options: RowMenuOptions): RowMenu {
   return {
     triggerClick: (event) => toggle(event.detail === 0 ? "first" : null),
     triggerKeyDown(event) {
+      if (options.isOpen() && layer.triggerKeyDown(event)) return;
       if (!["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) return;
       event.preventDefault();
       const which = event.key === "ArrowUp" ? "last" : "first";
@@ -139,48 +139,20 @@ export function createRowMenu(options: RowMenuOptions): RowMenu {
     },
     panelClick(event) {
       if (options.isOpen() && rowMenuClosesOnClick(event.target)) {
-        closeAndRestoreFocus();
+        layer.close(false);
       }
     },
     panelKeyDown(event) {
-      if (event.key === "Tab") {
-        closeAndRestoreFocus();
-        return;
-      }
-      const next = rowMenuNavigationTarget(options.panel(), event.key);
-      if (next) {
-        event.preventDefault();
-        next.focus();
-      }
+      layer.panelKeyDown(event as unknown as KeyboardEvent);
     },
     attached() {
       detached();
       const panel = options.panel();
-      const doc = options.host()?.ownerDocument;
-      const win = doc?.defaultView;
-      if (!panel || !doc || !win) return;
-      const onDocumentClick = (event: MouseEvent): void => {
-        const target = event.target as Node | null;
-        if (
-          !options.isOpen() ||
-          (target &&
-            (options.host()?.contains(target) ||
-              options.panel()?.contains(target)))
-        ) {
-          return;
-        }
-        close();
-      };
-      const onDocumentKeydown = (event: KeyboardEvent): void => {
-        if (event.key !== "Escape" || !options.isOpen()) return;
-        close();
-        options.trigger()?.focus();
-      };
-      doc.addEventListener("click", onDocumentClick);
-      doc.addEventListener("keydown", onDocumentKeydown);
+      const win = panel?.ownerDocument.defaultView;
+      if (!panel || !win) return;
+      layer.attach();
       cleanups.push(
-        () => doc.removeEventListener("click", onDocumentClick),
-        () => doc.removeEventListener("keydown", onDocumentKeydown),
+        layer.detach,
         listenForReposition(win, panel, options.trigger, place),
       );
       place();

@@ -43,8 +43,10 @@
     }
     @if (entries().length) {
       <div
+        #toolbarEl
         class="markdown-editor-toolbar"
         role="toolbar"
+        (keydown)="onToolbarKeydown($event)"
         aria-label="Formatting"
         i18n-aria-label
         [attr.aria-controls]="showEdit() ? id + '-area' : null"
@@ -68,7 +70,6 @@
               [tooltip]="entry.label"
               [disabled]="toolsDisabled()"
               (mousedown)="$event.preventDefault()"
-              (keydown)="onToolbarKeydown($event)"
             >
               <svg
                 soneRowMenuGlyph
@@ -127,7 +128,6 @@
               [disabled]="toolsDisabled()"
               (mousedown)="$event.preventDefault()"
               (click)="onToolbarCommand(item.command)"
-              (keydown)="onToolbarKeydown($event)"
             >
               <svg
                 viewBox="0 0 16 16"

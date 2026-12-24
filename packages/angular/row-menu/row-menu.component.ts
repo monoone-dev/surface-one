@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   computed,
@@ -12,15 +13,15 @@ import {
   viewChild,
   booleanAttribute,
 } from "@angular/core";
-import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 
 import {
   SoneRepositionOnScrollDirective,
   SoneTeleportToBodyDirective,
+  createRowMenuLayer,
   placeRowMenuPanel,
   rowMenuClosesOnClick,
   rowMenuEnabledItems,
-  rowMenuNavigationTarget,
   soneId,
 } from "@surface-one/angular/core";
 import { SoneTooltipDirective } from "@surface-one/angular/tooltip";
@@ -37,8 +38,6 @@ export type RowMenuAlign = "start" | "end";
     "[attr.data-state]": "isOpen() ? 'open' : 'closed'",
     "[class.is-open]": "isOpen()",
     "[class.is-prominent]": "prominent()",
-    "(document:click)": "onDocumentClick($event)",
-    "(document:keydown.escape)": "onEscape()",
   },
   imports: [
     ...SONE_MENU_PARTS,
@@ -53,7 +52,6 @@ export type RowMenuAlign = "start" | "end";
 export class SoneRowMenuComponent {
   readonly panelId = soneId("sone-row-menu");
   private readonly host = inject(ElementRef<HTMLElement>);
-  private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly trigger =
     viewChild.required<ElementRef<HTMLButtonElement>>("trigger");
@@ -81,12 +79,26 @@ export class SoneRowMenuComponent {
   private readonly _panelMaxHeight = signal<number | null>(null);
   readonly panelMaxHeight = this._panelMaxHeight.asReadonly();
   private focusPanelOnOpen: "first" | "last" | null = null;
+  /** The open panel in the stack of layers, and its keys, on UI SDK. */
+  private readonly layer = createRowMenuLayer({
+    host: () => this.host.nativeElement,
+    trigger: () => this.trigger().nativeElement,
+    panel: () => this.panel()?.nativeElement ?? null,
+    close: () => this.close(),
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.layer.detach());
+  }
 
   onTriggerClick(event: MouseEvent): void {
     this.toggle(event.detail === 0 ? "first" : null);
   }
 
   onTriggerKeydown(event: KeyboardEvent): void {
+    if (this._open() && this.layer.triggerKeyDown(event)) {
+      return;
+    }
     if (!["Enter", " ", "ArrowDown", "ArrowUp"].includes(event.key)) {
       return;
     }
@@ -116,6 +128,7 @@ export class SoneRowMenuComponent {
 
   close(): void {
     const wasOpen = this._open();
+    this.layer.detach();
     this._open.set(false);
     this._panelPositioned.set(false);
     this._panelMaxHeight.set(null);
@@ -133,56 +146,14 @@ export class SoneRowMenuComponent {
     this.close();
   }
 
-  private closeAndRestoreFocus(): void {
-    const panel = this.panel()?.nativeElement;
-    const focusWasInPanel = !!panel && panel.contains(this.doc.activeElement);
-    this.close();
-    if (focusWasInPanel) {
-      this.trigger().nativeElement.focus();
-    }
-  }
-
   onPanelClick(event: MouseEvent): void {
     if (this._open() && rowMenuClosesOnClick(event.target)) {
-      this.closeAndRestoreFocus();
+      this.layer.close(false);
     }
   }
 
   onPanelKeydown(event: KeyboardEvent): void {
-    if (event.key === "Tab") {
-      this.closeAndRestoreFocus();
-      return;
-    }
-    const next = rowMenuNavigationTarget(
-      this.panel()?.nativeElement,
-      event.key,
-    );
-    if (next) {
-      event.preventDefault();
-      next.focus();
-    }
-  }
-
-  onDocumentClick(event: MouseEvent): void {
-    if (!this._open()) {
-      return;
-    }
-    const target = event.target as Node | null;
-    if (
-      target &&
-      (this.host.nativeElement.contains(target) ||
-        this.panel()?.nativeElement.contains(target))
-    ) {
-      return;
-    }
-    this.close();
-  }
-
-  onEscape(): void {
-    if (this._open()) {
-      this.close();
-      this.trigger().nativeElement.focus();
-    }
+    this.layer.panelKeyDown(event);
   }
 
   onViewportChange(): void {
@@ -199,6 +170,7 @@ export class SoneRowMenuComponent {
         if (!panel || !this._open()) {
           return;
         }
+        this.layer.attach();
 
         const placed = placeRowMenuPanel({
           host: this.host.nativeElement,

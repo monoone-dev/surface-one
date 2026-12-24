@@ -187,6 +187,8 @@ export function isTypeaheadKey(event: {
 /**
  * Roving focus inside a `role="toolbar"`: Left / Right (wrapping), Home / End move focus
  * between its enabled buttons from the one that has it. Call it on a button's keydown.
+ *
+ * @deprecated The SurfaceOne toolbars use `createRovingGroup`, which also keeps one Tab stop.
  */
 export function moveToolbarFocus(
   event: KeyboardEvent,

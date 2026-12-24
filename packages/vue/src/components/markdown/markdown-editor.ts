@@ -19,14 +19,15 @@ import {
   MarkdownToolbarCommandEvent,
   applyMarkdownCommand,
   continueList,
+  createRovingGroup,
   markdownModKey,
   markdownShortcutCommand,
   markdownToolbarEntries,
   markdownToolbarHint,
   markdownToolbarLabels,
-  moveToolbarFocus,
   pasteAsMarkdown,
   shiftIndent,
+  toolbarButtons,
   trackFloatingDock,
   writeMarkdownEdit,
   type EditorState,
@@ -539,6 +540,18 @@ export const SoneMarkdownEditor = defineComponent({
     watch(liveConfig, (config) => liveSurface.value?.configure(config));
 
     // ---- render ------------------------------------------------------------------------
+    /** The one Tab stop over the toolbar's buttons, on UI SDK. */
+    const roving = createRovingGroup("horizontal");
+    const toolbarEl = ref<HTMLElement | null>(null);
+    watch(
+      [toolbarEl, entries, toolsDisabled],
+      ([el]) => roving.set(toolbarButtons(el)),
+      { flush: "post" },
+    );
+    const onToolbarKeydown = (event: KeyboardEvent): void => {
+      roving.keyDown(event, event.target as HTMLElement);
+    };
+
     const toolbarButton = (item: MarkdownToolbarItem) => {
       const hint = markdownToolbarHint(item, modKey.value);
       return withDirectives(
@@ -554,7 +567,6 @@ export const SoneMarkdownEditor = defineComponent({
             disabled: toolsDisabled.value,
             onMousedown: preventMousedown,
             onClick: () => onToolbarCommand(item.command),
-            onKeydown: moveToolbarFocus,
           },
           () => glyph(item.icon),
         ),
@@ -586,7 +598,6 @@ export const SoneMarkdownEditor = defineComponent({
                 tooltip: entry.label,
                 disabled: toolsDisabled.value,
                 onMousedown: preventMousedown,
-                onKeydown: moveToolbarFocus,
               },
               {
                 glyph: () =>
@@ -670,12 +681,14 @@ export const SoneMarkdownEditor = defineComponent({
                 ? h(
                     "div",
                     {
+                      ref: toolbarEl,
                       class: "markdown-editor-toolbar",
                       role: "toolbar",
                       "aria-label": m.markdownEditorFormatting,
                       "aria-controls": showEdit.value
                         ? `${id}-area`
                         : undefined,
+                      onKeydown: onToolbarKeydown,
                     },
                     toolbarChildren(),
                   )
