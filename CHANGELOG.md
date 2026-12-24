@@ -5,6 +5,14 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.37.1](https://github.com/monoone-dev/surface-one/compare/v0.37.0...v0.37.1) (2026-12-24)
+
+
+### Bug fixes
+
+* **theming:** polish every skin in light and dark ([54082ea](https://github.com/monoone-dev/surface-one/commit/54082ea5e941dd911a464e5314322dcbb69bc18e))
+* **theming:** polish every skin in light and dark ([4970d1d](https://github.com/monoone-dev/surface-one/commit/4970d1dfafcb4d241de06ed238e4361bf21076f3))
+
 ## [0.37.0](https://github.com/monoone-dev/surface-one/compare/v0.36.0...v0.37.0) (2026-12-24)
 
 
