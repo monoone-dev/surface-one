@@ -3,7 +3,7 @@
 // open layers is UI SDK's (`bindLayer`), which the dialogs join too: Escape goes to the
 // topmost layer, and a press closes only the layers it is outside of. Angular-free: the
 // private core re-exports this file for the Vue and React twins. Browser-only.
-import { bindLayer } from "@ui-sdk/core";
+import { bindLayer, bindPersistentLayer } from "@ui-sdk/core";
 
 import {
   computeFloatingPosition,
@@ -49,6 +49,37 @@ export interface OverlayLayer {
   detach(): void;
   /** Re-measures and re-places the open layer. */
   place(): void;
+}
+
+/** The toasters on the page: over every layer, and outside none. */
+const persistent = new Set<Element>();
+
+/**
+ * Keeps a toaster out of the layers' way: a press or focus in it closes no popover, menu
+ * or dialog. Returns the function that undoes it.
+ */
+export function bindToasterLayer(toaster: Element): () => void {
+  persistent.add(toaster);
+  const release = bindPersistentLayer(toaster);
+  return () => {
+    persistent.delete(toaster);
+    release();
+  };
+}
+
+const inToaster = (target: Node): boolean =>
+  [...persistent].some((toaster) => toaster.contains(target));
+
+/**
+ * Puts a panel that opens in place (a navigation menu) in the stack of layers while it is
+ * open: Escape closes it when it is the topmost, wherever the focus is (hover opened it),
+ * and so does a press outside `host`. Returns the function that takes it out.
+ */
+export function bindInlineLayer(
+  host: HTMLElement,
+  close: () => void,
+): () => void {
+  return bindLayer(host, { onDismiss: close });
 }
 
 /** Is `target` in an overlay appended to `<body>` after `positioner` (opened above it)? */
@@ -138,7 +169,8 @@ export function createOverlayLayer(options: OverlayLayerOptions): OverlayLayer {
           const next = event.relatedTarget;
           // `null`: focus left the window, or a click on something unfocusable (the
           // press outside owns clicks).
-          if (next instanceof Node && !isInside(next)) options.close(false);
+          if (next instanceof Node && !isInside(next) && !inToaster(next))
+            options.close(false);
         };
         el.addEventListener("focusout", onFocusOut);
         cleanups.push(() => el.removeEventListener("focusout", onFocusOut));

@@ -1,4 +1,13 @@
-import { defineComponent, h, type PropType } from "vue";
+import {
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type PropType,
+} from "vue";
+
+import { bindToasterLayer } from "@surface-one/core";
 
 import { useSoneMessages } from "../../composables/messages";
 import { SoneButton } from "../button/button";
@@ -34,10 +43,17 @@ export const SoneToaster = defineComponent({
   },
   setup(props, { emit }) {
     const messages = useSoneMessages();
+    const host = ref<HTMLElement | null>(null);
+    // A press on a toast leaves the popover or menu that is open alone.
+    let release: (() => void) | undefined;
+    onMounted(() => {
+      if (host.value) release = bindToasterLayer(host.value);
+    });
+    onBeforeUnmount(() => release?.());
     return () =>
       h(
         "sone-toaster",
-        { "data-slot": "toaster" },
+        { ref: host, "data-slot": "toaster" },
         props.toasts.length > 0
           ? h(
               "div",

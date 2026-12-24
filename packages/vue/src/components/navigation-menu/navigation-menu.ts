@@ -5,6 +5,7 @@ import {
   mergeProps,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   provide,
   ref,
   shallowRef,
@@ -16,7 +17,11 @@ import {
   type Ref,
 } from "vue";
 
-import { createNavigationMenu, type NavigationMenu } from "@surface-one/core";
+import {
+  bindInlineLayer,
+  createNavigationMenu,
+  type NavigationMenu,
+} from "@surface-one/core";
 
 import { useModel } from "../../utils/model";
 import { asProp, definePart, renderAs, toElement } from "../../utils/part";
@@ -85,20 +90,19 @@ export const SoneNavigationMenu = defineComponent({
     });
     provide(ROOT, { value, controller });
 
-    const onPointerDown = (event: PointerEvent): void => {
-      const el = toElement(root.value);
-      if (el) controller.pointerDown(el, event.target);
+    let leaveLayers: (() => void) | undefined;
+    const syncLayer = (): void => {
+      leaveLayers?.();
+      const el = value.value === null ? null : toElement(root.value);
+      leaveLayers = el ? bindInlineLayer(el, controller.dismiss) : undefined;
     };
-    watch(value, (v, _old, onCleanup) => {
-      if (v === null || typeof document === "undefined") return;
-      document.addEventListener("pointerdown", onPointerDown, true);
-      onCleanup(() =>
-        document.removeEventListener("pointerdown", onPointerDown, true),
-      );
+    onMounted(() => {
+      syncLayer();
+      watch(() => value.value !== null, syncLayer);
     });
     onBeforeUnmount(() => {
       controller.cancel();
-      document.removeEventListener("pointerdown", onPointerDown, true);
+      leaveLayers?.();
     });
 
     return () =>

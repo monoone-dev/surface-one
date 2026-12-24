@@ -1,6 +1,14 @@
 "use client";
 
-import { createElement, type HTMLAttributes, type ReactElement } from "react";
+import {
+  createElement,
+  useEffect,
+  useRef,
+  type HTMLAttributes,
+  type ReactElement,
+} from "react";
+
+import { bindToasterLayer } from "@surface-one/core";
 
 import { useSoneMessages } from "../../context/messages";
 import { SoneButton } from "../button/button";
@@ -39,9 +47,15 @@ export function SoneToaster({
   ...rest
 }: SoneToasterProps): ReactElement {
   const messages = useSoneMessages();
+  const host = useRef<HTMLElement | null>(null);
+  // A press on a toast leaves the popover or menu that is open alone.
+  useEffect(
+    () => (host.current ? bindToasterLayer(host.current) : undefined),
+    [],
+  );
   return createElement(
     "sone-toaster",
-    { "data-slot": "toaster", ...rest },
+    { "data-slot": "toaster", ...rest, ref: host },
     toasts.length > 0 ? (
       <div className="toast-viewport" aria-live="polite" aria-atomic="false">
         {toasts.map((t) => (

@@ -1,11 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
   input,
   output,
 } from "@angular/core";
 
 import { SoneButtonDirective } from "@surface-one/angular/button";
+import { bindToasterLayer } from "@surface-one/angular/core";
 import { SoneIconComponent } from "@surface-one/angular/icon";
 
 export interface SoneToast {
@@ -28,4 +33,11 @@ export class SoneToasterComponent {
   readonly dismiss = output<number>();
   readonly action = output<number>();
   readonly secondaryAction = output<number>();
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    // A press on a toast leaves the popover or menu that is open alone.
+    afterNextRender(() => destroyRef.onDestroy(bindToasterLayer(host)));
+  }
 }

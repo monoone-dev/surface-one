@@ -1,10 +1,11 @@
-import { DOCUMENT } from "@angular/common";
+import { isPlatformBrowser } from "@angular/common";
 import {
   DestroyRef,
   Directive,
   ElementRef,
   HostAttributeToken,
   Injector,
+  PLATFORM_ID,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -14,7 +15,7 @@ import {
   model,
   untracked,
 } from "@angular/core";
-import { soneId } from "@surface-one/angular/core";
+import { bindInlineLayer, soneId } from "@surface-one/angular/core";
 
 import { createNavigationMenu } from "./navigation-menu-controller";
 
@@ -50,7 +51,6 @@ export class SoneNavigationMenuDirective {
 
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  private readonly doc = inject(DOCUMENT);
   /** @internal The open / close timing and keys. */
   readonly controller = createNavigationMenu({
     value: () => this.value(),
@@ -61,16 +61,15 @@ export class SoneNavigationMenuDirective {
   });
 
   constructor() {
-    const onPointerDown = (event: PointerEvent): void =>
-      this.controller.pointerDown(this.element, event.target);
+    const browser = isPlatformBrowser(inject(PLATFORM_ID));
+    const open = computed(() => this.value() !== null);
     effect((onCleanup) => {
-      if (this.value() === null) return;
-      untracked(() => {
-        this.doc.addEventListener("pointerdown", onPointerDown, true);
-        onCleanup(() =>
-          this.doc.removeEventListener("pointerdown", onPointerDown, true),
-        );
-      });
+      if (!open() || !browser) return;
+      onCleanup(
+        untracked(() =>
+          bindInlineLayer(this.element, () => this.controller.dismiss()),
+        ),
+      );
     });
     inject(DestroyRef).onDestroy(() => this.controller.cancel());
   }
