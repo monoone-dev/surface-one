@@ -39,6 +39,7 @@ describe("tooltip", () => {
       </SoneTooltip>,
     );
     expect(node).not.toBeNull();
+    fireEvent.keyDown(document, { key: "Tab" });
     fireEvent.focusIn(screen.getByRole("button"));
     act(() => vi.advanceTimersByTime(0));
     expect(document.querySelector(".sone-tooltip")?.textContent).toBe("Save");

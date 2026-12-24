@@ -13,6 +13,7 @@ export * from "./tree-group";
 export * from "./row-menu-panel";
 export * from "./overlay-dom";
 export * from "./overlay-layer";
+export * from "./tooltip-layer";
 export * from "./menu-keys";
 export * from "./row-menu-layer";
 export * from "./roving-group";
