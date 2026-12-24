@@ -54,6 +54,10 @@ import {
       </SoneFieldGroup>
     </SoneFieldSet>
     <SoneField>
+      <SoneFieldLabel for="demo-remind">Remind me at</SoneFieldLabel>
+      <input id="demo-remind" type="datetime-local" value="2026-09-27T09:30" />
+    </SoneField>
+    <SoneField>
       <SoneFieldLabel for="demo-bio">Bio</SoneFieldLabel>
       <textarea id="demo-bio" placeholder="A sentence or two about you."></textarea>
     </SoneField>
