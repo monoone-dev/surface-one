@@ -54,6 +54,8 @@ export default {
       "0 0 0 1px rgb(24 24 27 / 0.04), 0 1px 3px rgb(28 40 72 / 0.06)",
     "--sf-shadow-pop":
       "0 0 0 1px rgb(24 24 27 / 0.06), 0 16px 40px -12px rgb(16 24 40 / 0.28)",
+    /* The thumb of a segmented control or a tab list, over its grey well. */
+    "--sf-thumb": "#ffffff",
     "--sf-shadow-thumb":
       "0 2px 6px rgb(16 24 40 / 0.16), 0 1px 1px rgb(16 24 40 / 0.06)",
     /* ---- Type ---- */
@@ -607,7 +609,7 @@ export default {
     "--tabs-trigger-fg": "var(--sf-ink-muted)",
     "--tabs-trigger-px": "14px",
     "--tabs-trigger-radius": "var(--radius-one)",
-    "--tabs-active-bg": "var(--sf-island)",
+    "--tabs-active-bg": "var(--sf-thumb)",
     "--tabs-active-shadow": "var(--sf-shadow-thumb)",
     "--toggle-on-bg": "var(--sf-active)",
     /* Segmented: a grey capsule well and a white capsule thumb, like the tabs. */
@@ -630,7 +632,7 @@ export default {
     /* The current tab is a grey capsule with ink text: the accent stays for state. */
     "--tab-bar-active-bg": "var(--sf-active)",
     "--tab-bar-active-fg": "var(--sf-ink)",
-    "--tab-bar-active-hover": "var(--sf-active)",
+    "--tab-bar-active-hover": "var(--tab-bar-active-bg)",
     /* A side sheet floats as an island in its pane of glass, like the dialog. */
     "--sheet-inset": "var(--island-gap)",
     "--sheet-side-radius": "var(--island-radius)",
@@ -646,7 +648,6 @@ export default {
     /* Disclosures are grey rows (Isles), not ruled lines. */
     "--disclosure-bg": "var(--sf-fill-1)",
     "--disclosure-open-bg": "var(--sf-fill-1)",
-    "--disclosure-divider": "transparent",
     "--disclosure-radius": "var(--radius-md)",
     "--disclosure-gap": "var(--space-2)",
     "--disclosure-panel-p": "0 var(--space-3) var(--space-3) 36px",
@@ -665,7 +666,7 @@ export default {
     "--segmented-item-bg": "transparent",
     "--segmented-item-fg": "var(--sf-ink-muted)",
     "--segmented-item-hover-bg": "transparent",
-    "--segmented-on-bg": "var(--sf-island)",
+    "--segmented-on-bg": "var(--sf-thumb)",
     "--segmented-on-shadow": "var(--sf-shadow-thumb)",
     "--toggle-outline-border": "var(--sf-line-strong)",
     /* ---- Choice cards, items, empty, alert, disclosure, table ---- */
@@ -785,7 +786,6 @@ export default {
     /* isles-controls-dark */
     "--sf-fill-1": "rgb(255 255 255 / 0.04)",
     "--sf-fill-2": "rgb(255 255 255 / 0.07)",
-    "--tabs-active-bg": "var(--sf-overlay)",
     "--scrollbar-thumb": "rgb(255 255 255 / 0.11)",
     /* isles-app-dark */
     /* isles-new-components-dark */
@@ -801,7 +801,11 @@ export default {
     "--terminal-bg": "#0e0e10",
     "--sf-sunken": "#141417",
     "--sf-overlay": "#26262b",
-    "--sf-hover": "#232327",
+    /* Translucent: the same wash has to lift a row off the island and off the lighter overlay. */
+    "--sf-hover": "rgb(255 255 255 / 0.06)",
+    "--btn-outline-hover-bg": "var(--sf-hover)",
+    "--btn-ghost-hover-bg": "rgb(255 255 255 / 0.08)",
+    "--tab-bar-active-bg": "rgb(255 255 255 / 0.1)",
     "--sf-active": "#2c2c31",
     "--sf-ink": "#f4f4f5",
     "--sf-ink-soft": "#d4d4d8",
@@ -824,6 +828,7 @@ export default {
       "0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.3)",
     "--sf-shadow-pop":
       "0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.7)",
+    "--sf-thumb": "#3f3f46",
     "--sf-shadow-thumb": "0 2px 6px rgb(0 0 0 / 0.5)",
     "--accent-option-default": "oklch(78% 0.1 52)",
     "--shadow-sm": "0 1px 2px rgb(0 0 0 / 0.4)",
@@ -832,10 +837,12 @@ export default {
     "--editor-selection": "color-mix(in srgb, var(--accent) 30%, transparent)",
     "--switch-thumb-bg": "#ffffff",
     "--switch-thumb-checked-bg": "#ffffff",
-    "--segmented-on-bg": "var(--sf-overlay)",
     "--scrollbar-thumb-hover": "rgb(255 255 255 / 0.22)",
     "--danger": "#ff6b63",
     "--danger-soft": "#3b2629",
+    /* The base halves it in dark mode, under 3:1 on the island. */
+    "--invalid-border": "var(--danger)",
+    "--btn-invalid-border": "var(--danger)",
     "--danger-text": "#ff8a80",
     "--success": "#4ade80",
     "--success-soft": "#21322b",

@@ -9,6 +9,8 @@
 .disc-wrap {
   display: flex;
   flex-direction: column;
+  border-radius: var(--disclosure-wrap-radius);
+  box-shadow: var(--disclosure-shadow);
 }
 :host(:not(:last-child)) .disc-wrap {
   border-bottom: var(--border-width-thin) solid var(--disclosure-divider);

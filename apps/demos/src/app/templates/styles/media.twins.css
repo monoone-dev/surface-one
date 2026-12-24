@@ -419,6 +419,9 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+.tl-chapter.is-active .tl-chapter-time {
+  color: var(--text-primary);
+}
 @media (prefers-reduced-motion: reduce) {
   .orb,
   .orb::after,

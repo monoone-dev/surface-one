@@ -83,6 +83,8 @@
   --tabs-active-bg: var(--surface-input);
   --tabs-active-border: var(--control-border);
   --input-bg: var(--surface-input);
+  --combobox-input-bg: var(--surface-input);
+  --combobox-input-border: oklch(1 0 0 / 38%);
   --invalid-border: color-mix(in oklch, var(--danger) 50%, transparent);
   --invalid-ring-color: color-mix(in oklch, var(--danger) 40%, transparent);
   --switch-thumb-bg: var(--text-primary);

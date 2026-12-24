@@ -52,6 +52,8 @@
   --sf-dialog-hairline: rgb(24 24 27 / 0.04);
   --sf-island-shadow: 0 0 0 1px rgb(24 24 27 / 0.04), 0 1px 3px rgb(28 40 72 / 0.06);
   --sf-shadow-pop: 0 0 0 1px rgb(24 24 27 / 0.06), 0 16px 40px -12px rgb(16 24 40 / 0.28);
+  /* The thumb of a segmented control or a tab list, over its grey well. */
+  --sf-thumb: #ffffff;
   --sf-shadow-thumb: 0 2px 6px rgb(16 24 40 / 0.16), 0 1px 1px rgb(16 24 40 / 0.06);
   /* ---- Type ---- */
   --accent-option-default: oklch(55% 0.13 52);
@@ -595,7 +597,7 @@
   --tabs-trigger-fg: var(--sf-ink-muted);
   --tabs-trigger-px: 14px;
   --tabs-trigger-radius: var(--radius-one);
-  --tabs-active-bg: var(--sf-island);
+  --tabs-active-bg: var(--sf-thumb);
   --tabs-active-shadow: var(--sf-shadow-thumb);
   --toggle-on-bg: var(--sf-active);
   /* Segmented: a grey capsule well and a white capsule thumb, like the tabs. */
@@ -618,7 +620,7 @@
   /* The current tab is a grey capsule with ink text: the accent stays for state. */
   --tab-bar-active-bg: var(--sf-active);
   --tab-bar-active-fg: var(--sf-ink);
-  --tab-bar-active-hover: var(--sf-active);
+  --tab-bar-active-hover: var(--tab-bar-active-bg);
   /* A side sheet floats as an island in its pane of glass, like the dialog. */
   --sheet-inset: var(--island-gap);
   --sheet-side-radius: var(--island-radius);
@@ -633,7 +635,6 @@
   /* Disclosures are grey rows (Isles), not ruled lines. */
   --disclosure-bg: var(--sf-fill-1);
   --disclosure-open-bg: var(--sf-fill-1);
-  --disclosure-divider: transparent;
   --disclosure-radius: var(--radius-md);
   --disclosure-gap: var(--space-2);
   --disclosure-panel-p: 0 var(--space-3) var(--space-3) 36px;
@@ -652,7 +653,7 @@
   --segmented-item-bg: transparent;
   --segmented-item-fg: var(--sf-ink-muted);
   --segmented-item-hover-bg: transparent;
-  --segmented-on-bg: var(--sf-island);
+  --segmented-on-bg: var(--sf-thumb);
   --segmented-on-shadow: var(--sf-shadow-thumb);
   --toggle-outline-border: var(--sf-line-strong);
   /* ---- Choice cards, items, empty, alert, disclosure, table ---- */
@@ -756,6 +757,7 @@
   --card-spacing-sm: var(--space-4);
   --alert-px: var(--space-4);
   --choice-card-gap: var(--space-1);
+  --disclosure-divider: transparent;
   --field-content-gap: var(--space-1);
   --native-select-radius-sm: var(--control-radius);
   --popover-header-gap: var(--space-1);

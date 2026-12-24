@@ -11,6 +11,7 @@
   border: var(--border-width-thin) solid var(--choice-card-border);
   border-radius: var(--choice-card-radius);
   background: var(--choice-card-bg);
+  box-shadow: var(--choice-card-shadow);
   color: var(--choice-card-fg);
   font-family: inherit;
   font-size: var(--choice-card-font-size);
@@ -42,8 +43,9 @@
     [aria-disabled="true"]
   ) {
   border-color: var(--choice-card-edge);
-  box-shadow: inset 0 0 0 var(--choice-card-checked-inset)
-    var(--choice-card-edge);
+  box-shadow:
+    inset 0 0 0 var(--choice-card-checked-inset) var(--choice-card-edge),
+    var(--choice-card-checked-shadow);
   background: var(--choice-card-checked-bg);
   color: var(--text-primary);
 }
@@ -51,7 +53,7 @@
 .choice-card:focus-visible:hover:not(:disabled, [aria-disabled="true"]) {
   outline: var(--focus-ring-width) solid transparent;
   border-color: var(--accent-edge);
-  box-shadow: var(--focus-ring);
+  box-shadow: var(--focus-ring), var(--choice-card-shadow);
 }
 .choice-card[data-state="checked"]:focus-visible,
 .choice-card[data-state="checked"]:focus-visible:hover:not(
@@ -62,7 +64,8 @@
   outline: var(--focus-ring-width) solid transparent;
   box-shadow:
     inset 0 0 0 var(--choice-card-checked-inset) var(--choice-card-edge),
-    var(--focus-ring);
+    var(--focus-ring),
+    var(--choice-card-checked-shadow);
 }
 .choice-card:disabled,
 .choice-card[aria-disabled="true"] {

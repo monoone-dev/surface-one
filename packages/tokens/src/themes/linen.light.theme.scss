@@ -128,6 +128,7 @@
   --dialog-title-size: var(--font-size-xl);
   --sheet-border: var(--ln-line);
   --overlay-ring: var(--ln-line);
+  --drawer-handle-bg: color-mix(in srgb, var(--ln-ink) 25%, transparent);
   --menu-padding: 4px;
   --menu-item-h: 30px;
   --menu-item-px: var(--space-2);
@@ -175,12 +176,17 @@
   --input-bg: var(--ln-raised);
   --input-hover-border: rgb(31 30 27 / 0.24);
   --input-disabled-bg: var(--ln-hover);
+  /* The full danger ink in dark too, where the base's half mix falls under 3:1. */
+  --invalid-border: var(--danger);
+  --btn-invalid-border: var(--danger);
   --checkbox-hover-border: var(--ln-ink-soft);
   --listbox-selected-bg: var(--ln-hover);
   --switch-shadow: inset 0 0 0 1px var(--ln-edge);
   --switch-thumb-shadow: 0 1px 2px rgb(31 30 27 / 0.18);
   --slider-thumb-bg: var(--ln-raised);
   --slider-thumb-border: var(--accent);
+  /* The switch thumb's shadow, so the two thumbs match. */
+  --slider-thumb-shadow: var(--switch-thumb-shadow);
   --track-bg: var(--ln-active);
   /* ---- Tabs: a grey well, a white segment with a hairline ---- */
   --tabs-list-bg: var(--ln-hover);
@@ -237,7 +243,6 @@
   --card-spacing-sm: var(--space-4);
   --alert-px: var(--space-4);
   --choice-card-gap: var(--space-1);
-  --disclosure-px: var(--space-4);
   --field-content-gap: var(--space-1);
   --item-px: var(--space-4);
   --native-select-radius-sm: var(--control-radius);

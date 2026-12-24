@@ -35,7 +35,7 @@
   pointer-events: none;
 }
 .toggle:hover:not(:disabled):not([data-state="on"]) {
-  background: var(--surface-hover);
+  background: var(--toggle-hover-bg);
   color: var(--text-primary);
 }
 .toggle[data-state="on"] {
@@ -62,6 +62,17 @@
     :not(.toggle-group[data-spacing="0"] > *)
   ) {
   box-shadow: var(--toggle-outline-shadow);
+}
+/* A free-standing toggle that is on can look pressed in (Neumorphism). */
+.toggle[data-state="on"]:not(:focus-visible):where(
+    :not(.toggle-group[data-spacing="0"] > *)
+  ) {
+  box-shadow: var(--toggle-on-shadow);
+}
+.toggle[data-variant="outline"][data-state="on"]:not(:focus-visible):where(
+    :not(.toggle-group[data-spacing="0"] > *)
+  ) {
+  box-shadow: var(--toggle-on-shadow), var(--toggle-outline-shadow);
 }
 /* `dashed`: an outline toggle whose off state is a dashed border — an option
    still to be created or picked ("New folder"). */
@@ -213,6 +224,7 @@
   padding: var(--segmented-pad);
   border-radius: var(--segmented-radius);
   background: var(--segmented-bg);
+  box-shadow: var(--segmented-shadow);
 }
 .toggle-group[data-spacing="0"]:is(
     [data-variant="outline"],
@@ -274,6 +286,13 @@
     var(--control-radius)
   );
 }
+/* Borderless items are not joined by an outline, so every one is rounded on all sides. */
+.toggle-group[data-spacing="0"][data-variant="default"]:not(
+    [data-orientation="vertical"]
+  )
+  > .toggle.toggle {
+  border-radius: max(var(--segmented-item-radius), var(--control-radius));
+}
 .toggle-group[data-spacing="0"]:is(
     [data-variant="outline"],
     [data-variant="default"]
@@ -309,6 +328,7 @@
   border: var(--tabs-list-border-width) solid var(--border-subtle);
   border-radius: var(--tabs-radius);
   background: var(--tabs-list-bg);
+  box-shadow: var(--tabs-list-shadow);
 }
 .tabs-trigger {
   position: relative;
@@ -417,6 +437,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  box-shadow: none;
 }
 .tabs-list[data-variant="line"] .tabs-trigger {
   border-radius: var(--tabs-line-trigger-radius);

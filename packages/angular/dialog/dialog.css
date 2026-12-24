@@ -237,7 +237,8 @@
 }
 .dialog-close-anchor {
   position: sticky;
-  top: var(--overlay-pad);
+  /* The panel's own padding already offsets the sticky edge. */
+  top: 0;
   z-index: var(--z-raised);
   order: -1;
   align-self: flex-end;

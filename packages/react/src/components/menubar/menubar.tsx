@@ -89,7 +89,7 @@ export function SoneMenubarTrigger<E extends ElementType = "button">({
   onOpenChange,
   side = "bottom",
   align = "start",
-  offset = 4,
+  offset = 8,
   menu,
   className,
   onClick,

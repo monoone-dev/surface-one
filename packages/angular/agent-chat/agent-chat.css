@@ -525,6 +525,7 @@ textarea[data-slot="agent-chat-composer-input"] {
   background: transparent;
   border: 0;
   outline: 0;
+  box-shadow: none;
   color: inherit;
   font: inherit;
   resize: none;
@@ -697,6 +698,7 @@ input[data-slot="agent-chat-question-input"] {
   background: transparent;
   border: 0;
   outline: 0;
+  box-shadow: none;
   color: inherit;
   font: inherit;
   font-size: var(--font-size-body);

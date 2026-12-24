@@ -109,7 +109,20 @@ export default {
     "--filter-chip-hover-bg": "var(--surface-hover)",
     "--filter-chip-on-bg": "var(--toggle-on-bg)",
     "--filter-chip-on-fg": "var(--text-primary)",
-    "--toggle-outline-shadow": "none",
+    "--toggle-outline-shadow": "0 0 #0000",
+    /* Depth hooks: flat here. "0 0 #0000", not "none", which is invalid in a shadow list. */
+    "--toggle-on-shadow": "0 0 #0000",
+    "--toggle-hover-bg": "var(--surface-hover)",
+    "--segmented-shadow": "0 0 #0000",
+    "--tabs-list-shadow": "0 0 #0000",
+    "--choice-card-shadow": "0 0 #0000",
+    "--choice-card-checked-shadow": "0 0 #0000",
+    "--accordion-item-shadow": "0 0 #0000",
+    "--disclosure-shadow": "0 0 #0000",
+    "--disclosure-wrap-radius": "0px",
+    "--checkbox-checked-shadow": "var(--input-shadow)",
+    "--dock-item-pressed-shadow": "0 0 #0000",
+    "--bubble-secondary-bg": "var(--btn-secondary-bg)",
     "--toggle-gap": "var(--space-1)",
     /* Tag-input chips: badges unless a skin sizes them as chips. */
     "--tag-h": "var(--badge-h)",
@@ -272,7 +285,8 @@ export default {
     "--tab-strip-close-radius": "var(--radius-xs)",
     "--tab-strip-close-icon": "var(--control-icon-xs)",
     "--tab-strip-close-fg": "var(--text-muted)",
-    "--tab-strip-close-hover-bg": "var(--surface-hover)",
+    "--tab-strip-close-hover-bg":
+      "color-mix(in oklab, var(--text-primary) 10%, transparent)",
     "--tab-strip-close-hover-fg": "var(--text-primary)",
     /* Mark: a gradient tile with a white glyph. The tones are the same in every skin and mode. */
     "--mark-size-md": "28px",
@@ -725,7 +739,8 @@ export default {
     "--toggle-group-item-px": "8px",
     "--toggle-group-item-px-edge": "6px",
     "--toggle-group-spacing": "0",
-    "--toggle-on-bg": "var(--surface-hover)",
+    "--toggle-on-bg":
+      "color-mix(in oklab, var(--surface-hover), var(--text-primary) 6%)",
     "--toggle-on-icon": "var(--text-primary)",
     "--tooltip-bg": "var(--text-primary)",
     "--tooltip-border": "transparent",
@@ -823,7 +838,8 @@ export default {
     "--btn-default-fg": "var(--text-on-accent)",
     "--overlay-ring":
       "color-mix(in oklab, var(--text-primary) 10%, transparent)",
-    "--dialog-shadow": "none",
+    /* Listed after the overlay ring: `none` would void the whole box-shadow. */
+    "--dialog-shadow": "0 0 #0000",
     "--dialog-title-leading": "1",
     "--alert-dialog-title-leading": "1.5",
     "--sheet-title-leading": "1.5",
@@ -836,7 +852,8 @@ export default {
     "--sheet-footer-direction": "column",
     "--sheet-footer-align": "stretch",
     "--drawer-radius": "var(--radius-xl)",
-    "--drawer-handle-bg": "var(--surface-hover)",
+    "--drawer-handle-bg":
+      "color-mix(in oklab, var(--text-primary) 20%, transparent)",
     "--scrim-blur": "4px",
     "--menu-item-focus-ring": "none",
     "--menu-item-focus-muted": "var(--text-primary)",
@@ -855,10 +872,10 @@ export default {
     "--command-action-title-weight": "var(--font-weight-normal)",
     "--command-empty-fg": "var(--text-primary)",
     "--combobox-gap": "var(--space-1)",
-    "--combobox-input-bg":
-      "color-mix(in oklab, var(--control-border) 30%, transparent)",
-    "--combobox-input-border":
-      "color-mix(in oklab, var(--control-border) 30%, transparent)",
+    /* The values of --input-bg and --input-border, spelled out: a var() here would equal
+       shared.mjs's and fail the redundancy check. */
+    "--combobox-input-bg": "transparent",
+    "--combobox-input-border": "oklch(0.64 0 0)",
     /* Calendar (shadcn/ui Calendar): the day cells, today, the picked days and a range. */
     "--calendar-padding": "var(--space-3)",
     "--calendar-gap": "var(--space-4)",
@@ -891,7 +908,8 @@ export default {
     "--track-border": "transparent",
     "--progress-fill-radius": "0px",
     "--slider-thumb-bg": "oklch(1 0 0)",
-    "--slider-thumb-shadow": "none",
+    /* Listed after the thumb's ring: `none` would void the whole box-shadow. */
+    "--slider-thumb-shadow": "0 0 #0000",
     "--slider-thumb-halo":
       "color-mix(in srgb, var(--focus-ring-color) 50%, transparent)",
     "--choice-card-bg": "transparent",
@@ -1261,6 +1279,8 @@ export default {
     "--tabs-active-bg": "var(--surface-input)",
     "--tabs-active-border": "var(--control-border)",
     "--input-bg": "var(--surface-input)",
+    "--combobox-input-bg": "var(--surface-input)",
+    "--combobox-input-border": "oklch(1 0 0 / 38%)",
     "--invalid-border": "color-mix(in oklch, var(--danger) 50%, transparent)",
     "--invalid-ring-color":
       "color-mix(in oklch, var(--danger) 40%, transparent)",

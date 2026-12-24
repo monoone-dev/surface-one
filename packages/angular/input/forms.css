@@ -273,6 +273,11 @@ input[type="checkbox"]:hover,
 input[type="radio"]:hover {
   border-color: var(--checkbox-hover-border);
 }
+/* Before the focus and invalid rules, so their rings win. */
+input[type="checkbox"]:is(:checked, :indeterminate),
+input[type="radio"]:checked {
+  box-shadow: var(--checkbox-checked-shadow);
+}
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible {
   outline: var(--focus-ring-width) solid transparent;
