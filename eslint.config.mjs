@@ -63,8 +63,8 @@ export default tseslint.config(
     files: [
       "packages/react/**/*.{ts,tsx}",
       "packages/react-native/**/*.{ts,tsx}",
-      "apps/docs/src/app/demos/react/**/*.tsx",
-      "apps/docs/src/app/templates/react/**/*.tsx",
+      "apps/demos/src/app/demos/react/**/*.tsx",
+      "apps/demos/src/app/templates/react/**/*.tsx",
     ],
     plugins: { "react-hooks": reactHooks },
     rules: {

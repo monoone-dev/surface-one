@@ -11,7 +11,7 @@ const sources = import.meta.glob<{ default: TemplateSources }>(
   "../generated/templates/*.json",
 );
 const screens = import.meta.glob<{ default: Component }>(
-  "../../../../docs/src/app/templates/vue/*.vue",
+  "../../../../demos/src/app/templates/vue/*.vue",
 );
 
 export const loadTemplateSources = async (slug: string) =>

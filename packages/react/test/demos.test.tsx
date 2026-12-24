@@ -4,9 +4,9 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 // The React twins of the docs demos (the "Code" tab of /components/<slug>, React view):
-// apps/docs/src/app/demos/react/<slug>.tsx, shown on the site byte for byte.
+// apps/demos/src/app/demos/react/<slug>.tsx, shown on the site byte for byte.
 const DEMOS = import.meta.glob<{ default: ComponentType }>(
-  "../../../apps/docs/src/app/demos/react/*.tsx",
+  "../../../apps/demos/src/app/demos/react/*.tsx",
   { eager: true },
 );
 
@@ -17,7 +17,7 @@ describe("docs demos (React)", () => {
   it("has an Angular demo for every React twin", () => {
     // Lazy: only the file names are read, the Angular sources are never loaded.
     const angular = Object.keys(
-      import.meta.glob("../../../apps/docs/src/app/demos/*.demo.ts"),
+      import.meta.glob("../../../apps/demos/src/app/demos/*.demo.ts"),
     ).map((p) => p.slice(p.lastIndexOf("/") + 1, -".demo.ts".length));
     expect(Object.keys(DEMOS).length).toBeGreaterThan(0);
     for (const slug of Object.keys(DEMOS).map(slugOf)) {

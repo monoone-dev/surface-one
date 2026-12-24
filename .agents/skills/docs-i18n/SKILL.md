@@ -11,7 +11,7 @@ Two places in `apps/site`, English first and then the other eight:
 - `i18n/locales/<locale>.json` — UI labels, categories, template titles and page metadata.
 
 A page or key missing from a locale fails `npm run build:docs`. The MCP data and `llms.txt` read the
-English files. `apps/docs/src/app/i18n` belongs to the unpublished Angular demo app: leave it alone.
+English files. `apps/demos/src/app/i18n` belongs to the unpublished Angular demo app: leave it alone.
 
 ## Rules
 

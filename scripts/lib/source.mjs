@@ -4,7 +4,7 @@
 import { dirname, join } from "node:path";
 import ts from "typescript";
 
-import { DOCS_APP, abs, readText, walk } from "./repo.mjs";
+import { DEMOS_APP, abs, readText, walk } from "./repo.mjs";
 
 export { ts };
 
@@ -132,7 +132,7 @@ export function angularComponents(dir = "packages/angular") {
 }
 
 /** The docs catalogue (`CATALOG` in catalog.ts): `{ slug, name, category }[]` in order. */
-export function catalogEntries(path = `${DOCS_APP}/catalog/catalog.ts`) {
+export function catalogEntries(path = `${DEMOS_APP}/catalog/catalog.ts`) {
   const sf = parse(path);
   let list;
   const visit = (node) => {

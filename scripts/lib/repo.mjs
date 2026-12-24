@@ -53,7 +53,7 @@ export function walk(dir, filter = () => true) {
 }
 
 /** The Angular harness app (demos, templates, catalogue), relative to the repo root. */
-export const DOCS_APP = "apps/docs/src/app";
+export const DEMOS_APP = "apps/demos/src/app";
 
 /** The documentation site and its built, publishable folder. */
 export const SITE_APP = "apps/site";

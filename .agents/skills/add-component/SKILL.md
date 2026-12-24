@@ -54,7 +54,7 @@ such in both package READMEs.
   states. The same prop names as React (`onPress` for `onClick`, `style` for `className`). Requested
   tests go in `packages/react-native/test/` (react-native-web); list it in the package README.
 
-## 4. Demos (`apps/docs/src/app/`) and the docs page (`apps/site/`)
+## 4. Demos (`apps/demos/src/app/`) and the docs page (`apps/site/`)
 
 - `catalog/catalog.ts`: add `{ slug, name, category }` in the right Nuxt UI category.
 - `demos/<slug>.demo.ts`: `const TEMPLATE`, `export const code = TEMPLATE`, default-exported

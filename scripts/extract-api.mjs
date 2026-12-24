@@ -4,7 +4,7 @@
 // plus the Storybook story id of each entry. The docs pages render these tables,
 // so the API reference can never drift from the source.
 //
-// Outputs (apps/docs/src/app/catalog/):
+// Outputs (apps/demos/src/app/catalog/):
 // - api.generated.json — every entry point in one file (read by scripts/build-ai.mjs);
 // - api/<slug>.json + api/index.generated.ts — the same records split per entry point,
 //   with one lazy loader each and SYMBOL_COUNT as a constant, so only a component page
@@ -21,7 +21,7 @@ import {
 import { join } from "node:path";
 
 import {
-  DOCS_APP,
+  DEMOS_APP,
   abs,
   cssDeclarations,
   rel,
@@ -32,7 +32,7 @@ import {
 import { angularDeclarations, ts } from "./lib/source.mjs";
 
 const lib = abs("packages/angular");
-const out = `${DOCS_APP}/catalog/api.generated.json`;
+const out = `${DEMOS_APP}/catalog/api.generated.json`;
 
 const text = (node, sf) => (node ? node.getText(sf).replace(/\s+/g, " ") : "");
 
@@ -247,7 +247,7 @@ writeJson(out, entries);
 const count = Object.values(entries).reduce((n, e) => n + e.symbols.length, 0);
 
 // The per-entry-point split: a component page lazy-loads only its own record.
-const splitDir = abs(`${DOCS_APP}/catalog/api`);
+const splitDir = abs(`${DEMOS_APP}/catalog/api`);
 rmSync(splitDir, { recursive: true, force: true });
 mkdirSync(splitDir, { recursive: true });
 for (const [slug, entry] of Object.entries(entries)) {
@@ -290,7 +290,7 @@ const tokens = tokenFiles.map((file) => {
   const source = readFileSync(join(tokenRoot, file), "utf8");
   return { file, names: Object.keys(cssDeclarations(source)) };
 });
-const tokensOut = `${DOCS_APP}/catalog/tokens.generated.json`;
+const tokensOut = `${DEMOS_APP}/catalog/tokens.generated.json`;
 writeJson(tokensOut, tokens);
 console.log(
   `tokens: ${tokens.length} files, ${tokens.reduce((n, t) => n + t.names.length, 0)} declarations → ${tokensOut}`,

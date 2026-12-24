@@ -5,11 +5,11 @@
 //   - the SHELL: the stylesheets of the entry points the docs chrome and its common pages
 //     import (header, catalogue, component page, guide, theme, changelog …), found by
 //     following their imports through packages/angular, plus the utilities at the end of
-//     styles.css → apps/docs/src/generated/library-shell.css, @imported by styles.scss;
+//     styles.css → apps/demos/src/generated/library-shell.css, @imported by styles.scss;
 //   - every OTHER entry point's stylesheets, bundled and minified one file per entry point
-//     → apps/docs/src/generated/library-css/<entry>.css (served at /library-css/);
+//     → apps/demos/src/generated/library-css/<entry>.css (served at /library-css/);
 //   - which of those each demo, template and the home page needs (the same import walk)
-//     → apps/docs/src/app/shared/library-css.generated.ts, read by the route resolvers,
+//     → apps/demos/src/app/shared/library-css.generated.ts, read by the route resolvers,
 //     which link them before the page renders (so the prerendered HTML links them too).
 //
 // The files keep styles.css's order: LIBRARY_CSS lists them in it, and the links are
@@ -21,11 +21,11 @@ import { dirname, join, relative } from "node:path";
 
 import { buildSync } from "esbuild";
 
-import { DOCS_APP, abs, rel, walk, writeText } from "./lib/repo.mjs";
+import { DEMOS_APP, abs, rel, walk, writeText } from "./lib/repo.mjs";
 
 const LIB = "packages/angular";
-const OUT = "apps/docs/src/generated";
-const MAP = `${DOCS_APP}/shared/library-css.generated.ts`;
+const OUT = "apps/demos/src/generated";
+const MAP = `${DEMOS_APP}/shared/library-css.generated.ts`;
 
 /** Docs pages whose components load with their route instead of with the shell. */
 const ROUTED = [/\/demos\//, /\/templates\//, /\/pages\/home\//];
@@ -164,7 +164,7 @@ function appEntries(file, seen = new Set()) {
 }
 
 // ---- the shell and the routed pages ------------------------------------------------------
-const appFiles = tsFiles(DOCS_APP).filter((f) => {
+const appFiles = tsFiles(DEMOS_APP).filter((f) => {
   const r = rel(f);
   return (
     !ROUTED.some((re) => re.test(r)) &&
@@ -192,24 +192,24 @@ const routed = (file) => {
   return [...withCss].filter((e) => need.has(e) && !shell.has(e));
 };
 const slugsIn = (dir, suffix) =>
-  walk(`${DOCS_APP}/${dir}`, (_, name) => name.endsWith(suffix))
-    .filter((f) => dirname(f) === abs(`${DOCS_APP}/${dir}`))
+  walk(`${DEMOS_APP}/${dir}`, (_, name) => name.endsWith(suffix))
+    .filter((f) => dirname(f) === abs(`${DEMOS_APP}/${dir}`))
     .map((f) => f.slice(dirname(f).length + 1, -suffix.length))
     .sort();
 
 const demoCss = Object.fromEntries(
   slugsIn("demos", ".demo.ts").map((s) => [
     s,
-    routed(abs(`${DOCS_APP}/demos/${s}.demo.ts`)),
+    routed(abs(`${DEMOS_APP}/demos/${s}.demo.ts`)),
   ]),
 );
 const templateCss = Object.fromEntries(
   slugsIn("templates", ".template.ts").map((s) => [
     s,
-    routed(abs(`${DOCS_APP}/templates/${s}.template.ts`)),
+    routed(abs(`${DEMOS_APP}/templates/${s}.template.ts`)),
   ]),
 );
-const homeCss = routed(abs(`${DOCS_APP}/pages/home/home.page.ts`));
+const homeCss = routed(abs(`${DEMOS_APP}/pages/home/home.page.ts`));
 
 // ---- write --------------------------------------------------------------------------------
 rmSync(abs(OUT), { recursive: true, force: true });

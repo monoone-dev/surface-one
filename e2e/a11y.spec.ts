@@ -2,15 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readdirSync } from "node:fs";
 
-import { CATALOG } from "../apps/docs/src/app/catalog/catalog";
-import { en } from "../apps/docs/src/app/i18n/messages/en";
+import { CATALOG } from "../apps/demos/src/app/catalog/catalog";
+import { en } from "../apps/demos/src/app/i18n/messages/en";
 
 /** Component slugs: the catalogue (a plain module, no JSON or Angular imports). */
 const SLUGS = CATALOG.map((e) => e.slug);
 /** Guide pages: the English messages, in sidebar order — the routes come from them too. */
 const GUIDE = Object.keys(en.guide.pages);
 /** Templates: one `<slug>.template.ts` each. */
-const TEMPLATES = readdirSync("apps/docs/src/app/templates")
+const TEMPLATES = readdirSync("apps/demos/src/app/templates")
   .filter((f) => f.endsWith(".template.ts"))
   .map((f) => f.slice(0, -".template.ts".length))
   .sort();

@@ -1,4 +1,4 @@
-// The docs templates: apps/docs/src/app/templates/<slug>.template.ts (Angular), vue/<slug>.vue
+// The docs templates: apps/demos/src/app/templates/<slug>.template.ts (Angular), vue/<slug>.vue
 // (its Vue twin) and react/<slug>.tsx (its React twin) share two framework-free files:
 //   - data/<slug>.ts — the mock data, imported by all three;
 //   - styles/<slug>.css — the stylesheet: Angular's `styleUrl`, Vue's `<style scoped src>`, and
@@ -10,7 +10,7 @@
 //   per template, so a page loads only its own sources; templates/sources/templates.generated.json
 //   holds them all for scripts that are not bundled (scripts/build-ai.mjs).
 //
-// The same for the component demos: apps/docs/src/app/demos/vue/<slug>.vue and
+// The same for the component demos: apps/demos/src/app/demos/vue/<slug>.vue and
 // react/<slug>.tsx (the twins of <slug>.demo.ts)
 // → demos/sources/<slug>.generated.ts (`vue`, `react`), a lazy loader per slug in
 //   demos/sources/index.generated.ts, and every twin in demos/sources/twins.generated.json
@@ -29,9 +29,9 @@ import { join } from "node:path";
 
 import postcss from "postcss";
 
-import { DOCS_APP, abs, rel } from "./lib/repo.mjs";
+import { DEMOS_APP, abs, rel } from "./lib/repo.mjs";
 
-const dir = abs(`${DOCS_APP}/templates`);
+const dir = abs(`${DEMOS_APP}/templates`);
 const out = join(dir, "sources");
 const scopedOut = join(dir, "styles/scoped");
 
@@ -168,7 +168,7 @@ console.log(
 );
 
 // ---- Demos: the Vue and React twins shown under a component page's "Code" tab ----
-const demoDir = abs(`${DOCS_APP}/demos`);
+const demoDir = abs(`${DEMOS_APP}/demos`);
 const demoOut = join(demoDir, "sources");
 rmSync(demoOut, { recursive: true, force: true });
 mkdirSync(demoOut, { recursive: true });

@@ -9,7 +9,7 @@ const slugs = (folder: string) =>
   readdirSync(`${CONTENT}/en/${folder}`).map((file) => file.slice(0, -3));
 const COMPONENTS = slugs("components");
 const GUIDE = slugs("guide");
-const TEMPLATES = readdirSync("apps/docs/src/app/templates/vue").map((file) =>
+const TEMPLATES = readdirSync("apps/demos/src/app/templates/vue").map((file) =>
   file.slice(0, -".vue".length),
 );
 

@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * `npm run build:site` (or `npm run build` when Storybook is not needed).
  *
  * - `site`: the published documentation site (apps/site → dist/site).
- * - `angular`: the unpublished Angular app (apps/docs → dist/docs/browser), which renders
+ * - `angular`: the unpublished Angular app (apps/demos → dist/demos/browser), which renders
  *   every @surface-one/angular demo and template for the component behaviour tests.
  */
 const serve = (dir: string, port: number) => ({
@@ -32,5 +32,5 @@ export default defineConfig({
     { ...project("site", 4320), testMatch: "site/**/*.spec.ts" },
     { ...project("angular", 4310), testIgnore: "site/**" },
   ],
-  webServer: [serve("dist/site", 4320), serve("dist/docs/browser", 4310)],
+  webServer: [serve("dist/site", 4320), serve("dist/demos/browser", 4310)],
 });

@@ -115,7 +115,7 @@ export function soneTestConfig(options: SoneTestOptions) {
   return {
     plugins: options.plugins,
     resolve: {
-      // The docs templates (apps/docs/src/app/templates/<framework>) import the package by name.
+      // The docs templates (apps/demos/src/app/templates/<framework>) import the package by name.
       alias: [
         ...coreAlias,
         {

@@ -7,7 +7,7 @@ description: Use before planning, changing or verifying Surface One design syste
 
 Read this repository AGENTS.md first; workspace git policy and current owner instructions take precedence. Read the relevant project card, then confirm paths and commands in source.
 
-npm workspace: packages/tokens, angular, vue, react, react-native, core, angular-mcp and skills; apps/site (the published Nuxt docs), apps/docs (unpublished Angular demos and templates) and Angular Storybook. Read existing add-component and framework consumer skills before implementation.
+npm workspace: packages/tokens, angular, vue, react, react-native, core, angular-mcp and skills; apps/site (the published Nuxt docs), apps/demos (unpublished Angular demos and templates) and Angular Storybook. Read existing add-component and framework consumer skills before implementation.
 
 npm start serves docs; npm run storybook serves Storybook. Shared tokens and markup/a11y semantics must agree across framework twins. Use package.json and scripts/lib/packages.mjs for current package identities; do not infer publication targets from stale docs.
 

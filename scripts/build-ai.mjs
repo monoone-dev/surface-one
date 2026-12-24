@@ -5,7 +5,7 @@
 //
 //   packages/angular-mcp/data/surface-one-angular.json   ← @surface-one/angular-mcp
 //   packages/skills/skills/*/references/*.md              ← @surface-one/skills
-//   apps/docs/src/app/catalog/availability.generated.json ← the docs component pages
+//   apps/demos/src/app/catalog/availability.generated.json ← the docs component pages
 //
 // Run with `npm run ai:build` (part of `npm run build`). Never edit the outputs by hand.
 import { existsSync } from "node:fs";
@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 import { readChangelog } from "./changelog.mjs";
 import {
-  DOCS_APP as docs,
+  DEMOS_APP as docs,
   abs,
   readJson,
   readText as read,
@@ -63,7 +63,7 @@ function snippet(node, file, name) {
 }
 
 /**
- * Splits a docs demo (apps/docs/src/app/demos/<slug>.demo.ts) into the Angular template and
+ * Splits a docs demo (apps/demos/src/app/demos/<slug>.demo.ts) into the Angular template and
  * the Angular component (the template replaced by TEMPLATE_SLOT, so it is stored once). Its
  * Vue and React twins are real files next to it (demos/vue/<slug>.vue, demos/react/<slug>.tsx).
  */

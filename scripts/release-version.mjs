@@ -68,7 +68,7 @@ const replaceIn = (file, pattern, replacement) => {
   writeText(file, before.replace(pattern, replacement));
 };
 replaceIn(
-  "apps/docs/src/app/site.config.ts",
+  "apps/demos/src/app/site.config.ts",
   /version: "[^"]+"/,
   `version: "${version}"`,
 );

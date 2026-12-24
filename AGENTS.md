@@ -17,7 +17,7 @@ The design system extracted from IndexOne, published as packages:
   prerendered (SSG) for SEO, in nine languages. Pages are Markdown, `content/<locale>/{components,guide}`;
   the code lives in `libs/<type>-<name>`, `app/` only wires it. It opens in the Minimalist skin and its
   live previews are the Vue demos.
-- `apps/docs` — an unpublished Angular app: it holds the demos and templates of every framework,
+- `apps/demos` — an unpublished Angular app: it holds the demos and templates of every framework,
   renders the Angular ones for the browser tests and gives Storybook its build target. Its own page
   copy is not published: never edit it for a docs change.
 
@@ -42,7 +42,7 @@ The design system extracted from IndexOne, published as packages:
   where they hold state, SSR-safe), the twins of the Vue ones: the same markup and the same
   generated stylesheets. `v-model` becomes a controlled + uncontrolled pair (`value` /
   `defaultValue` / `onValueChange`), slots become `children` and `ReactNode` props. Each docs demo
-  has its React twin in `apps/docs/src/app/demos/react/<slug>.tsx` (and its Vue twin in
+  has its React twin in `apps/demos/src/app/demos/react/<slug>.tsx` (and its Vue twin in
   `demos/vue/<slug>.vue`); `npm run test:react` / `test:vue` compile and render every one.
 - `packages/react-native` → `@surface-one/react-native` — React Native / Expo components (`Sone*`),
   the mobile twins: the same names, props and a11y semantics, drawn with React Native primitives
@@ -87,8 +87,8 @@ When they disagree: spartan/ui for the API, shadcn/ui for the visuals, Nuxt UI f
   `apps/site/content/<locale>/**/*.md` and `apps/site/i18n/locales/<locale>.json` (en, pl, es, it,
   fr, pt, de, zh, ja — the IndexOne website's languages); a page or key missing from a locale fails
   the build.
-- **Docs.** A new component gets a story, a catalogue entry (`apps/docs/src/app/catalog/catalog.ts`),
-  a demo (`apps/docs/src/app/demos/<slug>.demo.ts`, with `demos/vue/<slug>.vue` /
+- **Docs.** A new component gets a story, a catalogue entry (`apps/demos/src/app/catalog/catalog.ts`),
+  a demo (`apps/demos/src/app/demos/<slug>.demo.ts`, with `demos/vue/<slug>.vue` /
   `demos/react/<slug>.tsx` for its twins) and a page in every locale
   (`apps/site/content/<locale>/components/<slug>.md`). API tables are generated
   (`npm run docs:api`) — never hand-written.
@@ -127,7 +127,7 @@ npm run lint              # eslint: sone- selectors, OnPush and signals in Angul
 npm run test:stylelint-config  # fixtures: the shared stylelint config still rejects each raw value
 npm run build             # tokens → library → docs (prerendered to dist/site)
 npm run build:site        # build + Storybook merged under /storybook/
-npm run start:angular-docs  # the unpublished Angular demo app (http://localhost:4200)
+npm run start:demos  # the unpublished Angular demo app (http://localhost:4200)
 npm run test:a11y         # axe-core and behaviour over the built site and the Angular demo app
 npm run ai:build          # MCP data + skill references
 npm run test:mcp          # MCP server end-to-end over stdio

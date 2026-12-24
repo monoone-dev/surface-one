@@ -307,7 +307,7 @@ export default class TemplatePage {
       : null,
   );
   protected readonly source = computed(() => {
-    const base = `${SITE.repository}/blob/main/apps/docs/src/app/templates`;
+    const base = `${SITE.repository}/blob/main/apps/demos/src/app/templates`;
     if (this.framework() === "vue" && this.template()?.vue)
       return `${base}/vue/${this.slug()}.vue`;
     if (this.framework() === "react" && this.template()?.react)

@@ -1,9 +1,9 @@
 // `npm run generate`: every generated file of the repo, once, in dependency order —
 //
-//   docs:api         apps/docs/src/app/catalog/{api,tokens}.generated.json
-//   docs:changelog   apps/docs/src/app/pages/changelog/changelog.generated.json
-//   docs:templates   apps/docs/src/app/templates/sources/*.generated.ts
-//   docs:css         apps/docs/src/generated (the component CSS split by docs page)
+//   docs:api         apps/demos/src/app/catalog/{api,tokens}.generated.json
+//   docs:changelog   apps/demos/src/app/pages/changelog/changelog.generated.json
+//   docs:templates   apps/demos/src/app/templates/sources/*.generated.ts
+//   docs:css         apps/demos/src/generated (the component CSS split by docs page)
 //   ai:build         packages/angular-mcp/data + packages/skills/skills/*/references
 //   <workspace>      the `generate` script of every workspace that has one (the Vue and
 //                    React icons, host CSS and demo snippets)

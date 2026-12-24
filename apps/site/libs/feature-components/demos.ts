@@ -1,7 +1,7 @@
 import { markRaw, type Component } from "vue";
 
 const demos = import.meta.glob<{ default: Component }>(
-  "../../../docs/src/app/demos/vue/*.vue",
+  "../../../demos/src/app/demos/vue/*.vue",
 );
 
 export const loadDemo = async (slug: string) => {

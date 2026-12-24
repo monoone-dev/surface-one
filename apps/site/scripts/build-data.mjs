@@ -21,7 +21,7 @@ const data = JSON.parse(
     "utf8",
   ),
 );
-const DOCS = `${root}apps/docs/src/app`;
+const DOCS = `${root}apps/demos/src/app`;
 
 const write = (path, value) =>
   writeFileSync(`${out}${path}`, JSON.stringify(value));
