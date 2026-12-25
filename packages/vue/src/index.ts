@@ -7,7 +7,7 @@
  *   import "@surface-one/tokens";
  *   import "@surface-one/vue/styles.css";
  */
-export const VERSION = "0.37.0";
+export const VERSION = "0.37.1";
 
 export * from "./components";
 export * from "./component-names";
