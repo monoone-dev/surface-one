@@ -5,6 +5,27 @@ Every release of `@surface-one/tokens`, `@surface-one/angular`, `@surface-one/an
 [release-please](https://github.com/googleapis/release-please) from the Conventional Commits on
 `main` — do not edit released sections by hand.
 
+## [0.38.0](https://github.com/monoone-dev/surface-one/compare/v0.37.1...v0.38.0) (2026-12-30)
+
+
+### Features
+
+* **demos:** turn the editor template into a notes app on the live editor ([0ff28bd](https://github.com/monoone-dev/surface-one/commit/0ff28bd6b77721103f1d45cc88e2246749cfbcff))
+* **markdown:** edit and preview markdown in place, with coloured code ([ebe85a6](https://github.com/monoone-dev/surface-one/commit/ebe85a60b18e115bb7e579cefde515acae8551c1))
+* **markdown:** edit and preview markdown in place, with coloured code ([dca4444](https://github.com/monoone-dev/surface-one/commit/dca4444abedc11d6e81e3e9c8f2411665eda7148))
+* **markdown:** move blocks by drag and drop and insert them with a slash in the live editor ([f18ffbc](https://github.com/monoone-dev/surface-one/commit/f18ffbc0e17d149dfa474ebedb04300c2657719b))
+* **site:** put the full live editor demo on the markdown page ([01028c0](https://github.com/monoone-dev/surface-one/commit/01028c0e036b568fe1d8b2362c18af711aa22bf0))
+* **site:** show the component preview and its code in tabs ([39ebfcd](https://github.com/monoone-dev/surface-one/commit/39ebfcd491b6b6c7340f1ceacdcafb57f4f79e8c))
+
+
+### Bug fixes
+
+* **markdown:** close a code fence as it is typed so it never swallows the text below ([b0c09d4](https://github.com/monoone-dev/surface-one/commit/b0c09d40f08b3fda12c96347bfe242b22fcca707))
+* **markdown:** draw highlights inside the live editor's table cells ([3f4439e](https://github.com/monoone-dev/surface-one/commit/3f4439e1ba08b77957defa3623cbbe3da1d939b9))
+* **markdown:** fall back to the textarea when the live editor does not load ([7d01d7c](https://github.com/monoone-dev/surface-one/commit/7d01d7cf5355a76a253764c8e1751d8e5020ca93))
+* **markdown:** stop the docked toolbar from freezing the page with reduced motion ([15b09de](https://github.com/monoone-dev/surface-one/commit/15b09de77f3ceaa5ba934f1ae467e39d09a0ba14))
+* **markdown:** turn the text after a new code fence into its code ([c36d7e2](https://github.com/monoone-dev/surface-one/commit/c36d7e275fbc2b17113b4efbe1b2fe2f42ae84ce))
+
 ## [0.37.1](https://github.com/monoone-dev/surface-one/compare/v0.37.0...v0.37.1) (2026-12-24)
 
 
