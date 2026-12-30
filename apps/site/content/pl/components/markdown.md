@@ -23,7 +23,7 @@ Blok kodu jest kolorowany według języka wpisanego po płotku (` ```ts `, ` ```
 
 ## Edytor na żywo
 
-Z opcją `live` edytor już podczas pisania pokazuje tekst tak, jak będzie wyglądał. Wymaga opcjonalnych pakietów CodeMirror.
+Z opcją `live` edytor już podczas pisania pokazuje tekst tak, jak będzie wyglądał. Wymaga opcjonalnych pakietów CodeMirror. Aby wypróbować go na całym dokumencie, otwórz [szablon notatnika](/templates/editor).
 
 - Nagłówki, punktory, pola zadań i cytaty pozostają narysowane, gdy pojawia się przy nich kursor, więc tekst się nie przesuwa. Backspace na początku tekstu usuwa znacznik, a strzałka w lewo wchodzi w jego źródło.
 - Pogrubienia, linki i inne znaczniki w tekście pokazują źródło tylko pod kursorem, nigdy podczas zaznaczania.

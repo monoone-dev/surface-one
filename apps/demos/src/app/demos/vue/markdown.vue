@@ -119,6 +119,13 @@ const release = ref(
 
 <template>
   <div class="demo-stack" style="max-width: 680px; width: 100%">
+    <SoneMarkdownEditor
+      v-model="release"
+      live
+      aria-label="Release notes"
+      placeholder="Write in markdown…"
+      :tabs="false"
+    />
     <SoneField>
       <SoneFieldLabel for="markdown-source">Markdown</SoneFieldLabel>
       <textarea id="markdown-source" v-model="note" rows="6"></textarea>
@@ -129,13 +136,6 @@ const release = ref(
       aria-label="Meeting note"
       placeholder="Write in markdown…"
       :min-rows="5"
-    />
-    <SoneMarkdownEditor
-      v-model="release"
-      live
-      aria-label="Release notes"
-      placeholder="Write in markdown…"
-      :tabs="false"
     />
     <SoneMarkdown data-testid="markdown-diagrams" :source="lecture" />
   </div>

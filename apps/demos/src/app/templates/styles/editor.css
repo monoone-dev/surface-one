@@ -5,7 +5,8 @@
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
   gap: var(--island-inset);
-  height: 680px;
+  /* The whole window, so a note opened on its own reads like an app. */
+  height: max(680px, 100dvh);
   padding: var(--island-inset);
   background: var(--app-backdrop);
 }
@@ -85,66 +86,67 @@
 .doc-pane {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   min-width: 0;
   /* The editor scrolls inside its pane: the docked toolbar floats at the bottom of
      this region, not of the whole page. */
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-5) var(--space-6);
   border-radius: var(--island-radius);
   background: var(--surface-base);
   box-shadow: var(--island-shadow);
 }
 .doc-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface-base);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
 }
-.doc-bar .title {
-  flex: 1 1 14rem;
-  width: auto;
+.doc-status {
+  margin-right: auto;
+}
+.doc-page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+.title {
+  width: 100%;
   height: auto;
-  padding: var(--space-1) 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
   box-shadow: none;
 }
-.doc-bar .title:focus-visible {
+.title:focus-visible {
   outline: none;
   box-shadow: inset 0 calc(var(--border-width-thick) * -1) 0 var(--accent);
 }
-.dock-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
 .editor {
+  /* A click below a short note still lands in its text. */
+  --markdown-editor-min-height: 60dvh;
   flex: 1 0 auto;
-}
-.tools {
-  margin-left: auto;
-}
-.doc-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--font-size-xs);
 }
 @media (max-width: 720px) {
   .editor-app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    height: 760px;
+    height: max(760px, 100dvh);
   }
   .docs {
     border-right: 0;
@@ -152,7 +154,8 @@
     max-height: 11rem;
     overflow-y: auto;
   }
-  .doc-pane {
-    padding: var(--space-4);
+  .doc-bar,
+  .doc-page {
+    padding-inline: var(--space-4);
   }
 }

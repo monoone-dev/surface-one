@@ -23,7 +23,7 @@ Ein Codeblock wird nach der Sprache eingefärbt, die hinter dem Zaun steht (` ``
 
 ## Live-Editor
 
-Mit `live` zeigt der Editor den Text schon beim Schreiben so, wie er später aussieht. Dafür sind die optionalen CodeMirror-Pakete nötig.
+Mit `live` zeigt der Editor den Text schon beim Schreiben so, wie er später aussieht. Dafür sind die optionalen CodeMirror-Pakete nötig. Um ihn an einem ganzen Dokument auszuprobieren, öffnen Sie die [Notizvorlage](/templates/editor).
 
 - Überschriften, Aufzählungszeichen, Aufgabenkästchen und Zitate bleiben gezeichnet, wenn der Cursor sie erreicht, der Text verschiebt sich also nicht. Die Rücktaste am Textanfang entfernt die Markierung, die linke Pfeiltaste führt in ihren Quelltext.
 - Fettschrift, Links und andere Inline-Auszeichnungen zeigen ihren Quelltext nur unter dem Cursor, nie beim Markieren.

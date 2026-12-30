@@ -23,7 +23,7 @@ Un bloque de código se colorea según el lenguaje escrito tras la valla (` ```t
 
 ## Editor en vivo
 
-Con `live`, el editor muestra el texto tal como se leerá mientras escribes. Necesita los paquetes opcionales de CodeMirror.
+Con `live`, el editor muestra el texto tal como se leerá mientras escribes. Necesita los paquetes opcionales de CodeMirror. Para probarlo en un documento completo, abre la [plantilla de notas](/templates/editor).
 
 - Los títulos, viñetas, casillas de tareas y citas siguen dibujados cuando llega el cursor, así que el texto no se mueve. Retroceso al principio del texto quita la marca y la flecha izquierda entra en su código fuente.
 - La negrita, los enlaces y las demás marcas en línea muestran su código fuente solo bajo el cursor, nunca mientras seleccionas.

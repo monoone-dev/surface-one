@@ -10,6 +10,13 @@ import {
 } from "@surface-one/angular/markdown";
 
 const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
+  <sone-markdown-editor
+    live
+    ariaLabel="Release notes"
+    placeholder="Write in markdown…"
+    [tabs]="false"
+    [(value)]="release"
+  />
   <div soneField>
     <label soneFieldLabel for="markdown-source">Markdown</label>
     <textarea
@@ -26,13 +33,6 @@ const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
     placeholder="Write in markdown…"
     [minRows]="5"
     [(value)]="draft"
-  />
-  <sone-markdown-editor
-    live
-    ariaLabel="Release notes"
-    placeholder="Write in markdown…"
-    [tabs]="false"
-    [(value)]="release"
   />
   <sone-markdown data-testid="markdown-diagrams" [source]="lecture" />
 </div>`;

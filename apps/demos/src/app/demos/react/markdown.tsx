@@ -117,6 +117,14 @@ export default function MarkdownDemo() {
   return (
     <SoneMermaidContext.Provider value={loadMermaid}>
       <div className="demo-stack" style={{ maxWidth: 680, width: "100%" }}>
+        <SoneMarkdownEditor
+          live
+          ariaLabel="Release notes"
+          placeholder="Write in markdown…"
+          tabs={false}
+          value={release}
+          onValueChange={setRelease}
+        />
       <SoneField>
         <SoneFieldLabel htmlFor="markdown-source">Markdown</SoneFieldLabel>
         <textarea
@@ -134,14 +142,6 @@ export default function MarkdownDemo() {
         value={draft}
         onValueChange={setDraft}
       />
-        <SoneMarkdownEditor
-          live
-          ariaLabel="Release notes"
-          placeholder="Write in markdown…"
-          tabs={false}
-          value={release}
-          onValueChange={setRelease}
-        />
         <SoneMarkdown data-testid="markdown-diagrams" source={LECTURE} />
       </div>
     </SoneMermaidContext.Provider>

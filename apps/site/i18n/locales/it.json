@@ -242,6 +242,7 @@
     "reset": "Ripristina"
   },
   "templates": {
+    "fullScreen": "Apri a schermo intero",
     "title": "Modelli",
     "description": "Schermate pronte all'uso composte con i componenti di SurfaceOne: dashboard, chat IA, impostazioni, note di riunione, accesso e registrazione, un modulo con validazione, messaggi, uno spazio di lavoro con due barre laterali, un editor markdown, media, finanze, un CRM, un negozio online, una bacheca dello sprint, un editor di workflow, una documentazione, un changelog e una landing page.",
     "lead": "Schermate complete realizzate solo con il pacchetto. Copiale come punto di partenza.",
@@ -294,7 +295,7 @@
       },
       "editor": {
         "title": "Editor markdown",
-        "description": "Un editor di documenti con elenco dei file, barra di formattazione, modalità scrittura, divisa e anteprima e salvataggio automatico."
+        "description": "Un'app di note con elenco delle note, testo modificabile sul posto, vista sorgente, vista lettura e salvataggio automatico."
       },
       "media": {
         "title": "Media",

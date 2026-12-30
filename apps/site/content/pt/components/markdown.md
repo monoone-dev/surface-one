@@ -23,7 +23,7 @@ Um bloco de código é colorido conforme a linguagem escrita depois da cerca (` 
 
 ## Editor ao vivo
 
-Com `live`, o editor mostra o texto como ele será lido enquanto você digita. Ele precisa dos pacotes opcionais do CodeMirror.
+Com `live`, o editor mostra o texto como ele será lido enquanto você digita. Ele precisa dos pacotes opcionais do CodeMirror. Para experimentá-lo em um documento inteiro, abra o [template de notas](/templates/editor).
 
 - Títulos, marcadores, caixas de tarefa e citações continuam desenhados quando o cursor chega, então o texto não se move. Backspace no início do texto remove o marcador, e a seta para a esquerda entra no código-fonte dele.
 - Negrito, links e outras marcas em linha mostram o código-fonte apenas sob o cursor, nunca durante uma seleção.

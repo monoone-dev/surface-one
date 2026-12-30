@@ -23,7 +23,7 @@ Un bloc de code est coloré selon le langage écrit après la clôture (` ```ts 
 
 ## Éditeur en direct
 
-Avec `live`, l'éditeur montre le texte tel qu'il sera lu pendant la saisie. Il nécessite les paquets optionnels de CodeMirror.
+Avec `live`, l'éditeur montre le texte tel qu'il sera lu pendant la saisie. Il nécessite les paquets optionnels de CodeMirror. Pour l’essayer sur un document entier, ouvrez le [modèle de notes](/templates/editor).
 
 - Les titres, puces, cases de tâche et citations restent dessinés quand le curseur arrive : le texte ne bouge pas. Retour arrière au début du texte retire le marqueur, et la flèche gauche entre dans sa source.
 - Le gras, les liens et les autres marques en ligne ne montrent leur source que sous le curseur, jamais pendant une sélection.

@@ -23,7 +23,7 @@ Un blocco di codice è colorato in base al linguaggio scritto dopo il delimitato
 
 ## Editor dal vivo
 
-Con `live`, l'editor mostra il testo come verrà letto mentre scrivi. Richiede i pacchetti opzionali di CodeMirror.
+Con `live`, l'editor mostra il testo come verrà letto mentre scrivi. Richiede i pacchetti opzionali di CodeMirror. Per provarlo su un documento intero, apri il [modello di note](/templates/editor).
 
 - Titoli, punti elenco, caselle delle attività e citazioni restano disegnati quando arriva il cursore, quindi il testo non si sposta. Backspace all'inizio del testo toglie il marcatore e la freccia sinistra entra nel suo sorgente.
 - Grassetto, link e altri segni in linea mostrano il sorgente solo sotto il cursore, mai durante una selezione.
