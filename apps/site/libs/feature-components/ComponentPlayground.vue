@@ -12,16 +12,25 @@ import {
   SoneDialogHeader,
   SoneDialogTitle,
   SoneIcon,
+  SoneTabsList,
+  SoneTabsTrigger,
 } from "@surface-one/vue";
-import { computed, ref } from "vue";
+import { computed, ref, useId } from "vue";
 
 import { loadDemo } from "./demos";
+
+const TABS = [
+  { value: "component", label: "ui.componentTab" },
+  { value: "code", label: "ui.codeTab" },
+] as const;
 
 const { slug } = defineProps<{ slug: string }>();
 
 const { t } = useI18n();
 const { entries } = useCatalog();
 const { framework, current } = usePreferences();
+const id = useId();
+const tab = ref<(typeof TABS)[number]["value"]>("component");
 const run = ref(0);
 const expanded = ref(false);
 
@@ -41,9 +50,22 @@ const file = computed(() => `${slug}.${current.value.extension}`);
 
 <template>
   <div class="playground">
-    <div class="live">
-      <div class="live-bar">
-        <strong>{{ t("a11y.preview") }}</strong>
+    <div class="bar">
+      <SoneTabsList role="tablist" :aria-label="name">
+        <SoneTabsTrigger
+          v-for="item in TABS"
+          :id="`${id}-${item.value}-tab`"
+          :key="item.value"
+          role="tab"
+          :active="tab === item.value"
+          :aria-selected="tab === item.value"
+          :aria-controls="`${id}-${item.value}`"
+          @click="tab = item.value"
+        >
+          {{ t(item.label) }}
+        </SoneTabsTrigger>
+      </SoneTabsList>
+      <div v-show="tab === 'component'" class="tools">
         <button
           type="button"
           class="tool"
@@ -61,17 +83,29 @@ const file = computed(() => `${slug}.${current.value.extension}`);
           <SoneIcon icon="zoom-in" size="sm" />
         </button>
       </div>
-      <div class="live-stage dots">
-        <div class="live-content">
-          <component :is="Demo" v-if="Demo && !expanded" :key="run" />
-        </div>
+    </div>
+    <!-- Both stay rendered: the demo keeps its state, and the code is in the prerendered page. -->
+    <div
+      v-show="tab === 'component'"
+      :id="`${id}-component`"
+      class="live-stage dots"
+      role="tabpanel"
+      :aria-labelledby="`${id}-component-tab`"
+    >
+      <div class="live-content">
+        <component :is="Demo" v-if="Demo && !expanded" :key="run" />
       </div>
     </div>
-    <div class="sample">
+    <div
+      v-show="tab === 'code'"
+      :id="`${id}-code`"
+      class="sample"
+      role="tabpanel"
+      :aria-labelledby="`${id}-code-tab`"
+    >
       <CodeBlock
         v-if="source"
         fill
-        collapsible
         :code="source"
         :lang="current.lang"
         :title="file"
@@ -99,25 +133,26 @@ const file = computed(() => `${slug}.${current.value.extension}`);
 
 <style scoped lang="scss">
 .playground {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: clip;
   border: var(--border-width-thin) solid var(--border-strong);
   border-radius: var(--radius-xl);
 }
 
-.live,
-.sample {
-  min-width: 0;
-}
-
-.live {
+.bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--border);
+}
+
+.tools {
+  display: flex;
 }
 
 .sample {
-  border-inline-start: var(--border-width-thin) solid var(--border);
+  min-height: 22rem;
   background: var(--surface-hover);
 }
 
@@ -126,23 +161,8 @@ const file = computed(() => `${slug}.${current.value.extension}`);
   padding: var(--space-5);
 }
 
-.live-bar {
-  display: flex;
-  align-items: center;
-  min-height: var(--space-7);
-  padding-inline: var(--space-4) var(--space-2);
-  border-bottom: var(--border-width-thin) solid var(--border);
-  font-size: var(--font-size-sm);
-}
-
-.live-bar strong {
-  margin-inline-end: auto;
-  font-weight: var(--font-weight-medium);
-}
-
 .live-stage {
   display: grid;
-  flex: 1;
   align-items: center;
   min-width: 0;
   min-height: 22rem;
@@ -163,16 +183,5 @@ const file = computed(() => `${slug}.${current.value.extension}`);
   margin: var(--space-3) 0 0;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
-}
-
-@media (width < 1200px) {
-  .playground {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sample {
-    border-inline-start: 0;
-    border-top: var(--border-width-thin) solid var(--border);
-  }
 }
 </style>

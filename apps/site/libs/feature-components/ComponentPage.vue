@@ -136,6 +136,11 @@ usePageSeo({
 </template>
 
 <style scoped lang="scss">
+.component-body :deep(:is(p, li) > a) {
+  text-decoration: underline;
+  text-underline-offset: var(--link-underline-offset);
+}
+
 .crumbs {
   display: flex;
   gap: var(--space-2);

@@ -4,6 +4,7 @@ import {
   Directive,
   ElementRef,
   Injector,
+  PLATFORM_ID,
   TemplateRef,
   ViewEncapsulation,
   afterNextRender,
@@ -22,7 +23,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet, isPlatformBrowser } from "@angular/common";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 import { SoneButtonDirective } from "@surface-one/angular/button";
 import { SONE_MENU_PARTS } from "@surface-one/angular/menu";
@@ -51,6 +52,7 @@ import {
   continueList,
 } from "./markdown-commands";
 import {
+  type MarkdownBlockLabels,
   type MarkdownEditorAppearance,
   type MarkdownEditorMode,
   type MarkdownEditorToolbar,
@@ -123,6 +125,25 @@ const TOOLBAR_LABELS: MarkdownToolbarLabels = {
   outdent: $localize`:Markdown formatting toolbar button:Decrease indent`,
 };
 
+const BLOCK_LABELS: MarkdownBlockLabels = {
+  hint: $localize`:Hint on an empty line of the live markdown editor:Press / to insert blocks`,
+  hintList: $localize`:Hint in an empty list item of the live markdown editor:List`,
+  hintTask: $localize`:Hint in an empty task of the live markdown editor:To-do`,
+  hintQuote: $localize`:Hint in an empty quote of the live markdown editor:Empty quote`,
+  menu: $localize`:Name of the live markdown editor's list of blocks to insert:Blocks`,
+  text: $localize`:Block of the live markdown editor - a plain paragraph:Text`,
+  table: $localize`:Block of the live markdown editor:Table`,
+  divider: $localize`:Block of the live markdown editor - a horizontal rule:Divider`,
+  add: $localize`:Button beside a block of the live markdown editor:Add a block below`,
+  handle: $localize`:Button beside a block of the live markdown editor:Drag to move, click for actions`,
+  actions: $localize`:Name of the live markdown editor's menu of a block:Block actions`,
+  moveUp: $localize`:Action on a block of the live markdown editor:Move up`,
+  moveDown: $localize`:Action on a block of the live markdown editor:Move down`,
+  duplicate: $localize`:Action on a block of the live markdown editor:Duplicate`,
+  remove: $localize`:Action on a block of the live markdown editor:Delete`,
+};
+const BLOCK_TOOLS = { toolbar: TOOLBAR_LABELS, blocks: BLOCK_LABELS };
+
 type LiveMarkdownModule = typeof import("./live/live-markdown");
 
 // Kept after the first load so a remounted editor is created synchronously, in the same render
@@ -131,14 +152,20 @@ let liveModule: LiveMarkdownModule | null = null;
 let liveModuleLoading: Promise<LiveMarkdownModule> | null = null;
 
 export function preloadLiveMarkdown(): void {
-  void loadLiveMarkdown();
+  loadLiveMarkdown().catch(() => undefined);
 }
 
 function loadLiveMarkdown(): Promise<LiveMarkdownModule> {
-  liveModuleLoading ??= import("./live/live-markdown").then((module) => {
-    liveModule = module;
-    return module;
-  });
+  liveModuleLoading ??= import("./live/live-markdown").then(
+    (module) => {
+      liveModule = module;
+      return module;
+    },
+    (error: unknown) => {
+      liveModuleLoading = null;
+      throw error;
+    },
+  );
   return liveModuleLoading;
 }
 
@@ -182,6 +209,8 @@ function loadLiveMarkdown(): Promise<LiveMarkdownModule> {
 })
 export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   private readonly injector = inject(Injector);
+  /** CodeMirror needs a DOM: the server renders the live editor's empty host. */
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly id = soneId("sone-md-editor");
 
@@ -208,6 +237,8 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly textareaClass = input("");
   readonly live = input(false, { transform: booleanAttribute });
+  /** With `live`: handles that move blocks, the `/` list and the hints on empty lines. */
+  readonly blockTools = input(true, { transform: booleanAttribute });
   readonly imageSource = input<MarkdownImageResolver | null>(null);
 
   readonly shortcuts = input(true, { transform: booleanAttribute });
@@ -241,15 +272,19 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
     },
   );
 
+  /** The live editor could not be loaded: the plain textarea takes over. */
+  protected readonly liveFailed = signal(false);
+
   private readonly _preloadLive = effect(() => {
-    if (this.live()) {
-      void loadLiveMarkdown();
+    this.liveFailed.set(false);
+    if (this.live() && this.browser) {
+      preloadLiveMarkdown();
     }
   });
 
   private readonly _mountLive = effect((onCleanup) => {
     const host = this.liveHost()?.nativeElement;
-    if (!host) {
+    if (!host || !this.browser) {
       return;
     }
     let surface: LiveMarkdownSurface | null = null;
@@ -280,7 +315,11 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
     if (liveModule) {
       mount(liveModule);
     } else {
-      void loadLiveMarkdown().then(mount);
+      loadLiveMarkdown().then(mount, (error: unknown) => {
+        if (cancelled) return;
+        console.error("SurfaceOne: the live editor did not load.", error);
+        this.liveFailed.set(true);
+      });
     }
     onCleanup(() => {
       cancelled = true;
@@ -310,6 +349,7 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
       readOnly: this.readonly() || this.isDisabled(),
       attributes,
       imageSource: this.imageSource(),
+      blockTools: this.blockTools() ? BLOCK_TOOLS : null,
     };
   });
 

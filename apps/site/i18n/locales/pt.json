@@ -242,6 +242,7 @@
     "reset": "Redefinir"
   },
   "templates": {
+    "fullScreen": "Abrir em tela cheia",
     "title": "Templates",
     "description": "Telas prontas compostas com componentes do SurfaceOne: dashboard, chat com IA, configurações, notas de reunião, login e cadastro, um formulário com validação, mensagens, um espaço de trabalho com duas barras laterais, um editor de markdown, mídia, finanças, um CRM, uma loja online, um quadro de sprint, um editor de fluxos de trabalho, uma documentação, um changelog e uma landing page.",
     "lead": "Telas completas construídas apenas com o pacote. Copie-as como ponto de partida.",
@@ -294,7 +295,7 @@
       },
       "editor": {
         "title": "Editor de markdown",
-        "description": "Um editor de documentos com lista de arquivos, barra de formatação, modos de escrita, dividido e pré-visualização, e salvamento automático."
+        "description": "Um app de notas com lista de notas, texto editado no lugar, visualização do código, modo de leitura e salvamento automático."
       },
       "media": {
         "title": "Mídia",
@@ -359,6 +360,8 @@
     "back": "Voltar ao início"
   },
   "ui": {
+    "componentTab": "Componente",
+    "codeTab": "Código",
     "copy": "Copiar",
     "showAll": "Mostrar todo o código",
     "showLess": "Mostrar menos",

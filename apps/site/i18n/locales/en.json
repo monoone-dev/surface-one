@@ -242,6 +242,7 @@
     "reset": "Reset"
   },
   "templates": {
+    "fullScreen": "Open full screen",
     "title": "Templates",
     "description": "Ready-made screens composed from SurfaceOne components: dashboard, AI chat, settings, meeting notes, sign-in and sign-up, a validated form, messages, a two-sidebar workspace, a markdown editor, media, finances, a CRM, an online store, a sprint board, a workflow editor, documentation, a changelog and a landing page.",
     "lead": "Full screens built only from the package. Copy them as a starting point.",
@@ -294,7 +295,7 @@
       },
       "editor": {
         "title": "Markdown editor",
-        "description": "A document editor with a file list, a formatting toolbar, write, split and preview modes and autosave."
+        "description": "A notes app with a note list, text that is edited in place, a source view, a reading view and autosave."
       },
       "media": {
         "title": "Media",
@@ -359,6 +360,8 @@
     "back": "Back to home"
   },
   "ui": {
+    "componentTab": "Component",
+    "codeTab": "Code",
     "copy": "Copy",
     "showAll": "Show full code",
     "showLess": "Show less",

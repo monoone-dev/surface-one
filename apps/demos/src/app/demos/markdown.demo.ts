@@ -8,8 +8,18 @@ import {
   SoneMarkdownEditorComponent,
   provideSoneMermaid,
 } from "@surface-one/angular/markdown";
+import { SoneSegmentedComponent } from "@surface-one/angular/segmented";
 
 const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
+  <sone-segmented ariaLabel="View" [options]="views" [(value)]="view" />
+  <sone-markdown-editor
+    [live]="view() !== 'source'"
+    [mode]="view() === 'read' ? 'preview' : 'edit'"
+    ariaLabel="Release notes"
+    placeholder="Write in markdown…"
+    [tabs]="false"
+    [(value)]="release"
+  />
   <div soneField>
     <label soneFieldLabel for="markdown-source">Markdown</label>
     <textarea
@@ -21,12 +31,6 @@ const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
     ></textarea>
   </div>
   <sone-markdown data-testid="markdown-reference-preview" [source]="note()" />
-  <sone-markdown-editor
-    ariaLabel="Meeting note"
-    placeholder="Write in markdown…"
-    [minRows]="5"
-    [(value)]="draft"
-  />
   <sone-markdown data-testid="markdown-diagrams" [source]="lecture" />
 </div>`;
 
@@ -39,6 +43,7 @@ export const code = TEMPLATE;
     SoneFieldLabelDirective,
     SoneMarkdownComponent,
     SoneMarkdownEditorComponent,
+    SoneSegmentedComponent,
   ],
   // Usually set once for the app; see “Diagrams” on the Markdown page.
   providers: [provideSoneMermaid(() => import("mermaid"))],
@@ -62,8 +67,58 @@ export default class MarkdownDemo {
     ].join("\n"),
   );
 
-  readonly draft = signal(
-    "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\n```mermaid\nflowchart LR\n    Plan --> Review --> Ship\n```\n\nSelect text and press **⌘B** to bold it.",
+  /** Edited in place, as its markdown, or only read. */
+  readonly view = signal("live");
+  readonly views = [
+    { value: "live", label: "Live" },
+    { value: "source", label: "Source" },
+    { value: "read", label: "Read" },
+  ];
+
+  readonly release = signal(
+    [
+      "## Release notes",
+      "",
+      "Click anywhere and type. The text looks finished **while you write**, and the markup only shows under the ==caret==.",
+      "",
+      "- [x] Colour the code",
+      "- [ ] Tick this task with a click",
+      "- [ ] Press Enter here, then Tab to indent",
+      "",
+      "> [!tip] Start a line with one of these and a space",
+      "> `#` heading, `-` list, `1.` numbered list, `- [ ]` task, `>` quote",
+      "",
+      "### Code",
+      "",
+      "Change the language after the fence and the colours follow.",
+      "",
+      "```ts",
+      "export async function retry(key: string, times = 3) {",
+      "  return charge({ key, attempts: times }); // same key",
+      "}",
+      "```",
+      "",
+      "```python",
+      "def total(prices: list[float]) -> float:",
+      "    return round(sum(prices), 2)",
+      "```",
+      "",
+      "### Table",
+      "",
+      "Click a cell to edit it. **Tab** moves on, **Escape** shows the source.",
+      "",
+      "| Step | Owner | Status |",
+      "| --- | --- | ---: |",
+      "| Rollout plan | Leo | done |",
+      "| Review | Ada | ==open== |",
+      "",
+      "1. First, with a [link](https://example.com) and ~~old text~~",
+      "2. Second",
+      "   - Nested once",
+      "",
+      "> A quote keeps its bar",
+      "> on every line.",
+    ].join("\n"),
   );
 
   readonly lecture = [

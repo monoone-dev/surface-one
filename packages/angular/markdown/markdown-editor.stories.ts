@@ -315,7 +315,7 @@ export const LivePreview: Story = {
       props: { ...args, value },
       template: `<div style="max-width: 720px; display: grid; gap: var(--space-3)">
         <p style="margin: 0; color: var(--text-secondary); font-size: var(--font-size-sm)">
-          Live Markdown: the table and the inline image render in place; put the caret in them to edit the source.
+          Live Markdown: the table and the inline image render in place; click a cell to edit it, press Escape for the source.
           Remote images stay as text.
         </p>
         <sone-markdown-editor

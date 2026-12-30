@@ -10,6 +10,28 @@ order: 107
 ::component-demo{name="markdown"}
 ::
 
+## Code, Callouts und Hervorhebungen
+
+Ein Codeblock wird nach der Sprache eingefärbt, die hinter dem Zaun steht (` ```ts `, ` ```python `, ` ```sql `…). Der Highlighter (highlight.js) gehört zum Paket und wird geladen, sobald eine Seite zum ersten Mal einen solchen Block zeigt; Code in einer unbekannten Sprache bleibt ungefärbt. Callouts und Hervorhebungen folgen der Syntax von GitHub und Obsidian:
+
+```markdown
+> [!note] Title
+> Kinds: note, tip, important, warning, caution
+
+==highlighted==
+```
+
+## Live-Editor
+
+Mit `live` zeigt der Editor den Text schon beim Schreiben so, wie er später aussieht. Dafür sind die optionalen CodeMirror-Pakete nötig. Um ihn an einem ganzen Dokument auszuprobieren, öffnen Sie die [Notizvorlage](/templates/editor).
+
+Zeigen Sie auf einen Block, um seinen Griff zu sehen: Ziehen Sie ihn, um den Block zu verschieben, oder klicken Sie darauf, um den Block zu duplizieren, zu löschen oder um eine Stelle zu verschieben. `Alt+↑` und `Alt+↓` verschieben den Block mit dem Cursor. Geben Sie `/` in einer leeren Zeile ein, um eine Überschrift, Liste, Tabelle oder einen Codeblock einzufügen. Mit `blockTools` auf `false` schalten Sie das alles aus.
+
+- Überschriften, Aufzählungszeichen, Aufgabenkästchen und Zitate bleiben gezeichnet, wenn der Cursor sie erreicht, der Text verschiebt sich also nicht. Die Rücktaste am Textanfang entfernt die Markierung, die linke Pfeiltaste führt in ihren Quelltext.
+- Fettschrift, Links und andere Inline-Auszeichnungen zeigen ihren Quelltext nur unter dem Cursor, nie beim Markieren.
+- Klicken Sie in eine Tabellenzelle, um sie direkt zu bearbeiten. Tab geht weiter und fügt am Ende eine Zeile hinzu, Enter geht nach unten, Escape zeigt den Quelltext der Tabelle.
+- ⌘/Strg-Klick öffnet einen Link (nur `http`, `https` und `mailto`).
+
 ## Diagramme
 
 Ein `mermaid`-Codeblock wird als Diagramm gezeichnet, sobald die App SurfaceOne ihr Mermaid übergibt; ohne das bleibt er ein Codeblock. Installieren Sie `mermaid` 11.15.0 oder neuer und fügen Sie den Loader einmal hinzu. Mermaid wird erst geladen, wenn ein Diagramm auf der Seite steht.

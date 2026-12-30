@@ -242,6 +242,7 @@
     "reset": "Zurücksetzen"
   },
   "templates": {
+    "fullScreen": "Im Vollbild öffnen",
     "title": "Vorlagen",
     "description": "Fertige Screens aus Surface-One-Komponenten: Dashboard, KI-Chat, Einstellungen, Besprechungsnotizen, Anmeldung und Registrierung, ein validiertes Formular, Nachrichten, ein Arbeitsbereich mit zwei Seitenleisten, ein Markdown-Editor, Medien, Finanzen, ein CRM, ein Onlineshop, ein Sprint-Board, ein Workflow-Editor, eine Dokumentation, ein Changelog und eine Landingpage.",
     "lead": "Vollständige Screens, ausschließlich aus dem Paket gebaut. Kopieren Sie sie als Ausgangspunkt.",
@@ -294,7 +295,7 @@
       },
       "editor": {
         "title": "Markdown-Editor",
-        "description": "Ein Dokumenteditor mit Dateiliste, Formatierungsleiste, Schreib-, Geteilt- und Vorschaumodus sowie automatischem Speichern."
+        "description": "Eine Notiz-App mit Notizliste, direkt bearbeitbarem Text, Quelltext- und Leseansicht sowie automatischem Speichern."
       },
       "media": {
         "title": "Medien",
@@ -359,6 +360,8 @@
     "back": "Zurück zur Startseite"
   },
   "ui": {
+    "componentTab": "Komponente",
+    "codeTab": "Code",
     "copy": "Kopieren",
     "showAll": "Ganzen Code anzeigen",
     "showLess": "Weniger anzeigen",

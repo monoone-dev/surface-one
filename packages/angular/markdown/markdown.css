@@ -124,7 +124,6 @@
 
 .markdown li.markdown-task {
   list-style: none;
-  margin-left: -1.2em;
 }
 .markdown li.markdown-task.is-done > .markdown-task-text {
   color: var(--text-secondary);
@@ -140,7 +139,9 @@
   box-sizing: border-box;
   width: 1.05em;
   height: 1.05em;
-  margin-right: 0.5em;
+  /* In the marker's place, so the text lines up with other items and wraps under itself. */
+  margin-inline: calc(-1 * var(--prose-list-indent))
+    calc(var(--prose-list-indent) - 1.05em);
   vertical-align: -0.15em;
   border: var(--border-width-thin) solid var(--checkbox-border);
   border-radius: var(--checkbox-radius);
@@ -291,6 +292,147 @@
   background: var(--surface-input);
   color: var(--text-secondary);
   font-size: var(--prose-code-size);
+}
+
+.markdown mark,
+.markdown-editor-live .cm-md-highlight {
+  border-radius: var(--radius-xs);
+  background: var(--warning-soft);
+  color: inherit;
+}
+
+/* Callouts (`> [!note]`): a soft panel in the kind's colour, its title led by a glyph. */
+.markdown .markdown-callout,
+.markdown-editor-live .cm-md-callout {
+  --markdown-callout-bg: var(--info-soft);
+  --markdown-callout-fg: var(--info-text);
+  --markdown-callout-glyph: "i";
+}
+.markdown .markdown-callout.is-tip,
+.markdown-editor-live .cm-md-callout.is-tip {
+  --markdown-callout-bg: var(--success-soft);
+  --markdown-callout-fg: var(--success-text);
+  --markdown-callout-glyph: "✓";
+}
+.markdown .markdown-callout.is-important,
+.markdown-editor-live .cm-md-callout.is-important {
+  --markdown-callout-bg: var(--accent-soft);
+  --markdown-callout-fg: var(--accent-text);
+  --markdown-callout-glyph: "?";
+}
+.markdown .markdown-callout.is-warning,
+.markdown-editor-live .cm-md-callout.is-warning {
+  --markdown-callout-bg: var(--warning-soft);
+  --markdown-callout-fg: var(--warning-text);
+  --markdown-callout-glyph: "!";
+}
+.markdown .markdown-callout.is-caution,
+.markdown-editor-live .cm-md-callout.is-caution {
+  --markdown-callout-bg: var(--danger-soft);
+  --markdown-callout-fg: var(--danger-text);
+  --markdown-callout-glyph: "×";
+}
+.markdown .markdown-callout {
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--markdown-callout-bg);
+  color: var(--text-primary);
+  font-style: normal;
+}
+.markdown .markdown-callout-title {
+  margin-bottom: 0;
+  color: var(--markdown-callout-fg);
+  font-weight: var(--font-weight-semibold);
+}
+.markdown .markdown-callout-title + * {
+  margin-top: 0;
+}
+.markdown .markdown-callout-title::before,
+.markdown-editor-live .cm-md-callout-mark::before {
+  content: var(--markdown-callout-glyph) / "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1.35em;
+  height: 1.35em;
+  margin-inline-end: 0.5em;
+  border: var(--border-width-thin) solid currentColor;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  text-align: center;
+  text-indent: 0;
+}
+
+/* Syntax colours (highlight.js classes). The hues are mixed toward the ink, so every one keeps
+   AA contrast on the code surface, light and dark, in every skin. */
+.markdown,
+.markdown-editor-live {
+  --code-keyword: color-mix(in oklab, var(--pink-500) 52%, var(--text-primary));
+  --code-string: color-mix(in oklab, var(--green-500) 36%, var(--text-primary));
+  --code-number: color-mix(
+    in oklab,
+    var(--orange-500) 50%,
+    var(--text-primary)
+  );
+  --code-function: color-mix(
+    in oklab,
+    var(--blue-500) 52%,
+    var(--text-primary)
+  );
+  --code-attr: color-mix(in oklab, var(--teal-500) 40%, var(--text-primary));
+  --code-tag: color-mix(in oklab, var(--blue-500) 45%, var(--text-primary));
+  --code-comment: var(--text-secondary);
+}
+:is(.markdown, .markdown-editor-live)
+  :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-literal) {
+  color: var(--code-keyword);
+}
+:is(.markdown, .markdown-editor-live)
+  :is(.hljs-string, .hljs-regexp, .hljs-addition) {
+  color: var(--code-string);
+}
+:is(.markdown, .markdown-editor-live)
+  :is(
+    .hljs-number,
+    .hljs-symbol,
+    .hljs-bullet,
+    .hljs-variable,
+    .hljs-template-variable
+  ) {
+  color: var(--code-number);
+}
+:is(.markdown, .markdown-editor-live) :is(.hljs-title, .hljs-section) {
+  color: var(--code-function);
+}
+:is(.markdown, .markdown-editor-live)
+  :is(
+    .hljs-attr,
+    .hljs-attribute,
+    .hljs-property,
+    .hljs-selector-class,
+    .hljs-selector-id,
+    .hljs-selector-attr,
+    .hljs-selector-pseudo,
+    .hljs-params
+  ) {
+  color: var(--code-attr);
+}
+:is(.markdown, .markdown-editor-live) :is(.hljs-name, .hljs-tag, .hljs-type) {
+  color: var(--code-tag);
+}
+:is(.markdown, .markdown-editor-live)
+  :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion) {
+  color: var(--code-comment);
+  font-style: italic;
+}
+:is(.markdown, .markdown-editor-live) .hljs-emphasis {
+  font-style: italic;
+}
+:is(.markdown, .markdown-editor-live) .hljs-strong {
+  font-weight: var(--font-weight-semibold);
 }
 
 /* Mermaid diagrams (`provideSoneMermaid`): framed like a code block, wide ones scroll.

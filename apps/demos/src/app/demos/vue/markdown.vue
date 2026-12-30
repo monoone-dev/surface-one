@@ -6,6 +6,7 @@ import {
   SoneFieldLabel,
   SoneMarkdown,
   SoneMarkdownEditor,
+  SoneSegmented,
 } from "@surface-one/vue";
 
 // Usually set once for the app: provideSoneMermaid(app, () => import("mermaid"))
@@ -25,10 +26,6 @@ const note = ref(
     "",
     '[ref]: https://example.invalid/one "Guide one"',
   ].join("\n"),
-);
-
-const draft = ref(
-  "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\n```mermaid\nflowchart LR\n    Plan --> Review --> Ship\n```\n\nSelect text and press **⌘B** to bold it.",
 );
 
 const lecture = [
@@ -90,21 +87,78 @@ const lecture = [
   "    Keys :a1, 2026-11-30, 5d",
   "```",
 ].join("\n");
+
+/** Edited in place, as its markdown, or only read. */
+const view = ref<"live" | "source" | "read">("live");
+const views = [
+  { value: "live", label: "Live" },
+  { value: "source", label: "Source" },
+  { value: "read", label: "Read" },
+];
+
+const release = ref(
+  [
+    "## Release notes",
+"",
+"Click anywhere and type. The text looks finished **while you write**, and the markup only shows under the ==caret==.",
+"",
+"- [x] Colour the code",
+"- [ ] Tick this task with a click",
+"- [ ] Press Enter here, then Tab to indent",
+"",
+"> [!tip] Start a line with one of these and a space",
+"> `#` heading, `-` list, `1.` numbered list, `- [ ]` task, `>` quote",
+"",
+"### Code",
+"",
+"Change the language after the fence and the colours follow.",
+"",
+"```ts",
+"export async function retry(key: string, times = 3) {",
+"  return charge({ key, attempts: times }); // same key",
+"}",
+"```",
+"",
+"```python",
+"def total(prices: list[float]) -> float:",
+"    return round(sum(prices), 2)",
+"```",
+"",
+"### Table",
+"",
+"Click a cell to edit it. **Tab** moves on, **Escape** shows the source.",
+"",
+"| Step | Owner | Status |",
+"| --- | --- | ---: |",
+"| Rollout plan | Leo | done |",
+"| Review | Ada | ==open== |",
+"",
+"1. First, with a [link](https://example.com) and ~~old text~~",
+"2. Second",
+"   - Nested once",
+"",
+"> A quote keeps its bar",
+"> on every line.",
+  ].join("\n"),
+);
 </script>
 
 <template>
   <div class="demo-stack" style="max-width: 680px; width: 100%">
+    <SoneSegmented v-model="view" aria-label="View" :options="views" />
+    <SoneMarkdownEditor
+      v-model="release"
+      :live="view !== 'source'"
+      :mode="view === 'read' ? 'preview' : 'edit'"
+      aria-label="Release notes"
+      placeholder="Write in markdown…"
+      :tabs="false"
+    />
     <SoneField>
       <SoneFieldLabel for="markdown-source">Markdown</SoneFieldLabel>
       <textarea id="markdown-source" v-model="note" rows="6"></textarea>
     </SoneField>
     <SoneMarkdown data-testid="markdown-reference-preview" :source="note" />
-    <SoneMarkdownEditor
-      v-model="draft"
-      aria-label="Meeting note"
-      placeholder="Write in markdown…"
-      :min-rows="5"
-    />
     <SoneMarkdown data-testid="markdown-diagrams" :source="lecture" />
   </div>
 </template>

@@ -7566,6 +7566,14 @@
             "description": ""
           },
           {
+            "name": "blockTools",
+            "type": "boolean",
+            "default": "true",
+            "required": false,
+            "model": false,
+            "description": "With `live`: handles that move blocks, the `/` list and the hints on empty lines."
+          },
+          {
             "name": "imageSource",
             "type": "MarkdownImageResolver | null",
             "default": "null",

@@ -67,7 +67,8 @@ export type MarkdownToolbarEntry =
       readonly items: readonly MarkdownToolbarItem[];
     };
 
-const ICON = {
+/** The formatting icons, as paths in a 16 × 16 box. */
+export const MARKDOWN_ICON = {
   heading: "M4 3v10M12 3v10M4 8h8",
   heading1: "M2.5 4v8M8 4v8M2.5 8H8M11 6.5 13 5v7",
   heading2: "M2.5 4v8M8 4v8M2.5 8H8M14.5 12h-3c0-2.7 3-2 3-4 0-1-1.3-1.7-3-.7",
@@ -94,6 +95,15 @@ const ICON = {
   task: "M2 3.5h3v3H2zM2 9.5h3v3H2zM7 5h7M7 11h7M2.7 5l.8.8L5 4.3",
   quote: "M3 4v8M6.5 5h7M6.5 8h7M6.5 11h5",
   codeBlock: "M2.5 2.5h11v11h-11zM6 6 4.5 8 6 10M10 6l1.5 2-1.5 2",
+  text: "M3.5 5V3.5h9V5M8 3.5v9M6 12.5h4",
+  table: "M2.5 3h11v10h-11zM2.5 6.5h11M2.5 10h11M8 6.5V13",
+  divider: "M2 8h12M4 4h8M4 12h8",
+  add: "M8 3v10M3 8h10",
+  handle: "M6 4h.01M10 4h.01M6 8h.01M10 8h.01M6 12h.01M10 12h.01",
+  moveUp: "M8 13V3M4 7l4-4 4 4",
+  moveDown: "M8 3v10M4 9l4 4 4-4",
+  duplicate: "M5.5 5.5h8v8h-8zM3 10.5h-.5v-8h8V3",
+  remove: "M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.5 9h6l.5-9M7 7v4M9 7v4",
 } as const;
 
 /** The Headings menu's glyph. */
@@ -111,7 +121,7 @@ const KEYS: Partial<
 };
 
 type Spec = readonly [
-  command: keyof typeof ICON,
+  command: MarkdownCommand & keyof typeof MARKDOWN_ICON,
   group: number,
   options?: { readonly key?: boolean; readonly menu?: "heading" },
 ];
@@ -184,6 +194,57 @@ export const MARKDOWN_TOOLBAR_LABELS_EN: MarkdownToolbarLabels = {
   outdent: "Decrease indent",
 };
 
+/** The live editor's block tools: the hints, the `/` list and the handle's own actions. */
+export type MarkdownBlockLabelKey =
+  | "hint"
+  | "hintList"
+  | "hintTask"
+  | "hintQuote"
+  | "menu"
+  | "text"
+  | "table"
+  | "divider"
+  | "add"
+  | "handle"
+  | "actions"
+  | "moveUp"
+  | "moveDown"
+  | "duplicate"
+  | "remove";
+
+export type MarkdownBlockLabels = Readonly<
+  Record<MarkdownBlockLabelKey, string>
+>;
+
+/** The English block tool labels (the messages catalogue starts from these). */
+export const MARKDOWN_BLOCK_LABELS_EN: MarkdownBlockLabels = {
+  hint: "Press / to insert blocks",
+  hintList: "List",
+  hintTask: "To-do",
+  hintQuote: "Empty quote",
+  menu: "Blocks",
+  text: "Text",
+  table: "Table",
+  divider: "Divider",
+  add: "Add a block below",
+  handle: "Drag to move, click for actions",
+  actions: "Block actions",
+  moveUp: "Move up",
+  moveDown: "Move down",
+  duplicate: "Duplicate",
+  remove: "Delete",
+};
+
+/** Every block tool label, from a lookup by key (a translated messages catalogue). */
+export function markdownBlockLabels(
+  label: (key: MarkdownBlockLabelKey) => string,
+): MarkdownBlockLabels {
+  const keys = Object.keys(MARKDOWN_BLOCK_LABELS_EN) as MarkdownBlockLabelKey[];
+  return Object.fromEntries(
+    keys.map((key) => [key, label(key)]),
+  ) as unknown as MarkdownBlockLabels;
+}
+
 /** Every toolbar label, from a lookup by key (a translated messages catalogue). */
 export function markdownToolbarLabels(
   label: (key: MarkdownToolbarLabelKey) => string,
@@ -217,7 +278,7 @@ export function markdownToolbarEntries(
       command,
       label: labels[command],
       ...(options?.key ? { key: KEYS[command] } : {}),
-      icon: ICON[command],
+      icon: MARKDOWN_ICON[command],
       group,
       ...(options?.menu ? { menu: options.menu } : {}),
     }),
@@ -304,6 +365,10 @@ export function writeMarkdownEdit(
   state: EditorState,
   sync: (value: string) => void,
 ): boolean {
+  if (el.applyEdit) {
+    el.applyEdit(state);
+    return false;
+  }
   const before = el.value;
   if (
     typeof HTMLTextAreaElement === "undefined" ||

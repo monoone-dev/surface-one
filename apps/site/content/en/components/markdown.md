@@ -10,6 +10,28 @@ order: 107
 ::component-demo{name="markdown"}
 ::
 
+## Code, callouts and highlights
+
+A code block is coloured by the language written after its fence (` ```ts `, ` ```python `, ` ```sql `…). The highlighter (highlight.js) comes with the package and is loaded the first time a page shows such a block; code in an unknown language stays plain. Callouts and highlights use the GitHub and Obsidian syntax:
+
+```markdown
+> [!note] Title
+> Kinds: note, tip, important, warning, caution
+
+==highlighted==
+```
+
+## Live editor
+
+With `live`, the editor shows the text as it will read while you type. It needs the optional CodeMirror packages. To try it on a whole document, open the [notes template](/templates/editor).
+
+Point at a block to get its handle: drag it to move the block, or click it to duplicate, delete or move it one step. `Alt+↑` and `Alt+↓` move the block with the caret. Type `/` on an empty line to insert a heading, list, table or code block. Turn all of this off with `blockTools` set to `false`.
+
+- Headings, bullets, task boxes and quotes stay drawn when the caret arrives, so the text does not move. Backspace at the start of the text removes the marker, and the left arrow steps into its source.
+- Bold, links and other inline marks show their source only under the caret, never while you select.
+- Click a table cell to edit it in place. Tab moves on and adds a row at the end, Enter goes down, Escape shows the table's source.
+- ⌘/Ctrl-click opens a link (`http`, `https` and `mailto` only).
+
 ## Diagrams
 
 A `mermaid` code block is drawn as a diagram once the app hands SurfaceOne its Mermaid; without that it stays a code block. Install `mermaid` 11.15.0 or newer and add the loader once. Mermaid is loaded only when a diagram is on the page.

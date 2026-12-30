@@ -98,6 +98,9 @@
   border-radius: var(--radius-xl);
   background: var(--surface-overlay);
   box-shadow: var(--shadow-lg);
+  /* Measured right after it is placed. The reduced-motion reset gives every element a
+     (very short) transition, which would report the place it is leaving. */
+  transition: none !important;
 }
 .markdown-editor[data-toolbar-placement="dock"] .markdown-editor-toolbar {
   flex: 0 1 auto;
@@ -305,6 +308,123 @@
   color: var(--text-muted);
 }
 
+/* The block tools: a margin beside the text with `+` and the handle of the block under the
+   pointer. Only for a mouse: a touch has no hover to find them with. */
+.markdown-editor-live {
+  --markdown-editor-tools-w: calc(2 * var(--space-6));
+}
+@media (hover: hover) and (pointer: fine) {
+  .markdown-editor
+    .markdown-editor-live
+    .cm-editor[data-block-tools]
+    .cm-content {
+    padding-inline-start: calc(var(--markdown-editor-tools-w) + var(--space-2));
+  }
+}
+.markdown-editor-block-tools {
+  position: absolute;
+  inset-inline-start: var(--space-1);
+  z-index: var(--z-raised);
+  display: flex;
+  width: var(--markdown-editor-tools-w);
+  transform: translateY(-50%);
+}
+.markdown-editor-block-tools[hidden],
+.markdown-editor-block-tools > [hidden] {
+  display: none;
+}
+.markdown-editor-block-tools > button {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.markdown-editor-block-tools > button:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.markdown-editor-block-tools > button > svg {
+  width: var(--control-icon);
+  height: var(--control-icon);
+}
+.markdown-editor-block-tools > .markdown-editor-block-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.markdown-editor-block-handle > svg {
+  stroke-width: 2.25;
+}
+.markdown-editor-live .cm-editor[data-block-dragging],
+.markdown-editor-live .cm-editor[data-block-dragging] * {
+  cursor: grabbing;
+}
+.markdown-editor-block-shade {
+  position: absolute;
+  inset-inline: var(--markdown-editor-tools-w) 0;
+  border-radius: var(--radius-sm);
+  background: var(--editor-selection);
+  opacity: var(--disabled-opacity);
+  pointer-events: none;
+}
+.markdown-editor-block-drop {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: var(--z-raised);
+  height: var(--focus-ring-width);
+  margin-top: calc(var(--focus-ring-width) / -2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  pointer-events: none;
+}
+.markdown-editor-block-ghost {
+  position: fixed;
+  inset: auto;
+  max-width: 20rem;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-overlay);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.markdown-editor-block-shade[hidden],
+.markdown-editor-block-drop[hidden],
+.markdown-editor-block-ghost[hidden] {
+  display: none;
+}
+.markdown-editor-blocks {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+/* What an empty line can become, drawn after the caret and never part of the text. */
+.markdown-editor-live .cm-md-hint::after {
+  content: attr(data-hint);
+  color: var(--text-muted);
+  font-style: normal;
+  pointer-events: none;
+}
+.markdown-editor-live .cm-md-hint-line {
+  position: relative;
+}
+.markdown-editor-live .cm-md-hint-line::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
 .markdown-editor-live .cm-md-h1,
 .markdown-editor-live .cm-md-h2,
 .markdown-editor-live .cm-md-h3,
@@ -354,6 +474,7 @@
   box-shadow: inset 0 0 0 var(--border-width-thin) var(--prose-code-border);
   font-family: var(--font-mono);
   font-size: var(--prose-code-size);
+  font-weight: var(--prose-code-weight);
 }
 .markdown-editor-live .cm-md-link,
 .markdown-editor-live .cm-md-wikilink {
@@ -390,9 +511,26 @@
 .markdown-editor-live .cm-md-quote:not(.cm-md-quote-end) {
   padding-bottom: 0;
 }
+/* Every marker sits in a slot as wide as one level, hung into the line's own padding: the text
+   starts at the same place on every line, a wrapped one included. */
 .markdown-editor-live .cm-md-list {
   --cm-md-depth: 1;
-  padding-left: calc(var(--cm-md-depth) * (var(--prose-list-indent) - 2ch));
+  padding-inline-start: calc(var(--cm-md-depth) * var(--prose-list-indent));
+}
+.markdown-editor-live .cm-md-list-item {
+  text-indent: calc(-1 * var(--prose-list-indent));
+}
+.markdown-editor-live .cm-md-marker {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: var(--prose-list-indent);
+  text-indent: 0;
+}
+.markdown-editor-live .cm-md-quote.cm-md-list,
+.markdown-editor-live .cm-md-callout.cm-md-list {
+  padding-inline-start: calc(
+    (var(--cm-md-depth) + 1) * var(--prose-list-indent)
+  );
 }
 .markdown-editor-live .cm-md-depth-2 {
   --cm-md-depth: 2;
@@ -409,6 +547,24 @@
 .markdown-editor-live .cm-md-depth-6 {
   --cm-md-depth: 6;
 }
+.markdown-editor-live .cm-md-callout {
+  padding-inline: var(--space-4);
+  background: var(--markdown-callout-bg);
+}
+.markdown-editor-live .cm-md-callout-title {
+  color: var(--markdown-callout-fg);
+  font-weight: var(--font-weight-semibold);
+}
+.markdown-editor-live .cm-md-callout.cm-md-quote-start {
+  padding-top: var(--space-3);
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
+}
+.markdown-editor-live .cm-md-callout.cm-md-quote-end {
+  padding-bottom: var(--space-3);
+  border-end-start-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
 .markdown-editor-live .cm-md-codeblock {
   padding-inline: var(--space-4);
   border-inline: var(--border-width-thin) solid var(--prose-pre-border);
@@ -416,6 +572,7 @@
   font-family: var(--font-mono);
   font-size: var(--prose-code-size);
   line-height: var(--prose-code-leading);
+  text-indent: 0;
 }
 .markdown-editor-live .cm-md-code-start {
   padding-top: var(--space-2);
@@ -445,12 +602,9 @@
   font-variant-numeric: tabular-nums;
 }
 .markdown-editor-live .cm-md-bullet {
+  padding-inline-end: 0.5em;
   color: var(--prose-ul-marker);
-}
-.markdown-editor-live .cm-md-bullet {
-  display: inline-block;
-  width: 1ch;
-  text-align: center;
+  text-align: end;
 }
 .markdown-editor-live .cm-md-task-done {
   color: var(--text-secondary);
@@ -469,7 +623,6 @@
   box-sizing: border-box;
   width: 1.05em;
   height: 1.05em;
-  margin-right: 0.5em;
   vertical-align: -0.15em;
   border: var(--border-width-thin) solid var(--checkbox-border);
   border-radius: var(--checkbox-radius);
@@ -525,6 +678,11 @@
 }
 .markdown-editor-live .cm-md-table tbody tr:nth-child(even) {
   background: var(--prose-table-stripe);
+}
+.markdown-editor-live .cm-md-table :is(th, td)[contenteditable] {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  white-space: pre-wrap;
 }
 .markdown-editor-live .cm-md-table .cm-md-table-center {
   text-align: center;

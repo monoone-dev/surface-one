@@ -6,43 +6,33 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import { SoneBadgeDirective } from "@surface-one/angular/badge";
 import { SoneButtonDirective } from "@surface-one/angular/button";
 import { SoneIconComponent } from "@surface-one/angular/icon";
-import {
-  SONE_MARKDOWN_EDITOR_PARTS,
-  type MarkdownEditorMode,
-} from "@surface-one/angular/markdown";
-import {
-  SoneSegmentedComponent,
-  type SegmentOption,
-} from "@surface-one/angular/segmented";
-import { SoneSwitchComponent } from "@surface-one/angular/switch";
+import { SoneMarkdownEditorComponent } from "@surface-one/angular/markdown";
+import { SoneSegmentedComponent } from "@surface-one/angular/segmented";
 
-import { type Doc, DOCS } from "./data/editor";
+import { type Doc, type DocView, DOCS, VIEWS } from "./data/editor";
 
 @Component({
   selector: "docs-editor-template",
   imports: [
-    ...SONE_MARKDOWN_EDITOR_PARTS,
-    SoneBadgeDirective,
     SoneButtonDirective,
     SoneIconComponent,
+    SoneMarkdownEditorComponent,
     SoneSegmentedComponent,
-    SoneSwitchComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="editor-app">
-      <nav class="docs" aria-label="Documents">
+      <nav class="docs" aria-label="Notes">
         <div class="docs-head">
-          <h2>Documents</h2>
+          <h2>Notes</h2>
           <button
             soneBtn
             variant="ghost"
             size="icon-sm"
             type="button"
-            aria-label="New document"
+            aria-label="New note"
             (click)="create()"
           >
             <sone-icon icon="note-add" />
@@ -55,7 +45,7 @@ import { type Doc, DOCS } from "./data/editor";
                 type="button"
                 class="doc"
                 [attr.aria-current]="activeId() === d.id ? 'true' : null"
-                (click)="open(d.id)"
+                (click)="activeId.set(d.id)"
               >
                 <sone-icon icon="document" size="sm" />
                 <span class="doc-text">
@@ -68,8 +58,20 @@ import { type Doc, DOCS } from "./data/editor";
         </ul>
       </nav>
 
-      <section class="doc-pane" aria-label="Editor">
+      <section class="doc-pane" aria-label="Note">
         <div class="doc-bar">
+          <span class="doc-status" role="status">{{ saveText() }}</span>
+          <span>{{ words() }} words · {{ readingTime() }} min read</span>
+          <sone-segmented
+            size="sm"
+            ariaLabel="View"
+            [options]="views"
+            [value]="view()"
+            (valueChange)="view.set($any($event))"
+          />
+        </div>
+
+        <div class="doc-page">
           <label class="sr-only" for="editor-title">Title</label>
           <input
             id="editor-title"
@@ -79,44 +81,23 @@ import { type Doc, DOCS } from "./data/editor";
             [value]="active().title"
             (input)="patch({ title: $any($event.target).value })"
           />
-          <sone-segmented
-            size="sm"
-            ariaLabel="Editor layout"
-            [options]="modes"
-            [value]="mode()"
-            (valueChange)="mode.set($any($event))"
-          />
-          <div class="dock-toggle">
-            <sone-switch size="sm" inputId="editor-dock" [(checked)]="dock" />
-            <label for="editor-dock">Floating toolbar</label>
-          </div>
-          <button soneBtn size="sm" type="button" (click)="publish()">
-            <sone-icon icon="share" /><span>{{
-              published() ? "Published" : "Publish"
-            }}</span>
-          </button>
-        </div>
-
-        <sone-markdown-editor
-          class="editor"
-          ariaLabel="Document body"
-          placeholder="Write in markdown…"
-          toolbar="full"
-          [toolbarPlacement]="dock() ? 'dock' : 'top'"
-          [tabs]="false"
-          [minRows]="14"
-          [(mode)]="mode"
-          [value]="active().body"
-          (valueChange)="patch({ body: $event })"
-        >
-          <div soneMarkdownEditorTools class="tools">
-            <span soneBadge variant="secondary">Markdown</span>
-          </div>
-        </sone-markdown-editor>
-
-        <div class="doc-foot">
-          <span>{{ words() }} words · {{ readingTime() }} min read</span>
-          <span role="status">{{ saveText() }}</span>
+          <!-- The loop gives every note an editor, and so an undo history, of its own. -->
+          @for (id of [activeId()]; track id) {
+            <sone-markdown-editor
+              class="editor"
+              appearance="bare"
+              ariaLabel="Note text"
+              placeholder="Write, or start a line with # or -"
+              [toolbar]="view() === 'read' ? 'none' : 'full'"
+              toolbarPlacement="dock"
+              [live]="view() !== 'source'"
+              [mode]="view() === 'read' ? 'preview' : 'edit'"
+              [tabs]="false"
+              [focusFrame]="false"
+              [value]="active().body"
+              (valueChange)="patch({ body: $event })"
+            />
+          }
         </div>
       </section>
     </div>
@@ -131,19 +112,11 @@ import { type Doc, DOCS } from "./data/editor";
 export default class Template {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
-  protected readonly modes: readonly SegmentOption[] = [
-    { value: "edit", label: "Write" },
-    { value: "split", label: "Split" },
-    { value: "preview", label: "Preview" },
-  ];
-
+  protected readonly views = VIEWS;
   protected readonly docs = signal<readonly Doc[]>(DOCS);
-  protected readonly activeId = signal("release");
-  protected readonly mode = signal<MarkdownEditorMode>("split");
-  /** The toolbar floats as a dock at the bottom of the pane, or sits above the text. */
-  protected readonly dock = signal(true);
+  protected readonly activeId = signal(DOCS[0].id);
+  protected readonly view = signal<DocView>("live");
   protected readonly saving = signal(false);
-  protected readonly published = signal(false);
 
   protected readonly active = computed(() =>
     this.docs().find((d) => d.id === this.activeId())!,
@@ -167,19 +140,14 @@ export default class Template {
     });
   }
 
-  protected open(id: string): void {
-    this.activeId.set(id);
-    this.published.set(false);
-  }
-
   protected create(): void {
     const id = `doc-${this.docs().length + 1}`;
     this.docs.update((all) => [
       { id, title: "", body: "", edited: "just now" },
       ...all,
     ]);
-    this.open(id);
-    this.mode.set("edit");
+    this.activeId.set(id);
+    this.view.set("live");
   }
 
   protected patch(change: Partial<Doc>): void {
@@ -189,7 +157,6 @@ export default class Template {
         d.id === id ? { ...d, ...change, edited: "just now" } : d,
       ),
     );
-    this.published.set(false);
     // A debounced autosave: a real app sends the draft to its API here.
     this.saving.set(true);
     if (this.saveTimer !== null) clearTimeout(this.saveTimer);
@@ -197,9 +164,5 @@ export default class Template {
       this.saveTimer = null;
       this.saving.set(false);
     }, 700);
-  }
-
-  protected publish(): void {
-    this.published.set(true);
   }
 }

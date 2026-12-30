@@ -26,6 +26,7 @@ import {
   markdownShortcutCommand,
   markdownToolbarEntries,
   markdownToolbarHint,
+  markdownBlockLabels,
   markdownToolbarLabels,
   createRovingGroup,
   toolbarButtons,
@@ -84,13 +85,17 @@ function loadLiveMarkdown(): Promise<LiveModule> {
       liveModule = module;
       return module;
     },
+    (error: unknown) => {
+      liveModuleLoading = null;
+      throw error;
+    },
   );
   return liveModuleLoading;
 }
 
 /** Starts loading the live editor (CodeMirror) ahead of a `live` editor's first mount. */
 export function preloadLiveMarkdown(): void {
-  void loadLiveMarkdown();
+  loadLiveMarkdown().catch(() => undefined);
 }
 
 /** What a markdown editor's `handleRef` exposes. */
@@ -163,6 +168,8 @@ export interface SoneMarkdownEditorProps extends Omit<
   readonly textareaClass?: string;
   /** The live-preview editor (CodeMirror) instead of the textarea. */
   readonly live?: boolean;
+  /** With `live`: handles that move blocks, the `/` list and the hints on empty lines. */
+  readonly blockTools?: boolean;
   /** Resolves an image of the live editor (default: inline `data:` images only). */
   readonly imageSource?: MarkdownImageResolver | null;
   readonly shortcuts?: boolean;
@@ -272,6 +279,7 @@ export function SoneMarkdownEditor({
   invalid = false,
   textareaClass = "",
   live = false,
+  blockTools = true,
   imageSource = null,
   shortcuts = true,
   continueLists = true,
@@ -588,6 +596,10 @@ export function SoneMarkdownEditor({
   }, [toolbarPlacement, showHeader]);
 
   // ---- the live editor -------------------------------------------------------------------
+  const blockLabels = useMemo(
+    () => ({ toolbar: labels, blocks: markdownBlockLabels(m.markdownBlocks) }),
+    [labels, m.markdownBlocks],
+  );
   const liveConfig = useMemo(() => {
     const attributes: Record<string, string> = {
       id: `${id}-area`,
@@ -606,6 +618,7 @@ export function SoneMarkdownEditor({
       readOnly: readonly || isDisabled,
       attributes,
       imageSource,
+      blockTools: blockTools ? blockLabels : null,
     };
   }, [
     id,
@@ -619,21 +632,31 @@ export function SoneMarkdownEditor({
     readonly,
     placeholder,
     imageSource,
+    blockTools,
+    blockLabels,
   ]);
   const liveConfigRef = useRef(liveConfig);
   liveConfigRef.current = liveConfig;
   const liveLabels = useRef({
     task: m.markdownTask,
     taskDone: m.markdownTaskDone,
+    callout: m.markdownCallout,
   });
-  liveLabels.current = { task: m.markdownTask, taskDone: m.markdownTaskDone };
+  liveLabels.current = {
+    task: m.markdownTask,
+    taskDone: m.markdownTaskDone,
+    callout: m.markdownCallout,
+  };
   const contentClass = `markdown-editor-area ${textareaClass}`;
   const contentClassRef = useRef(contentClass);
   contentClassRef.current = contentClass;
 
-  const showLive = live && showEdit;
+  /** The live editor could not be loaded: the plain textarea takes over. */
+  const [liveFailed, setLiveFailed] = useState(false);
+  const showLive = live && showEdit && !liveFailed;
   useEffect(() => {
-    if (live) void loadLiveMarkdown();
+    setLiveFailed(false);
+    if (live) preloadLiveMarkdown();
   }, [live]);
   useEffect(() => {
     const el = liveHost.current;
@@ -663,7 +686,12 @@ export function SoneMarkdownEditor({
       setLiveReady((n) => n + 1);
     };
     if (liveModule) create(liveModule);
-    else void loadLiveMarkdown().then(create);
+    else
+      loadLiveMarkdown().then(create, (error: unknown) => {
+        if (cancelled) return;
+        console.error("SurfaceOne: the live editor did not load.", error);
+        setLiveFailed(true);
+      });
     return () => {
       cancelled = true;
       created?.destroy();
@@ -791,7 +819,7 @@ export function SoneMarkdownEditor({
       role={showTabs ? "tabpanel" : undefined}
       aria-labelledby={showTabs ? `${id}-tab-edit` : undefined}
     >
-      {live ? (
+      {live && !liveFailed ? (
         <div
           ref={liveHost}
           className="markdown-editor-live"

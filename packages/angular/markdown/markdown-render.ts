@@ -1,6 +1,22 @@
-import { Renderer, marked, type Token, type Tokens } from "marked";
+import {
+  Lexer,
+  Marked,
+  Parser,
+  Renderer,
+  type MarkedOptions,
+  type Token,
+  type TokenizerAndRendererExtension,
+  type Tokens,
+} from "marked";
 import DOMPurify from "dompurify";
 import { escapeHtml } from "@surface-one/angular/format";
+import {
+  CALLOUT_MARK,
+  type MarkdownCalloutLabel,
+  defaultCalloutLabel,
+  markdownCallout,
+} from "./markdown-callout";
+import type { MarkdownHighlighter } from "./markdown-highlight";
 import { SAFE_INLINE_IMAGE } from "./markdown-image";
 
 // The source is UNTRUSTED (model output, pasted text, speech-to-text): raw HTML is escaped
@@ -25,6 +41,8 @@ export interface RenderOptions {
   readonly breaks: boolean;
   /** The strings the rendered markup says itself; `$localize`d English by default. */
   readonly labels?: MarkdownLabels;
+  /** Colours code blocks: `markdownHighlighter()`, or what `loadMarkdownHighlighter()` gives. */
+  readonly highlight?: MarkdownHighlighter | null;
 }
 
 /**
@@ -38,6 +56,8 @@ export interface MarkdownLabels {
   readonly imageBlocked: (alt: string) => string;
   /** A task box's accessible name. */
   readonly task: string;
+  /** The titles of callouts written without one (default: `$localize`d English). */
+  readonly callout?: MarkdownCalloutLabel;
 }
 
 function canLocalize(): boolean {
@@ -94,8 +114,82 @@ function readOnlyTaskBox(checked: boolean, labels: MarkdownLabels): string {
   return `<span class="markdown-task-box" role="checkbox" aria-label="${escapeHtml(labels.task)}" aria-checked="${checked ? "true" : "false"}" aria-disabled="true"></span>`;
 }
 
+interface CalloutToken extends Tokens.Generic {
+  readonly type: "callout";
+  readonly name: string;
+  readonly title: Token[];
+  readonly tokens: Token[];
+}
+
+const CALLOUT =
+  /^ {0,3}>[ \t]?(\[![a-z]+\][^\n]*)(?:\n|$)((?: {0,3}>[^\n]*(?:\n|$))*)/i;
+const HIGHLIGHT = /^==(?=[^\s=])([^\n]*?[^\s=])==(?!=)/;
+
+const callout: TokenizerAndRendererExtension = {
+  name: "callout",
+  level: "block",
+  tokenizer(src) {
+    const match = CALLOUT.exec(src);
+    const mark = match && CALLOUT_MARK.exec(match[1]);
+    if (!match || !mark || !markdownCallout(mark[1], defaultCalloutLabel())) {
+      return undefined;
+    }
+    const body = match[2].replace(/^ {0,3}>[ \t]?/gm, "");
+    return {
+      type: "callout",
+      raw: match[0],
+      name: mark[1],
+      title: this.lexer.inlineTokens(match[1].slice(mark[0].length).trim(), []),
+      tokens: this.lexer.blockTokens(body, []),
+    } satisfies CalloutToken;
+  },
+  childTokens: ["title", "tokens"],
+  renderer(token) {
+    return (this.parser.renderer as MarkdownRenderer).callout(
+      token as CalloutToken,
+    );
+  },
+};
+
+const highlighted: TokenizerAndRendererExtension = {
+  name: "highlighted",
+  level: "inline",
+  start: (src) => {
+    const at = src.indexOf("==");
+    return at === -1 ? undefined : at;
+  },
+  tokenizer(src) {
+    const match = HIGHLIGHT.exec(src);
+    return match
+      ? {
+          type: "highlighted",
+          raw: match[0],
+          tokens: this.lexer.inlineTokens(match[1], []),
+        }
+      : undefined;
+  },
+  renderer(token) {
+    return `<mark>${this.parser.parseInline(token.tokens ?? [])}</mark>`;
+  },
+};
+
+// An instance of our own, so neither side sees the other's `marked.use()`.
+const markdown = new Marked({ extensions: [callout, highlighted] });
+
+function markedOptions(breaks: boolean, renderer?: Renderer): MarkedOptions {
+  return {
+    ...markdown.defaults,
+    async: false,
+    gfm: true,
+    breaks,
+    ...(renderer ? { renderer } : {}),
+  };
+}
+
+type MarkdownRenderer = Renderer & { callout(token: CalloutToken): string };
+
 function createRenderer(options: MarkdownOptions): Renderer {
-  const renderer = new Renderer();
+  const renderer = new Renderer() as MarkdownRenderer;
   const base = {
     link: renderer.link.bind(renderer),
     table: renderer.table.bind(renderer),
@@ -103,6 +197,7 @@ function createRenderer(options: MarkdownOptions): Renderer {
   };
   const html = options.html ?? escapeRawHtml;
   const labels = options.labels ?? defaultLabels();
+  const calloutLabel = labels.callout ?? defaultCalloutLabel();
   const taskBox =
     options.taskBox ??
     ((checked: boolean): string => readOnlyTaskBox(checked, labels));
@@ -122,7 +217,9 @@ function createRenderer(options: MarkdownOptions): Renderer {
 
   renderer.code = ({ text, lang, escaped }: Tokens.Code): string => {
     const language = (lang ?? "").trim().split(/\s+/)[0] ?? "";
-    const body = escaped ? text : escapeHtml(text);
+    const body = escaped
+      ? text
+      : (options.highlight?.(text, language) ?? escapeHtml(text));
     const cls = language ? ` class="language-${escapeHtml(language)}"` : "";
     const label = language
       ? `<span class="markdown-code-lang" aria-hidden="true">${escapeHtml(language)}</span>`
@@ -132,6 +229,16 @@ function createRenderer(options: MarkdownOptions): Renderer {
 
   renderer.table = (token: Tokens.Table): string =>
     `<div class="markdown-table">${base.table(token)}</div>`;
+
+  // A `<blockquote>`, so an app that styles its own markdown keeps a quote.
+  renderer.callout = (token) => {
+    const found = markdownCallout(token.name, calloutLabel);
+    const { parser } = renderer;
+    const title = token.title.length
+      ? parser.parseInline(token.title)
+      : escapeHtml(found?.title ?? token.name);
+    return `<blockquote class="markdown-callout is-${found?.kind ?? "note"}"><p class="markdown-callout-title">${title}</p>${parser.parse(token.tokens)}</blockquote>\n`;
+  };
 
   renderer.checkbox = ({ checked }: Tokens.Checkbox): string =>
     taskBox(!!checked);
@@ -185,34 +292,49 @@ export function renderMarkdown(
   source: string,
   options: MarkdownOptions,
 ): string {
-  const out = marked.parse(source, {
-    async: false,
-    gfm: true,
-    breaks: options.breaks,
-    renderer: createRenderer(options),
-  });
+  const settings = markedOptions(options.breaks, createRenderer(options));
   return sanitize(
-    typeof out === "string" ? out : "",
+    Parser.parse(Lexer.lex(source, settings), settings),
     options.allowAttrs ?? DEFAULT_ATTRS,
   );
 }
 
-let sharedRenderer: Renderer | null = null;
-const rendererByLabels = new WeakMap<MarkdownLabels, Renderer>();
-
-function blockRenderer(labels: MarkdownLabels | undefined): Renderer {
-  if (!labels) {
-    sharedRenderer ??= createRenderer({ breaks: true });
-    return sharedRenderer;
-  }
-  let renderer = rendererByLabels.get(labels);
-  if (!renderer) {
-    renderer = createRenderer({ breaks: true, labels });
-    rendererByLabels.set(labels, renderer);
-  }
-  return renderer;
+interface BlockHistory {
+  readonly context: string;
+  readonly highlight: MarkdownHighlighter | null;
+  readonly blocks: readonly { readonly id: number; readonly text: string }[];
+  readonly nextId: number;
 }
-const referenceContextByCache = new WeakMap<Map<string, string>, string>();
+
+const historyByCache = new WeakMap<Map<string, string>, BlockHistory>();
+
+/**
+ * The blocks' keys: a block keeps its key while its text is unchanged, wherever it moves, and
+ * one edited in place keeps it too. So typing or streaming updates only the block it touches.
+ */
+function blockIds(
+  texts: readonly string[],
+  before: BlockHistory | undefined,
+): { ids: number[]; nextId: number } {
+  const old = before?.blocks ?? [];
+  let nextId = before?.nextId ?? 0;
+  const shared = Math.min(old.length, texts.length);
+  let start = 0;
+  while (start < shared && old[start].text === texts[start]) start++;
+  let tail = 0;
+  while (
+    tail < shared - start &&
+    old[old.length - 1 - tail].text === texts[texts.length - 1 - tail]
+  ) {
+    tail++;
+  }
+  const ids = texts.map((_, i) => {
+    if (i < start) return old[i].id;
+    if (i >= texts.length - tail) return old[i - texts.length + old.length].id;
+    return i < old.length - tail ? old[i].id : nextId++;
+  });
+  return { ids, nextId };
+}
 
 /**
  * @deprecated Internal helper of `sone-markdown` / `sone-markdown-editor`, not part of the
@@ -223,39 +345,45 @@ export function renderBlocks(
   options: RenderOptions,
   cache: Map<string, string>,
 ): MarkdownBlock[] {
-  const renderer = blockRenderer(options.labels);
-  const tokens = marked.lexer(source, { gfm: true, breaks: options.breaks });
-  // Reference definitions can change a block without changing its raw source.
-  const referenceContext = JSON.stringify(tokens.links);
-  if (referenceContextByCache.get(cache) !== referenceContext) {
+  const tokens = Lexer.lex(source, markedOptions(options.breaks));
+  const before = historyByCache.get(cache);
+  // Reference definitions and the highlighter can change a block without changing its source.
+  const context = `${options.breaks ? "b" : "n"}${JSON.stringify(tokens.links)}`;
+  const highlight = options.highlight ?? null;
+  if (before?.context !== context || before.highlight !== highlight) {
     cache.clear();
-    referenceContextByCache.set(cache, referenceContext);
   }
-  const blocks: MarkdownBlock[] = [];
+  let settings: MarkedOptions | undefined;
   const next = new Map<string, string>();
-  let i = 0;
+  const texts: string[] = [];
   for (const token of tokens) {
     if (token.type === "space" || token.type === "def") {
       continue;
     }
-    const key = `${options.breaks ? "b" : "n"}${i++}:${token.raw}`;
-    let html = cache.get(key);
+    // The blank lines after a block are not part of it: they come and go while one is typed.
+    const text = token.raw.replace(/\n+$/, "");
+    let html = next.get(text) ?? cache.get(text);
     if (html === undefined) {
+      settings ??= markedOptions(options.breaks, createRenderer(options));
       const list = Object.assign([token] as Token[], { links: tokens.links });
-      const raw = marked.parser(list, {
-        async: false,
-        gfm: true,
-        breaks: options.breaks,
-        renderer,
-      });
-      html = sanitize(typeof raw === "string" ? raw : "", DEFAULT_ATTRS);
+      html = sanitize(Parser.parse(list, settings), DEFAULT_ATTRS);
     }
-    next.set(key, html);
-    blocks.push({ key, html });
+    next.set(text, html);
+    texts.push(text);
   }
+  const { ids, nextId } = blockIds(texts, before);
   cache.clear();
-  for (const [k, v] of next) {
-    cache.set(k, v);
+  for (const [text, html] of next) {
+    cache.set(text, html);
   }
-  return blocks;
+  historyByCache.set(cache, {
+    context,
+    highlight,
+    blocks: texts.map((text, i) => ({ id: ids[i], text })),
+    nextId,
+  });
+  return texts.map((text, i) => ({
+    key: String(ids[i]),
+    html: next.get(text) ?? "",
+  }));
 }

@@ -10,6 +10,28 @@ order: 107
 ::component-demo{name="markdown"}
 ::
 
+## Código, avisos e realces
+
+Um bloco de código é colorido conforme a linguagem escrita depois da cerca (` ```ts `, ` ```python `, ` ```sql `…). O realçador (highlight.js) vem com o pacote e é carregado na primeira vez que uma página mostra um bloco assim; código em uma linguagem desconhecida fica sem cor. Avisos e realces usam a sintaxe do GitHub e do Obsidian:
+
+```markdown
+> [!note] Title
+> Kinds: note, tip, important, warning, caution
+
+==highlighted==
+```
+
+## Editor ao vivo
+
+Com `live`, o editor mostra o texto como ele será lido enquanto você digita. Ele precisa dos pacotes opcionais do CodeMirror. Para experimentá-lo em um documento inteiro, abra o [template de notas](/templates/editor).
+
+Passe o ponteiro sobre um bloco para ver a sua alça: arraste-a para mover o bloco ou clique nela para o duplicar, eliminar ou mover uma posição. `Alt+↑` e `Alt+↓` movem o bloco onde está o cursor. Escreva `/` numa linha vazia para inserir um título, uma lista, uma tabela ou um bloco de código. Para desativar tudo isto, defina `blockTools` como `false`.
+
+- Títulos, marcadores, caixas de tarefa e citações continuam desenhados quando o cursor chega, então o texto não se move. Backspace no início do texto remove o marcador, e a seta para a esquerda entra no código-fonte dele.
+- Negrito, links e outras marcas em linha mostram o código-fonte apenas sob o cursor, nunca durante uma seleção.
+- Clique em uma célula de tabela para editá-la no lugar. Tab avança e adiciona uma linha no fim, Enter desce e Escape mostra o código-fonte da tabela.
+- ⌘/Ctrl + clique abre um link (somente `http`, `https` e `mailto`).
+
 ## Diagramas
 
 Um bloco de código `mermaid` é desenhado como diagrama quando o app entrega seu Mermaid ao SurfaceOne; sem isso continua sendo um bloco de código. Instale o `mermaid` 11.15.0 ou mais recente e adicione o loader uma vez. O Mermaid só é carregado quando há um diagrama na página.

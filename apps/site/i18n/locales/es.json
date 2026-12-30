@@ -242,6 +242,7 @@
     "reset": "Restablecer"
   },
   "templates": {
+    "fullScreen": "Abrir a pantalla completa",
     "title": "Plantillas",
     "description": "Pantallas listas para usar compuestas con componentes de SurfaceOne: panel de control, chat con IA, ajustes, notas de reunión, inicio de sesión y registro, un formulario con validación, mensajes, un espacio de trabajo con dos barras laterales, un editor de markdown, multimedia, finanzas, un CRM, una tienda online, un tablero de sprint, un editor de flujos de trabajo, documentación, un registro de cambios y una landing page.",
     "lead": "Pantallas completas creadas solo con el paquete. Cópialas como punto de partida.",
@@ -294,7 +295,7 @@
       },
       "editor": {
         "title": "Editor de markdown",
-        "description": "Un editor de documentos con lista de archivos, barra de formato, modos de escritura, dividido y vista previa, y guardado automático."
+        "description": "Una aplicación de notas con lista de notas, texto que se edita en el sitio, vista de código, vista de lectura y guardado automático."
       },
       "media": {
         "title": "Multimedia",
@@ -359,6 +360,8 @@
     "back": "Volver al inicio"
   },
   "ui": {
+    "componentTab": "Componente",
+    "codeTab": "Código",
     "copy": "Copiar",
     "showAll": "Mostrar todo el código",
     "showLess": "Mostrar menos",

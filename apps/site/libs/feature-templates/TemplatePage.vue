@@ -18,6 +18,7 @@ const { t } = useI18n();
 const sitePath = useSitePath();
 const { framework, current } = usePreferences();
 const device = ref("desktop");
+const screen = `/surface-one/templates/${slug}/embed/`;
 
 const fit = (event: Event) => {
   const frame = event.target as HTMLIFrameElement;
@@ -66,17 +67,22 @@ usePageSeo({
       <h1>{{ title }}</h1>
       <p>{{ description }}</p>
     </header>
-    <SoneSegmented
-      v-model="device"
-      class="devices"
-      :options="devices"
-      :aria-label="t('templates.viewport')"
-    />
+    <div class="bar">
+      <SoneSegmented
+        v-model="device"
+        :options="devices"
+        :aria-label="t('templates.viewport')"
+      />
+      <a :href="screen" target="_blank" rel="noopener">
+        {{ t("templates.fullScreen") }}
+        <span class="visually-hidden">{{ t("a11y.externalLink") }}</span>
+      </a>
+    </div>
     <div class="frame dots">
       <iframe
         :key="device"
         :data-device="device"
-        :src="`/surface-one/templates/${slug}/embed/`"
+        :src="screen"
         :title="title"
         @load="fit"
       />
@@ -101,7 +107,12 @@ usePageSeo({
   font-size: var(--font-size-sm);
 }
 
-.devices {
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-block: var(--space-5) var(--space-4);
 }
 

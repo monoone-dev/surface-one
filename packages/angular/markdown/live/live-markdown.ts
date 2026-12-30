@@ -4,6 +4,7 @@ import {
   EditorSelection,
   EditorState,
   Prec,
+  type Text,
 } from "@codemirror/state";
 import {
   EditorView,
@@ -11,13 +12,20 @@ import {
   keymap,
   placeholder as placeholderText,
 } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  isolateHistory,
+} from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 
+import type { EditorState as MarkdownEdit } from "../markdown-commands";
 import type {
   MarkdownTextRect,
   MarkdownTextSurface,
 } from "../markdown-surface";
+import { diffReplacement } from "../markdown-commands";
 import { type MarkdownImageResolver, inlineDataImage } from "../markdown-image";
 import {
   type LiveMarkdownLabels,
@@ -27,13 +35,34 @@ import {
 } from "./live-preview";
 
 export type { LiveMarkdownLabels } from "./live-preview";
-import { liveTables, moveTableCell, syncTableFocus } from "./live-tables";
+import {
+  deleteBlockMarker,
+  openLineAboveHeading,
+  settleSelection,
+} from "./live-blocks";
+import { blockMenuKey } from "./live-block-menu";
+import { blockTools } from "./live-block-tools";
+import { closeFences, deleteEmptyFence, leaveLastFence } from "./live-fences";
+import { highlightSyntax } from "./live-highlight";
+import { liveReveal, syncRevealFocus } from "./live-reveal";
+import { type BlockToolLabels, ownPlaceholder } from "./live-slash";
+import {
+  editTableCell,
+  enterTable,
+  isEditingTableCell,
+  liveTables,
+  moveTableCell,
+  setTableCellHost,
+  tableCellSelection,
+} from "./live-tables";
 
 export interface LiveMarkdownConfig {
   readonly placeholder: string;
   readonly readOnly: boolean;
   readonly attributes: Record<string, string>;
   readonly imageSource: MarkdownImageResolver | null;
+  /** Names the block tools (the handles, the `/` list, the hints); `null` leaves them out. */
+  readonly blockTools: BlockToolLabels | null;
 }
 
 export interface LiveMarkdownOptions extends LiveMarkdownConfig {
@@ -62,6 +91,7 @@ export class LiveMarkdownSurface
   private readonly hint = new Compartment();
   private readonly attrs = new Compartment();
   private readonly images = new Compartment();
+  private readonly blocks = new Compartment();
   private readonly options: LiveMarkdownOptions;
   private config: LiveMarkdownConfig;
   readonly view: EditorView;
@@ -74,6 +104,7 @@ export class LiveMarkdownSurface
       readOnly: options.readOnly,
       attributes: options.attributes,
       imageSource: options.imageSource,
+      blockTools: options.blockTools,
     };
     this.view = new EditorView({
       parent,
@@ -81,6 +112,17 @@ export class LiveMarkdownSurface
     });
     Object.defineProperty(this.view.contentDOM, "markdownSurface", {
       value: this,
+    });
+    setTableCellHost(this.view, options);
+    // A table cell takes the focus from the text, but not from the editor.
+    const outside = (event: FocusEvent) =>
+      event.target !== this.view.contentDOM &&
+      !this.view.contentDOM.contains(event.relatedTarget as Node | null);
+    this.view.contentDOM.addEventListener("focusin", (event) => {
+      if (outside(event)) options.onFocus(event);
+    });
+    this.view.contentDOM.addEventListener("focusout", (event) => {
+      if (outside(event)) options.onBlur(event);
     });
   }
 
@@ -92,6 +134,23 @@ export class LiveMarkdownSurface
       extensions: [
         history(),
         drawSelection(),
+        // Above the markdown keymap, which has its own Enter and Backspace.
+        Prec.highest(
+          keymap.of([
+            {
+              key: "Backspace",
+              run: (view) =>
+                deleteEmptyFence(view) ||
+                deleteBlockMarker(view, () => options.onIndent?.(-1) ?? false),
+            },
+            { key: "Enter", run: openLineAboveHeading },
+            {
+              key: "ArrowDown",
+              run: (view) => leaveLastFence(view) || enterTable(view, 1),
+            },
+            { key: "ArrowUp", run: (view) => enterTable(view, -1) },
+          ]),
+        ),
         keymap.of([
           {
             key: "Tab",
@@ -103,21 +162,26 @@ export class LiveMarkdownSurface
           ...defaultKeymap,
           ...historyKeymap,
         ]),
-        markdown({ base: markdownLanguage }),
+        markdown({ base: markdownLanguage, extensions: highlightSyntax }),
         EditorView.lineWrapping,
         EditorView.scrollMargins.of(() => ({
           bottom: options.scrollMarginBottom?.() ?? 0,
         })),
         options.labels ? markdownTaskLabels.of(options.labels) : [],
+        liveReveal,
+        settleSelection,
+        closeFences,
         livePreview,
         liveTables,
         this.images.of(imageExtension(this.config.imageSource)),
         this.editable.of(editableExtensions(this.config.readOnly)),
-        this.hint.of(placeholderText(this.config.placeholder)),
+        this.hint.of(hintExtensions(this.config.placeholder)),
+        this.blocks.of(blockExtensions(this.config)),
         this.attrs.of(this.contentAttributes(this.config.attributes)),
         Prec.highest(
           EditorView.domEventHandlers({
-            keydown: (event) => {
+            keydown: (event, view) => {
+              if (blockMenuKey(view, event)) return true;
               options.onKeydown(event);
               return event.defaultPrevented;
             },
@@ -133,12 +197,12 @@ export class LiveMarkdownSurface
               options.onDrop(event);
               return event.defaultPrevented;
             },
-            focus: (event) => {
-              options.onFocus(event);
+            focus: (event, view) => {
+              if (!isInside(view, event.relatedTarget)) options.onFocus(event);
               return false;
             },
-            blur: (event) => {
-              options.onBlur(event);
+            blur: (event, view) => {
+              if (!isInside(view, event.relatedTarget)) options.onBlur(event);
               return false;
             },
           }),
@@ -165,8 +229,15 @@ export class LiveMarkdownSurface
     });
   }
 
+  private text: { readonly doc: Text; readonly value: string } | null = null;
+
+  // Read several times per key press (the binding, the caller, the echo back): joined once.
   get value(): string {
-    return this.view.state.doc.toString();
+    const { doc } = this.view.state;
+    if (this.text?.doc !== doc) {
+      this.text = { doc, value: doc.toString() };
+    }
+    return this.text.value;
   }
 
   set value(next: string) {
@@ -174,29 +245,40 @@ export class LiveMarkdownSurface
     if (next === current) {
       return;
     }
-    let start = 0;
-    const max = Math.min(current.length, next.length);
-    while (start < max && current[start] === next[start]) {
-      start++;
-    }
-    let endCurrent = current.length;
-    let endNext = next.length;
-    while (
-      endCurrent > start &&
-      endNext > start &&
-      current[endCurrent - 1] === next[endNext - 1]
-    ) {
-      endCurrent--;
-      endNext--;
-    }
+    const { start, end, text } = diffReplacement(current, next);
     this.view.dispatch({
-      changes: {
-        from: start,
-        to: endCurrent,
-        insert: next.slice(start, endNext),
-      },
+      changes: { from: start, to: end, insert: text },
       annotations: programmatic.of(true),
     });
+  }
+
+  /**
+   * A command's text and selection in one step, so one undo takes back both; raises one `input`.
+   */
+  applyEdit(edit: MarkdownEdit): void {
+    const current = this.value;
+    if (isEditingTableCell(this.view)) {
+      editTableCell(
+        this.view,
+        edit.value,
+        edit.selectionStart,
+        edit.selectionEnd,
+      );
+      return;
+    }
+    const { start, end, text } = diffReplacement(current, edit.value);
+    const changed = edit.value !== current;
+    this.view.focus();
+    this.view.dispatch({
+      ...(changed ? { changes: { from: start, to: end, insert: text } } : {}),
+      selection: EditorSelection.single(edit.selectionStart, edit.selectionEnd),
+      scrollIntoView: true,
+      userEvent: "input.format",
+      annotations: [programmatic.of(true), isolateHistory.of("full")],
+    });
+    if (changed) {
+      this.dispatchEvent(new Event("input"));
+    }
   }
 
   // A value pushed in from outside (another note loaded, Revert) starts a fresh state: an undo
@@ -206,7 +288,7 @@ export class LiveMarkdownSurface
       return;
     }
     this.view.setState(this.createState(next, this.selectionEnd));
-    syncTableFocus(this.view);
+    syncRevealFocus(this.view);
   }
 
   get contentElement(): HTMLElement {
@@ -214,11 +296,15 @@ export class LiveMarkdownSurface
   }
 
   get selectionStart(): number {
-    return this.view.state.selection.main.from;
+    return (
+      tableCellSelection(this.view)?.from ?? this.view.state.selection.main.from
+    );
   }
 
   get selectionEnd(): number {
-    return this.view.state.selection.main.to;
+    return (
+      tableCellSelection(this.view)?.to ?? this.view.state.selection.main.to
+    );
   }
 
   setSelectionRange(start: number, end: number): void {
@@ -233,7 +319,7 @@ export class LiveMarkdownSurface
   }
 
   focus(): void {
-    this.view.focus();
+    if (!isEditingTableCell(this.view)) this.view.focus();
   }
 
   rectAt(start: number, end: number): MarkdownTextRect | null {
@@ -257,7 +343,8 @@ export class LiveMarkdownSurface
     this.view.dispatch({
       effects: [
         this.editable.reconfigure(editableExtensions(config.readOnly)),
-        this.hint.reconfigure(placeholderText(config.placeholder)),
+        this.hint.reconfigure(hintExtensions(config.placeholder)),
+        this.blocks.reconfigure(blockExtensions(config)),
         this.attrs.reconfigure(this.contentAttributes(config.attributes)),
         ...(imagesChanged
           ? [this.images.reconfigure(imageExtension(config.imageSource))]
@@ -271,8 +358,20 @@ export class LiveMarkdownSurface
   }
 }
 
+function isInside(view: EditorView, target: EventTarget | null): boolean {
+  return target instanceof Node && view.contentDOM.contains(target);
+}
+
 function imageExtension(source: MarkdownImageResolver | null) {
   return markdownImageSource.of(source ?? inlineDataImage);
+}
+
+function hintExtensions(placeholder: string) {
+  return [placeholderText(placeholder), ownPlaceholder.of(placeholder !== "")];
+}
+
+function blockExtensions(config: LiveMarkdownConfig) {
+  return blockTools(config.readOnly ? null : config.blockTools);
 }
 
 function editableExtensions(readOnly: boolean) {

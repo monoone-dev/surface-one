@@ -242,6 +242,7 @@
     "reset": "Resetuj"
   },
   "templates": {
+    "fullScreen": "Otwórz na pełnym ekranie",
     "title": "Szablony",
     "description": "Gotowe ekrany złożone z komponentów SurfaceOne: pulpit, czat AI, ustawienia, notatki ze spotkania, logowanie i rejestracja, formularz z walidacją, wiadomości, przestrzeń robocza z dwoma paskami bocznymi, edytor markdown, media, finanse, CRM, sklep internetowy, tablica sprintu, edytor workflowów, dokumentacja, lista zmian i strona docelowa.",
     "lead": "Pełne ekrany zbudowane wyłącznie z pakietu. Skopiuj je jako punkt wyjścia.",
@@ -294,7 +295,7 @@
       },
       "editor": {
         "title": "Edytor markdown",
-        "description": "Edytor dokumentów z listą plików, paskiem formatowania, trybami pisania, podziału i podglądu oraz autozapisem."
+        "description": "Aplikacja do notatek z listą, tekstem edytowanym na miejscu, widokiem źródła, widokiem do czytania i autozapisem."
       },
       "media": {
         "title": "Media",
@@ -359,6 +360,8 @@
     "back": "Wróć na stronę główną"
   },
   "ui": {
+    "componentTab": "Komponent",
+    "codeTab": "Kod",
     "copy": "Kopiuj",
     "showAll": "Pokaż cały kod",
     "showLess": "Pokaż mniej",

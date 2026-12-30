@@ -11,6 +11,12 @@ export interface MarkdownTextSurface {
   readonly selectionEnd: number;
   setSelectionRange(start: number, end: number): void;
   focus(options?: FocusOptions): void;
+  /** Text and selection in one step, on the undo history (the live editor). */
+  applyEdit?(edit: {
+    readonly value: string;
+    readonly selectionStart: number;
+    readonly selectionEnd: number;
+  }): void;
   readonly contentElement?: HTMLElement;
   rectAt?(start: number, end: number): MarkdownTextRect | null;
 }
@@ -38,7 +44,8 @@ export function surfaceHasFocus(
   surface: MarkdownTextSurface | null | undefined,
 ): boolean {
   const element = surfaceElement(surface);
-  return !!element && element.ownerDocument.activeElement === element;
+  // The live editor's table cells take the focus inside it.
+  return !!element && element.contains(element.ownerDocument.activeElement);
 }
 
 /**
