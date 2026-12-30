@@ -10,6 +10,26 @@ order: 107
 ::component-demo{name="markdown"}
 ::
 
+## Código, avisos y resaltados
+
+Un bloque de código se colorea según el lenguaje escrito tras la valla (` ```ts `, ` ```python `, ` ```sql `…). El resaltador (highlight.js) viene con el paquete y se carga la primera vez que una página muestra un bloque así; el código en un lenguaje desconocido se queda sin color. Los avisos y los resaltados usan la sintaxis de GitHub y Obsidian:
+
+```markdown
+> [!note] Title
+> Kinds: note, tip, important, warning, caution
+
+==highlighted==
+```
+
+## Editor en vivo
+
+Con `live`, el editor muestra el texto tal como se leerá mientras escribes. Necesita los paquetes opcionales de CodeMirror.
+
+- Los títulos, viñetas, casillas de tareas y citas siguen dibujados cuando llega el cursor, así que el texto no se mueve. Retroceso al principio del texto quita la marca y la flecha izquierda entra en su código fuente.
+- La negrita, los enlaces y las demás marcas en línea muestran su código fuente solo bajo el cursor, nunca mientras seleccionas.
+- Haz clic en una celda de una tabla para editarla en su sitio. Tab avanza y añade una fila al final, Intro baja y Escape muestra el código fuente de la tabla.
+- ⌘/Ctrl + clic abre un enlace (solo `http`, `https` y `mailto`).
+
 ## Diagramas
 
 Un bloque de código `mermaid` se dibuja como diagrama cuando la aplicación entrega su Mermaid a SurfaceOne; sin eso sigue siendo un bloque de código. Instala `mermaid` 11.15.0 o posterior y añade el cargador una vez. Mermaid solo se carga cuando hay un diagrama en la página.

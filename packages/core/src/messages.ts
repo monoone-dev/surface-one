@@ -1,4 +1,8 @@
 import {
+  markdownCalloutLabelEn,
+  type MarkdownCalloutLabel,
+} from "../../angular/markdown/markdown-callout";
+import {
   AGENT_STATUS_EN,
   MARKDOWN_TOOLBAR_LABELS_EN,
   type AgentState,
@@ -155,6 +159,8 @@ export interface SoneMessages {
   readonly markdownImageBlocked: (alt: string) => string;
   /** Markdown: a task box's accessible name. */
   readonly markdownTask: string;
+  /** Markdown: the titles of callouts (`> [!note]`) written without one. */
+  readonly markdownCallout: MarkdownCalloutLabel;
   /** A ```mermaid diagram: its kind, its text alternative and the disclosure holding its source. */
   readonly markdownDiagramType: (type: SoneDiagramType) => string;
   readonly markdownDiagramDescription: (
@@ -523,6 +529,7 @@ export const SONE_DEFAULT_MESSAGES: SoneMessages = {
   markdownImage: "Image",
   markdownImageBlocked: (alt) => `${alt} — image not loaded`,
   markdownTask: "Task",
+  markdownCallout: markdownCalloutLabelEn,
   markdownDiagramType: (type) => SONE_DIAGRAM_LABELS_EN.types[type],
   markdownDiagramDescription: SONE_DIAGRAM_LABELS_EN.description,
   markdownDiagramSource: SONE_DIAGRAM_LABELS_EN.source,

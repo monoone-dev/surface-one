@@ -27,6 +27,13 @@ const TEMPLATE = `<div class="demo-stack" style="max-width: 680px; width: 100%">
     [minRows]="5"
     [(value)]="draft"
   />
+  <sone-markdown-editor
+    live
+    ariaLabel="Release notes"
+    placeholder="Write in markdown…"
+    [tabs]="false"
+    [(value)]="release"
+  />
   <sone-markdown data-testid="markdown-diagrams" [source]="lecture" />
 </div>`;
 
@@ -64,6 +71,31 @@ export default class MarkdownDemo {
 
   readonly draft = signal(
     "## Follow-ups\n\n1. Leo shares the rollout plan\n2. Ada books the review\n\n```mermaid\nflowchart LR\n    Plan --> Review --> Ship\n```\n\nSelect text and press **⌘B** to bold it.",
+  );
+
+  readonly release = signal(
+    [
+      "## Release notes",
+      "",
+      "Click anywhere and type: the markup stays *rendered* around the ==caret==.",
+      "",
+      "- [x] Colour the code",
+      "- [ ] Edit a table cell in place",
+      "",
+      "> [!tip] Callouts",
+      "> `note`, `tip`, `important`, `warning` and `caution`.",
+      "",
+      "```ts",
+      "const retry = async (key: string) => {",
+      "  return charge({ key, attempts: 3 }); // same key",
+      "};",
+      "```",
+      "",
+      "| Step | Owner |",
+      "| --- | --- |",
+      "| Rollout plan | Leo |",
+      "| Review | Ada |",
+    ].join("\n"),
   );
 
   readonly lecture = [

@@ -6,5 +6,9 @@
     { "input": ".", "glob": "**/*.css", "output": "." },
     { "input": ".", "glob": "LICENSE", "output": "." }
   ],
-  "allowedNonPeerDependencies": ["@ui-sdk/angular", "@ui-sdk/core"]
+  "allowedNonPeerDependencies": [
+    "@ui-sdk/angular",
+    "@ui-sdk/core",
+    "highlight.js"
+  ]
 }

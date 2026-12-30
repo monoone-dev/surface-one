@@ -4,6 +4,7 @@ import {
   Directive,
   ElementRef,
   Injector,
+  PLATFORM_ID,
   TemplateRef,
   ViewEncapsulation,
   afterNextRender,
@@ -22,7 +23,7 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet, isPlatformBrowser } from "@angular/common";
 import { NG_VALUE_ACCESSOR } from "@angular/forms";
 import { SoneButtonDirective } from "@surface-one/angular/button";
 import { SONE_MENU_PARTS } from "@surface-one/angular/menu";
@@ -182,6 +183,8 @@ function loadLiveMarkdown(): Promise<LiveMarkdownModule> {
 })
 export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   private readonly injector = inject(Injector);
+  /** CodeMirror needs a DOM: the server renders the live editor's empty host. */
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly id = soneId("sone-md-editor");
 
@@ -242,14 +245,14 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   );
 
   private readonly _preloadLive = effect(() => {
-    if (this.live()) {
+    if (this.live() && this.browser) {
       void loadLiveMarkdown();
     }
   });
 
   private readonly _mountLive = effect((onCleanup) => {
     const host = this.liveHost()?.nativeElement;
-    if (!host) {
+    if (!host || !this.browser) {
       return;
     }
     let surface: LiveMarkdownSurface | null = null;

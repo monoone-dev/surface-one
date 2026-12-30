@@ -625,8 +625,13 @@ export function SoneMarkdownEditor({
   const liveLabels = useRef({
     task: m.markdownTask,
     taskDone: m.markdownTaskDone,
+    callout: m.markdownCallout,
   });
-  liveLabels.current = { task: m.markdownTask, taskDone: m.markdownTaskDone };
+  liveLabels.current = {
+    task: m.markdownTask,
+    taskDone: m.markdownTaskDone,
+    callout: m.markdownCallout,
+  };
   const contentClass = `markdown-editor-area ${textareaClass}`;
   const contentClassRef = useRef(contentClass);
   contentClassRef.current = contentClass;

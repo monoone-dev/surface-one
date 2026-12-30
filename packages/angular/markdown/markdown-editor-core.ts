@@ -304,6 +304,10 @@ export function writeMarkdownEdit(
   state: EditorState,
   sync: (value: string) => void,
 ): boolean {
+  if (el.applyEdit) {
+    el.applyEdit(state);
+    return false;
+  }
   const before = el.value;
   if (
     typeof HTMLTextAreaElement === "undefined" ||

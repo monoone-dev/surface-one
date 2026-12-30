@@ -18,6 +18,8 @@ export default defineConfig(
       /^react-dom($|\/)/,
       // A real dependency: one copy per app, shared with the app's own UI SDK parts.
       /^@ui-sdk\//,
+      // Syntax colours, loaded on demand: the same copy as the app's own, if it has one.
+      /^highlight\.js\//,
       // The optional peers of the markdown viewer and the (live) editor.
       /^marked$/,
       /^dompurify$/,

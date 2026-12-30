@@ -84,12 +84,36 @@ const LECTURE = [
   "```",
 ].join("\n");
 
+const RELEASE = [
+  "## Release notes",
+  "",
+  "Click anywhere and type: the markup stays *rendered* around the ==caret==.",
+  "",
+  "- [x] Colour the code",
+  "- [ ] Edit a table cell in place",
+  "",
+  "> [!tip] Callouts",
+  "> `note`, `tip`, `important`, `warning` and `caution`.",
+  "",
+  "```ts",
+  "const retry = async (key: string) => {",
+  "  return charge({ key, attempts: 3 }); // same key",
+  "};",
+  "```",
+  "",
+  "| Step | Owner |",
+  "| --- | --- |",
+  "| Rollout plan | Leo |",
+  "| Review | Ada |",
+].join("\n");
+
 // Usually set once for the app: <SurfaceOneProvider mermaid={loadMermaid}>
 const loadMermaid = () => import("mermaid");
 
 export default function MarkdownDemo() {
   const [note, setNote] = useState(NOTE);
   const [draft, setDraft] = useState(DRAFT);
+  const [release, setRelease] = useState(RELEASE);
   return (
     <SoneMermaidContext.Provider value={loadMermaid}>
       <div className="demo-stack" style={{ maxWidth: 680, width: "100%" }}>
@@ -110,6 +134,14 @@ export default function MarkdownDemo() {
         value={draft}
         onValueChange={setDraft}
       />
+        <SoneMarkdownEditor
+          live
+          ariaLabel="Release notes"
+          placeholder="Write in markdown…"
+          tabs={false}
+          value={release}
+          onValueChange={setRelease}
+        />
         <SoneMarkdown data-testid="markdown-diagrams" source={LECTURE} />
       </div>
     </SoneMermaidContext.Provider>

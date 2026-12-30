@@ -24,6 +24,8 @@ export * from "../../angular/core/list-navigation";
 export * from "../../angular/input-number/input-number-value";
 export * from "../../angular/input-otp/otp-paste";
 export * from "../../angular/markdown/markdown-render";
+export * from "../../angular/markdown/markdown-callout";
+export * from "../../angular/markdown/markdown-highlight";
 export * from "../../angular/markdown/markdown-commands";
 export * from "../../angular/markdown/markdown-diagram-draw";
 export * from "../../angular/markdown/markdown-diagram-source";

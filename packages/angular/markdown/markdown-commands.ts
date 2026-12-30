@@ -1,3 +1,5 @@
+import { shiftIndent } from "./markdown-indent";
+
 /**
  * @deprecated Internal helper of `sone-markdown` / `sone-markdown-editor`, not part of the
  * supported API; it will stop being exported in a major release.
@@ -498,7 +500,7 @@ export function continueList(state: EditorState): EditorState | null {
   } else if (quote) {
     const rest = line.slice(quote[0].length);
     if (rest.trim() === "") {
-      return clearPrefix(value, lineStart, lineEnd);
+      return endBlock(value, lineStart, lineEnd);
     }
     return insertAt(value, selectionStart, "\n> ");
   }
@@ -509,20 +511,59 @@ export function continueList(state: EditorState): EditorState | null {
     return null;
   }
   if (body.slice(prefix.length).trim() === "") {
-    return clearPrefix(value, lineStart, lineEnd);
+    // An empty nested item moves out a level first, like in Notion and Obsidian.
+    return indent
+      ? shiftIndent({ value, selectionStart, selectionEnd }, -1)
+      : endBlock(value, lineStart, lineEnd);
   }
-  return insertAt(value, selectionStart, "\n" + indent + next);
+  const added = insertAt(value, selectionStart, "\n" + indent + next);
+  return num
+    ? {
+        ...added,
+        value: renumber(added.value, added.selectionStart, indent, num[0]),
+      }
+    : added;
 }
 
-function clearPrefix(
+/** Counts the items after `from` on from the new one, up to the end of their list. */
+function renumber(
+  value: string,
+  from: number,
+  indent: string,
+  marker: string,
+): string {
+  const nl = value.indexOf("\n", from);
+  if (nl === -1) return value;
+  const lines = value.slice(nl + 1).split("\n");
+  let expected = parseInt(marker, 10) + 1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const own = INDENT.exec(line)?.[0] ?? "";
+    if (line.trim() === "" || own.length > indent.length) continue;
+    const num = own === indent ? NUMBER.exec(line.slice(own.length)) : null;
+    // Only a list that was counting: `1. 1. 1.` is left the way it was written.
+    if (!num || parseInt(num[0], 10) !== expected) break;
+    expected += 1;
+    lines[i] = own + line.slice(own.length).replace(/^\d+/, String(expected));
+  }
+  return value.slice(0, nl + 1) + lines.join("\n");
+}
+
+/** Ends a list or a quote: a blank line keeps what is typed next from joining its last item. */
+function endBlock(
   value: string,
   lineStart: number,
   lineEnd: number,
 ): EditorState {
+  const above = value.slice(
+    value.lastIndexOf("\n", lineStart - 2) + 1,
+    Math.max(0, lineStart - 1),
+  );
+  const gap = above.trim() === "" ? "" : "\n";
   return {
-    value: value.slice(0, lineStart) + value.slice(lineEnd),
-    selectionStart: lineStart,
-    selectionEnd: lineStart,
+    value: value.slice(0, lineStart) + gap + value.slice(lineEnd),
+    selectionStart: lineStart + gap.length,
+    selectionEnd: lineStart + gap.length,
   };
 }
 

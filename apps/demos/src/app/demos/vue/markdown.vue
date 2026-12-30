@@ -90,6 +90,31 @@ const lecture = [
   "    Keys :a1, 2026-11-30, 5d",
   "```",
 ].join("\n");
+
+const release = ref(
+  [
+    "## Release notes",
+    "",
+    "Click anywhere and type: the markup stays *rendered* around the ==caret==.",
+    "",
+    "- [x] Colour the code",
+    "- [ ] Edit a table cell in place",
+    "",
+    "> [!tip] Callouts",
+    "> `note`, `tip`, `important`, `warning` and `caution`.",
+    "",
+    "```ts",
+    "const retry = async (key: string) => {",
+    "  return charge({ key, attempts: 3 }); // same key",
+    "};",
+    "```",
+    "",
+    "| Step | Owner |",
+    "| --- | --- |",
+    "| Rollout plan | Leo |",
+    "| Review | Ada |",
+  ].join("\n"),
+);
 </script>
 
 <template>
@@ -104,6 +129,13 @@ const lecture = [
       aria-label="Meeting note"
       placeholder="Write in markdown…"
       :min-rows="5"
+    />
+    <SoneMarkdownEditor
+      v-model="release"
+      live
+      aria-label="Release notes"
+      placeholder="Write in markdown…"
+      :tabs="false"
     />
     <SoneMarkdown data-testid="markdown-diagrams" :source="lecture" />
   </div>

@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
   type HTMLAttributes,
   type Ref,
@@ -16,7 +17,11 @@ import {
 import {
   createDiagramController,
   diagramLabels,
+  hasHighlightableCode,
+  loadMarkdownHighlighter,
+  markdownHighlighter,
   renderBlocks,
+  type MarkdownHighlighter,
   type MarkdownLabels,
   type SoneDiagramController,
 } from "@surface-one/core";
@@ -72,21 +77,44 @@ export function SoneMarkdown({
       image: messages.markdownImage,
       imageBlocked: messages.markdownImageBlocked,
       task: messages.markdownTask,
+      callout: messages.markdownCallout,
     }),
     [
       messages.markdownImage,
       messages.markdownImageBlocked,
       messages.markdownTask,
+      messages.markdownCallout,
     ],
   );
   // A fresh cache whenever the labels change: the cached HTML has them baked in.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- labels is the cache key, not an input
   const cache = useMemo(() => new Map<string, string>(), [labels]);
+  // The syntax highlighter is loaded by the first code block it can colour.
+  const [highlight, setHighlight] = useState<MarkdownHighlighter | null>(() =>
+    markdownHighlighter(),
+  );
   const blocks = useMemo(
     () =>
-      hydrated ? renderBlocks(source ?? "", { breaks, labels }, cache) : [],
-    [hydrated, source, breaks, labels, cache],
+      hydrated
+        ? renderBlocks(source ?? "", { breaks, labels, highlight }, cache)
+        : [],
+    [hydrated, source, breaks, labels, highlight, cache],
   );
+  const wantsHighlight = !highlight && hasHighlightableCode(blocks);
+  useEffect(() => {
+    if (!wantsHighlight) return;
+    let gone = false;
+    loadMarkdownHighlighter().then(
+      (loaded) => {
+        if (!gone) setHighlight(() => loaded);
+      },
+      // Offline: the code stays plain.
+      () => undefined,
+    );
+    return () => {
+      gone = true;
+    };
+  }, [wantsHighlight]);
 
   const load = useContext(SoneMermaidContext);
   const host = useRef<HTMLElement | null>(null);

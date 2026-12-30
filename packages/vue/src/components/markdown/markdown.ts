@@ -7,13 +7,19 @@ import {
   onMounted,
   onUpdated,
   ref,
+  shallowRef,
+  watchEffect,
   type PropType,
 } from "vue";
 
 import {
   createDiagramController,
   diagramLabels,
+  hasHighlightableCode,
+  loadMarkdownHighlighter,
+  markdownHighlighter,
   renderBlocks,
+  type MarkdownHighlighter,
   type MarkdownLabels,
   type SoneDiagramController,
 } from "@surface-one/core";
@@ -51,21 +57,41 @@ export const SoneMarkdown = defineComponent({
       image: messages.value.markdownImage,
       imageBlocked: messages.value.markdownImageBlocked,
       task: messages.value.markdownTask,
+      callout: messages.value.markdownCallout,
     }));
     // A fresh cache whenever the labels change: the cached HTML has them baked in.
     const cache = computed(() => {
       void labels.value;
       return new Map<string, string>();
     });
+    const highlight = shallowRef<MarkdownHighlighter | null>(
+      markdownHighlighter(),
+    );
     const blocks = computed(() =>
       mounted.value
         ? renderBlocks(
             props.source ?? "",
-            { breaks: props.breaks, labels: labels.value },
+            {
+              breaks: props.breaks,
+              labels: labels.value,
+              highlight: highlight.value,
+            },
             cache.value,
           )
         : [],
     );
+
+    // The syntax highlighter is loaded by the first code block it can colour.
+    watchEffect(() => {
+      if (highlight.value || !hasHighlightableCode(blocks.value)) return;
+      loadMarkdownHighlighter().then(
+        (loaded) => {
+          highlight.value = loaded;
+        },
+        // Offline: the code stays plain.
+        () => undefined,
+      );
+    });
 
     const load = inject(SONE_MERMAID, null);
     const host = ref<HTMLElement>();

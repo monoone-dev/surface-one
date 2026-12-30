@@ -501,7 +501,11 @@ export const SoneMarkdownEditor = defineComponent({
           doc: value.value,
           ...liveConfig.value,
           contentClass: `markdown-editor-area ${props.textareaClass}`,
-          labels: { task: m.markdownTask, taskDone: m.markdownTaskDone },
+          labels: {
+            task: m.markdownTask,
+            taskDone: m.markdownTaskDone,
+            callout: m.markdownCallout,
+          },
           onKeydown,
           onPaste,
           onIndent: indent,

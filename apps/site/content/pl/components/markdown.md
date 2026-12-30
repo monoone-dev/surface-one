@@ -10,6 +10,26 @@ order: 107
 ::component-demo{name="markdown"}
 ::
 
+## Kod, callouty i wyróżnienia
+
+Blok kodu jest kolorowany według języka wpisanego po płotku (` ```ts `, ` ```python `, ` ```sql `…). Biblioteka kolorująca (highlight.js) jest częścią pakietu i ładuje się, gdy strona po raz pierwszy pokazuje taki blok; kod w nieznanym języku pozostaje bez kolorów. Callouty i wyróżnienia mają składnię znaną z GitHuba i Obsidiana:
+
+```markdown
+> [!note] Title
+> Kinds: note, tip, important, warning, caution
+
+==highlighted==
+```
+
+## Edytor na żywo
+
+Z opcją `live` edytor już podczas pisania pokazuje tekst tak, jak będzie wyglądał. Wymaga opcjonalnych pakietów CodeMirror.
+
+- Nagłówki, punktory, pola zadań i cytaty pozostają narysowane, gdy pojawia się przy nich kursor, więc tekst się nie przesuwa. Backspace na początku tekstu usuwa znacznik, a strzałka w lewo wchodzi w jego źródło.
+- Pogrubienia, linki i inne znaczniki w tekście pokazują źródło tylko pod kursorem, nigdy podczas zaznaczania.
+- Kliknij komórkę tabeli, aby edytować ją na miejscu. Tab przechodzi dalej i na końcu dodaje wiersz, Enter schodzi niżej, a Escape pokazuje źródło tabeli.
+- Kliknięcie z ⌘/Ctrl otwiera link (tylko `http`, `https` i `mailto`).
+
 ## Diagramy
 
 Blok kodu `mermaid` jest rysowany jako diagram, gdy aplikacja przekaże SurfaceOne bibliotekę Mermaid; bez tego pozostaje blokiem kodu. Zainstaluj `mermaid` 11.15.0 lub nowszy i dodaj loader raz. Mermaid ładuje się dopiero wtedy, gdy na stronie jest diagram.
