@@ -174,8 +174,4 @@ pre:not([data-open]) {
 .code[data-fill] pre {
   max-height: 38rem;
 }
-
-.code[data-fill] pre:not([data-open]) {
-  max-height: 22rem;
-}
 </style>

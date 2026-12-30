@@ -359,6 +359,8 @@
     "back": "ホームに戻る"
   },
   "ui": {
+    "componentTab": "コンポーネント",
+    "codeTab": "コード",
     "copy": "コピー",
     "showAll": "コードをすべて表示",
     "showLess": "表示を減らす",

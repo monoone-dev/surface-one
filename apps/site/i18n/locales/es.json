@@ -359,6 +359,8 @@
     "back": "Volver al inicio"
   },
   "ui": {
+    "componentTab": "Componente",
+    "codeTab": "Código",
     "copy": "Copiar",
     "showAll": "Mostrar todo el código",
     "showLess": "Mostrar menos",

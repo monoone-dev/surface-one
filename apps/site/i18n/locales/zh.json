@@ -359,6 +359,8 @@
     "back": "返回首页"
   },
   "ui": {
+    "componentTab": "组件",
+    "codeTab": "代码",
     "copy": "复制",
     "showAll": "显示全部代码",
     "showLess": "收起",
