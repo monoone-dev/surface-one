@@ -101,12 +101,16 @@ test("the framework choice switches the code and survives a reload", async ({
   page,
 }) => {
   await open(page, "/components/popover/");
+  const code = page.getByRole("tab", { name: "Code", exact: true });
+  await code.click();
   await expect(page.getByText("popover.vue").first()).toBeVisible();
   await page.getByRole("button", { name: /^Framework/ }).click();
   await page.getByRole("menuitemradio", { name: "React / Next.js" }).click();
   await expect(page.getByText("popover.tsx").first()).toBeVisible();
   await audit(page);
   await page.reload();
+  await page.waitForLoadState("networkidle");
+  await code.click();
   await expect(page.getByText("popover.tsx").first()).toBeVisible();
 });
 
