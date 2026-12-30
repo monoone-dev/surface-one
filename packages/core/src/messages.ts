@@ -6,6 +6,8 @@ import {
   AGENT_STATUS_EN,
   MARKDOWN_TOOLBAR_LABELS_EN,
   type AgentState,
+  MARKDOWN_BLOCK_LABELS_EN,
+  type MarkdownBlockLabelKey,
   type MarkdownToolbarLabelKey,
   type TabStripStatus,
 } from "./angular";
@@ -354,6 +356,8 @@ export interface SoneMessages {
   readonly markdownEditorEmpty: string;
   /** Markdown editor: the heading the New section button inserts. */
   readonly markdownEditorSection: string;
+  /** Markdown editor (live): the block handles, the `/` list and the hints on empty lines, by key. */
+  readonly markdownBlocks: (key: MarkdownBlockLabelKey) => string;
   /** Markdown editor (live): a checked task box's accessible name (`markdownTask` names an open one). */
   readonly markdownTaskDone: string;
   /** A data table: the filter placeholder, the column menu, the select-all and row checkboxes, the selection count, the empty and loading rows. */
@@ -669,6 +673,7 @@ export const SONE_DEFAULT_MESSAGES: SoneMessages = {
   markdownEditorPreview: "Preview",
   markdownEditorEmpty: "Nothing to preview",
   markdownEditorSection: "New section",
+  markdownBlocks: (key) => MARKDOWN_BLOCK_LABELS_EN[key],
   markdownTaskDone: "Completed task",
   dataTableFilter: "Filter…",
   dataTableColumns: "Columns",

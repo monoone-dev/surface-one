@@ -25,6 +25,8 @@ Un blocco di codice è colorato in base al linguaggio scritto dopo il delimitato
 
 Con `live`, l'editor mostra il testo come verrà letto mentre scrivi. Richiede i pacchetti opzionali di CodeMirror. Per provarlo su un documento intero, apri il [modello di note](/templates/editor).
 
+Passa il puntatore su un blocco per vederne la maniglia: trascinala per spostare il blocco, oppure fai clic per duplicarlo, eliminarlo o spostarlo di una posizione. `Alt+↑` e `Alt+↓` spostano il blocco in cui si trova il cursore. Digita `/` su una riga vuota per inserire un titolo, un elenco, una tabella o un blocco di codice. Per disattivare tutto, imposta `blockTools` su `false`.
+
 - Titoli, punti elenco, caselle delle attività e citazioni restano disegnati quando arriva il cursore, quindi il testo non si sposta. Backspace all'inizio del testo toglie il marcatore e la freccia sinistra entra nel suo sorgente.
 - Grassetto, link e altri segni in linea mostrano il sorgente solo sotto il cursore, mai durante una selezione.
 - Fai clic su una cella di una tabella per modificarla sul posto. Tab va avanti e aggiunge una riga alla fine, Invio scende, Esc mostra il sorgente della tabella.

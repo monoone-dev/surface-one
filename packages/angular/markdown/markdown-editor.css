@@ -308,6 +308,123 @@
   color: var(--text-muted);
 }
 
+/* The block tools: a margin beside the text with `+` and the handle of the block under the
+   pointer. Only for a mouse: a touch has no hover to find them with. */
+.markdown-editor-live {
+  --markdown-editor-tools-w: calc(2 * var(--space-6));
+}
+@media (hover: hover) and (pointer: fine) {
+  .markdown-editor
+    .markdown-editor-live
+    .cm-editor[data-block-tools]
+    .cm-content {
+    padding-inline-start: calc(var(--markdown-editor-tools-w) + var(--space-2));
+  }
+}
+.markdown-editor-block-tools {
+  position: absolute;
+  inset-inline-start: var(--space-1);
+  z-index: var(--z-raised);
+  display: flex;
+  width: var(--markdown-editor-tools-w);
+  transform: translateY(-50%);
+}
+.markdown-editor-block-tools[hidden],
+.markdown-editor-block-tools > [hidden] {
+  display: none;
+}
+.markdown-editor-block-tools > button {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.markdown-editor-block-tools > button:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.markdown-editor-block-tools > button > svg {
+  width: var(--control-icon);
+  height: var(--control-icon);
+}
+.markdown-editor-block-tools > .markdown-editor-block-handle {
+  cursor: grab;
+  touch-action: none;
+}
+.markdown-editor-block-handle > svg {
+  stroke-width: 2.25;
+}
+.markdown-editor-live .cm-editor[data-block-dragging],
+.markdown-editor-live .cm-editor[data-block-dragging] * {
+  cursor: grabbing;
+}
+.markdown-editor-block-shade {
+  position: absolute;
+  inset-inline: var(--markdown-editor-tools-w) 0;
+  border-radius: var(--radius-sm);
+  background: var(--editor-selection);
+  opacity: var(--disabled-opacity);
+  pointer-events: none;
+}
+.markdown-editor-block-drop {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: var(--z-raised);
+  height: var(--focus-ring-width);
+  margin-top: calc(var(--focus-ring-width) / -2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  pointer-events: none;
+}
+.markdown-editor-block-ghost {
+  position: fixed;
+  inset: auto;
+  max-width: 20rem;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-overlay);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.markdown-editor-block-shade[hidden],
+.markdown-editor-block-drop[hidden],
+.markdown-editor-block-ghost[hidden] {
+  display: none;
+}
+.markdown-editor-blocks {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+/* What an empty line can become, drawn after the caret and never part of the text. */
+.markdown-editor-live .cm-md-hint::after {
+  content: attr(data-hint);
+  color: var(--text-muted);
+  font-style: normal;
+  pointer-events: none;
+}
+.markdown-editor-live .cm-md-hint-line {
+  position: relative;
+}
+.markdown-editor-live .cm-md-hint-line::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
 .markdown-editor-live .cm-md-h1,
 .markdown-editor-live .cm-md-h2,
 .markdown-editor-live .cm-md-h3,

@@ -26,6 +26,7 @@ import {
   markdownShortcutCommand,
   markdownToolbarEntries,
   markdownToolbarHint,
+  markdownBlockLabels,
   markdownToolbarLabels,
   createRovingGroup,
   toolbarButtons,
@@ -167,6 +168,8 @@ export interface SoneMarkdownEditorProps extends Omit<
   readonly textareaClass?: string;
   /** The live-preview editor (CodeMirror) instead of the textarea. */
   readonly live?: boolean;
+  /** With `live`: handles that move blocks, the `/` list and the hints on empty lines. */
+  readonly blockTools?: boolean;
   /** Resolves an image of the live editor (default: inline `data:` images only). */
   readonly imageSource?: MarkdownImageResolver | null;
   readonly shortcuts?: boolean;
@@ -276,6 +279,7 @@ export function SoneMarkdownEditor({
   invalid = false,
   textareaClass = "",
   live = false,
+  blockTools = true,
   imageSource = null,
   shortcuts = true,
   continueLists = true,
@@ -592,6 +596,10 @@ export function SoneMarkdownEditor({
   }, [toolbarPlacement, showHeader]);
 
   // ---- the live editor -------------------------------------------------------------------
+  const blockLabels = useMemo(
+    () => ({ toolbar: labels, blocks: markdownBlockLabels(m.markdownBlocks) }),
+    [labels, m.markdownBlocks],
+  );
   const liveConfig = useMemo(() => {
     const attributes: Record<string, string> = {
       id: `${id}-area`,
@@ -610,6 +618,7 @@ export function SoneMarkdownEditor({
       readOnly: readonly || isDisabled,
       attributes,
       imageSource,
+      blockTools: blockTools ? blockLabels : null,
     };
   }, [
     id,
@@ -623,6 +632,8 @@ export function SoneMarkdownEditor({
     readonly,
     placeholder,
     imageSource,
+    blockTools,
+    blockLabels,
   ]);
   const liveConfigRef = useRef(liveConfig);
   liveConfigRef.current = liveConfig;

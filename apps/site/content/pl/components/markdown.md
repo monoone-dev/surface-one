@@ -25,6 +25,8 @@ Blok kodu jest kolorowany według języka wpisanego po płotku (` ```ts `, ` ```
 
 Z opcją `live` edytor już podczas pisania pokazuje tekst tak, jak będzie wyglądał. Wymaga opcjonalnych pakietów CodeMirror. Aby wypróbować go na całym dokumencie, otwórz [szablon notatnika](/templates/editor).
 
+Najedź na blok, aby zobaczyć jego uchwyt: przeciągnij go, żeby przenieść blok, albo kliknij, żeby go zduplikować, usunąć lub przesunąć o jedno miejsce. `Alt+↑` i `Alt+↓` przenoszą blok z kursorem. Wpisz `/` w pustej linii, aby wstawić nagłówek, listę, tabelę lub blok kodu. Wszystko to wyłączysz, ustawiając `blockTools` na `false`.
+
 - Nagłówki, punktory, pola zadań i cytaty pozostają narysowane, gdy pojawia się przy nich kursor, więc tekst się nie przesuwa. Backspace na początku tekstu usuwa znacznik, a strzałka w lewo wchodzi w jego źródło.
 - Pogrubienia, linki i inne znaczniki w tekście pokazują źródło tylko pod kursorem, nigdy podczas zaznaczania.
 - Kliknij komórkę tabeli, aby edytować ją na miejscu. Tab przechodzi dalej i na końcu dodaje wiersz, Enter schodzi niżej, a Escape pokazuje źródło tabeli.

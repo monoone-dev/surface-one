@@ -25,6 +25,8 @@ Un bloque de código se colorea según el lenguaje escrito tras la valla (` ```t
 
 Con `live`, el editor muestra el texto tal como se leerá mientras escribes. Necesita los paquetes opcionales de CodeMirror. Para probarlo en un documento completo, abre la [plantilla de notas](/templates/editor).
 
+Pasa el puntero sobre un bloque para ver su asa: arrástrala para mover el bloque o haz clic en ella para duplicarlo, eliminarlo o moverlo un lugar. `Alt+↑` y `Alt+↓` mueven el bloque donde está el cursor. Escribe `/` en una línea vacía para insertar un título, una lista, una tabla o un bloque de código. Para desactivar todo esto, pon `blockTools` en `false`.
+
 - Los títulos, viñetas, casillas de tareas y citas siguen dibujados cuando llega el cursor, así que el texto no se mueve. Retroceso al principio del texto quita la marca y la flecha izquierda entra en su código fuente.
 - La negrita, los enlaces y las demás marcas en línea muestran su código fuente solo bajo el cursor, nunca mientras seleccionas.
 - Haz clic en una celda de una tabla para editarla en su sitio. Tab avanza y añade una fila al final, Intro baja y Escape muestra el código fuente de la tabla.

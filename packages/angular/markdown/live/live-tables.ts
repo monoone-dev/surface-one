@@ -693,8 +693,17 @@ export function enterTable(view: EditorView, direction: 1 | -1): boolean {
       ? line.number < view.state.doc.lines && line.to + 1
       : line.number > 1 && line.from - 1;
   if (beside === false) return false;
+  return focusTableAt(view, beside, direction);
+}
+
+/** Puts the caret in the first (or, going up, the last) row of the table at `pos`. */
+export function focusTableAt(
+  view: EditorView,
+  pos: number,
+  direction: 1 | -1 = 1,
+): boolean {
   let found = false;
-  view.state.field(tableDecorations).between(beside, beside, (from) => {
+  view.state.field(tableDecorations).between(pos, pos, (from) => {
     const wrap = [
       ...view.contentDOM.querySelectorAll<HTMLElement>(".cm-md-table"),
     ].find((el) => view.posAtDOM(el) === from);

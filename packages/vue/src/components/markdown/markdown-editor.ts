@@ -24,6 +24,7 @@ import {
   markdownShortcutCommand,
   markdownToolbarEntries,
   markdownToolbarHint,
+  markdownBlockLabels,
   markdownToolbarLabels,
   pasteAsMarkdown,
   shiftIndent,
@@ -192,6 +193,8 @@ export const SoneMarkdownEditor = defineComponent({
     textareaClass: { type: String, default: "" },
     /** The live-preview editor (CodeMirror) instead of the textarea. */
     live: { type: Boolean, default: false },
+    /** With `live`: handles that move blocks, the `/` list and the hints on empty lines. */
+    blockTools: { type: Boolean, default: true },
     /** Resolves an image of the live editor (default: inline `data:` images only). */
     imageSource: {
       type: Function as PropType<MarkdownImageResolver | null>,
@@ -469,6 +472,10 @@ export const SoneMarkdownEditor = defineComponent({
     onBeforeUnmount(stopDock);
 
     // ---- the live editor ---------------------------------------------------------------
+    const blockLabels = computed(() => ({
+      toolbar: labels.value,
+      blocks: markdownBlockLabels(messages.value.markdownBlocks),
+    }));
     const liveConfig = computed(() => {
       const attributes: Record<string, string> = {
         id: `${id}-area`,
@@ -489,6 +496,7 @@ export const SoneMarkdownEditor = defineComponent({
         readOnly: props.readonly || isDisabled.value,
         attributes,
         imageSource: props.imageSource,
+        blockTools: props.blockTools ? blockLabels.value : null,
       };
     });
     /** The live editor could not be loaded: the plain textarea takes over. */

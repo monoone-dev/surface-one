@@ -40,9 +40,12 @@ import {
   openLineAboveHeading,
   settleSelection,
 } from "./live-blocks";
+import { blockMenuKey } from "./live-block-menu";
+import { blockTools } from "./live-block-tools";
 import { closeFences, deleteEmptyFence, leaveLastFence } from "./live-fences";
 import { highlightSyntax } from "./live-highlight";
 import { liveReveal, syncRevealFocus } from "./live-reveal";
+import { type BlockToolLabels, ownPlaceholder } from "./live-slash";
 import {
   editTableCell,
   enterTable,
@@ -58,6 +61,8 @@ export interface LiveMarkdownConfig {
   readonly readOnly: boolean;
   readonly attributes: Record<string, string>;
   readonly imageSource: MarkdownImageResolver | null;
+  /** Names the block tools (the handles, the `/` list, the hints); `null` leaves them out. */
+  readonly blockTools: BlockToolLabels | null;
 }
 
 export interface LiveMarkdownOptions extends LiveMarkdownConfig {
@@ -86,6 +91,7 @@ export class LiveMarkdownSurface
   private readonly hint = new Compartment();
   private readonly attrs = new Compartment();
   private readonly images = new Compartment();
+  private readonly blocks = new Compartment();
   private readonly options: LiveMarkdownOptions;
   private config: LiveMarkdownConfig;
   readonly view: EditorView;
@@ -98,6 +104,7 @@ export class LiveMarkdownSurface
       readOnly: options.readOnly,
       attributes: options.attributes,
       imageSource: options.imageSource,
+      blockTools: options.blockTools,
     };
     this.view = new EditorView({
       parent,
@@ -168,11 +175,13 @@ export class LiveMarkdownSurface
         liveTables,
         this.images.of(imageExtension(this.config.imageSource)),
         this.editable.of(editableExtensions(this.config.readOnly)),
-        this.hint.of(placeholderText(this.config.placeholder)),
+        this.hint.of(hintExtensions(this.config.placeholder)),
+        this.blocks.of(blockExtensions(this.config)),
         this.attrs.of(this.contentAttributes(this.config.attributes)),
         Prec.highest(
           EditorView.domEventHandlers({
-            keydown: (event) => {
+            keydown: (event, view) => {
+              if (blockMenuKey(view, event)) return true;
               options.onKeydown(event);
               return event.defaultPrevented;
             },
@@ -334,7 +343,8 @@ export class LiveMarkdownSurface
     this.view.dispatch({
       effects: [
         this.editable.reconfigure(editableExtensions(config.readOnly)),
-        this.hint.reconfigure(placeholderText(config.placeholder)),
+        this.hint.reconfigure(hintExtensions(config.placeholder)),
+        this.blocks.reconfigure(blockExtensions(config)),
         this.attrs.reconfigure(this.contentAttributes(config.attributes)),
         ...(imagesChanged
           ? [this.images.reconfigure(imageExtension(config.imageSource))]
@@ -354,6 +364,14 @@ function isInside(view: EditorView, target: EventTarget | null): boolean {
 
 function imageExtension(source: MarkdownImageResolver | null) {
   return markdownImageSource.of(source ?? inlineDataImage);
+}
+
+function hintExtensions(placeholder: string) {
+  return [placeholderText(placeholder), ownPlaceholder.of(placeholder !== "")];
+}
+
+function blockExtensions(config: LiveMarkdownConfig) {
+  return blockTools(config.readOnly ? null : config.blockTools);
 }
 
 function editableExtensions(readOnly: boolean) {

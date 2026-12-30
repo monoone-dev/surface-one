@@ -52,6 +52,7 @@ import {
   continueList,
 } from "./markdown-commands";
 import {
+  type MarkdownBlockLabels,
   type MarkdownEditorAppearance,
   type MarkdownEditorMode,
   type MarkdownEditorToolbar,
@@ -123,6 +124,25 @@ const TOOLBAR_LABELS: MarkdownToolbarLabels = {
   indent: $localize`:Markdown formatting toolbar button:Increase indent`,
   outdent: $localize`:Markdown formatting toolbar button:Decrease indent`,
 };
+
+const BLOCK_LABELS: MarkdownBlockLabels = {
+  hint: $localize`:Hint on an empty line of the live markdown editor:Press / to insert blocks`,
+  hintList: $localize`:Hint in an empty list item of the live markdown editor:List`,
+  hintTask: $localize`:Hint in an empty task of the live markdown editor:To-do`,
+  hintQuote: $localize`:Hint in an empty quote of the live markdown editor:Empty quote`,
+  menu: $localize`:Name of the live markdown editor's list of blocks to insert:Blocks`,
+  text: $localize`:Block of the live markdown editor - a plain paragraph:Text`,
+  table: $localize`:Block of the live markdown editor:Table`,
+  divider: $localize`:Block of the live markdown editor - a horizontal rule:Divider`,
+  add: $localize`:Button beside a block of the live markdown editor:Add a block below`,
+  handle: $localize`:Button beside a block of the live markdown editor:Drag to move, click for actions`,
+  actions: $localize`:Name of the live markdown editor's menu of a block:Block actions`,
+  moveUp: $localize`:Action on a block of the live markdown editor:Move up`,
+  moveDown: $localize`:Action on a block of the live markdown editor:Move down`,
+  duplicate: $localize`:Action on a block of the live markdown editor:Duplicate`,
+  remove: $localize`:Action on a block of the live markdown editor:Delete`,
+};
+const BLOCK_TOOLS = { toolbar: TOOLBAR_LABELS, blocks: BLOCK_LABELS };
 
 type LiveMarkdownModule = typeof import("./live/live-markdown");
 
@@ -217,6 +237,8 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly textareaClass = input("");
   readonly live = input(false, { transform: booleanAttribute });
+  /** With `live`: handles that move blocks, the `/` list and the hints on empty lines. */
+  readonly blockTools = input(true, { transform: booleanAttribute });
   readonly imageSource = input<MarkdownImageResolver | null>(null);
 
   readonly shortcuts = input(true, { transform: booleanAttribute });
@@ -327,6 +349,7 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
       readOnly: this.readonly() || this.isDisabled(),
       attributes,
       imageSource: this.imageSource(),
+      blockTools: this.blockTools() ? BLOCK_TOOLS : null,
     };
   });
 

@@ -25,6 +25,8 @@ A code block is coloured by the language written after its fence (` ```ts `, ` `
 
 With `live`, the editor shows the text as it will read while you type. It needs the optional CodeMirror packages. To try it on a whole document, open the [notes template](/templates/editor).
 
+Point at a block to get its handle: drag it to move the block, or click it to duplicate, delete or move it one step. `Alt+↑` and `Alt+↓` move the block with the caret. Type `/` on an empty line to insert a heading, list, table or code block. Turn all of this off with `blockTools` set to `false`.
+
 - Headings, bullets, task boxes and quotes stay drawn when the caret arrives, so the text does not move. Backspace at the start of the text removes the marker, and the left arrow steps into its source.
 - Bold, links and other inline marks show their source only under the caret, never while you select.
 - Click a table cell to edit it in place. Tab moves on and adds a row at the end, Enter goes down, Escape shows the table's source.
