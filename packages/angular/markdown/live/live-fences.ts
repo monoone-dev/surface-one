@@ -64,25 +64,24 @@ export const closeFences = EditorView.inputHandler.of(
       return false;
     }
     const line = state.doc.lineAt(from);
-    const match = FENCE_LINE.exec(line.text);
-    if (
-      !match ||
-      match[2] !== "``" ||
-      from !== line.from + match[1].length + 2
-    ) {
-      return false;
-    }
+    const match = FENCE_LINE.exec(state.sliceDoc(line.from, from));
+    const rest = state.sliceDoc(from, line.to).trim();
+    if (match?.[2] !== "``" || rest.includes("`")) return false;
     if (inFence(state, from)) {
-      const closing = closingBelow(state, line, match[1]);
+      const closing = rest ? null : closingBelow(state, line, match[1]);
       if (!closing) return false;
       leaveBelow(view, closing, { from: line.from, to: closing.from });
       return true;
     }
+    // Text after the caret becomes the code.
+    const lines = [...(rest ? [rest] : []), FENCE]
+      .map((part) => state.lineBreak + continuation(match[1]) + part)
+      .join("");
     view.dispatch({
       changes: {
         from,
         to: line.to,
-        insert: `\`${state.lineBreak}${continuation(match[1])}${FENCE}`,
+        insert: `\`${lines}`,
       },
       selection: { anchor: from + 1 },
       scrollIntoView: true,
