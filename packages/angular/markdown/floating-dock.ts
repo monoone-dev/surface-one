@@ -64,8 +64,12 @@ export function trackFloatingDock(
   // included), so re-place on every scroll in the document, not only the region's.
   doc.addEventListener("scroll", place, { capture: true, passive: true });
   // An ancestor's enter animation moves the editor without resizing anything.
-  doc.addEventListener("animationend", place, true);
-  doc.addEventListener("transitionend", place, true);
+  // Never one of the dock's own: placing it would start the next, without end.
+  const settle = (event: Event) => {
+    if (event.target !== dock && event.target !== anchor) place();
+  };
+  doc.addEventListener("animationend", settle, true);
+  doc.addEventListener("transitionend", settle, true);
   return {
     get clearance() {
       return clearance;
@@ -75,8 +79,8 @@ export function trackFloatingDock(
       observer.disconnect();
       view.removeEventListener("resize", place);
       doc.removeEventListener("scroll", place, { capture: true });
-      doc.removeEventListener("animationend", place, true);
-      doc.removeEventListener("transitionend", place, true);
+      doc.removeEventListener("animationend", settle, true);
+      doc.removeEventListener("transitionend", settle, true);
     },
   };
 }
