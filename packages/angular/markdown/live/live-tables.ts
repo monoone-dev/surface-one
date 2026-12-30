@@ -23,7 +23,7 @@ type Align = "left" | "center" | "right" | null;
 type InlinePiece =
   | string
   | {
-      readonly tag: "strong" | "em" | "del" | "code" | "link";
+      readonly tag: "strong" | "em" | "del" | "mark" | "code" | "link";
       readonly children: readonly InlinePiece[];
     };
 
@@ -53,6 +53,7 @@ const ROW_ESTIMATE = 44;
 const SKIPPED_INLINE = new Set([
   "EmphasisMark",
   "StrikethroughMark",
+  "HighlightMark",
   "CodeMark",
   "LinkMark",
   "URL",
@@ -63,11 +64,13 @@ const INLINE_TAGS = {
   StrongEmphasis: "strong",
   Emphasis: "em",
   Strikethrough: "del",
+  Highlight: "mark",
 } as const;
 const CELL_TAGS = {
   strong: "strong",
   em: "em",
   del: "del",
+  mark: "mark",
   code: "code",
   link: "span",
 } as const;
@@ -713,6 +716,9 @@ function appendInline(parent: HTMLElement, pieces: readonly InlinePiece[]) {
     const el = document.createElement(CELL_TAGS[piece.tag]);
     if (piece.tag === "link") {
       el.className = "cm-md-link";
+    }
+    if (piece.tag === "mark") {
+      el.className = "cm-md-highlight";
     }
     appendInline(el, piece.children);
     parent.append(el);
