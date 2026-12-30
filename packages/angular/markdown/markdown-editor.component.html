@@ -157,7 +157,7 @@
       [attr.role]="showTabs() ? 'tabpanel' : null"
       [attr.aria-labelledby]="showTabs() ? id + '-tab-edit' : null"
     >
-      @if (live()) {
+      @if (live() && !liveFailed()) {
         <div
           #liveHost
           class="markdown-editor-live"

@@ -84,13 +84,17 @@ function loadLiveMarkdown(): Promise<LiveModule> {
       liveModule = module;
       return module;
     },
+    (error: unknown) => {
+      liveModuleLoading = null;
+      throw error;
+    },
   );
   return liveModuleLoading;
 }
 
 /** Starts loading the live editor (CodeMirror) ahead of a `live` editor's first mount. */
 export function preloadLiveMarkdown(): void {
-  void loadLiveMarkdown();
+  loadLiveMarkdown().catch(() => undefined);
 }
 
 /** What a markdown editor's `handleRef` exposes. */
@@ -636,9 +640,12 @@ export function SoneMarkdownEditor({
   const contentClassRef = useRef(contentClass);
   contentClassRef.current = contentClass;
 
-  const showLive = live && showEdit;
+  /** The live editor could not be loaded: the plain textarea takes over. */
+  const [liveFailed, setLiveFailed] = useState(false);
+  const showLive = live && showEdit && !liveFailed;
   useEffect(() => {
-    if (live) void loadLiveMarkdown();
+    setLiveFailed(false);
+    if (live) preloadLiveMarkdown();
   }, [live]);
   useEffect(() => {
     const el = liveHost.current;
@@ -668,7 +675,12 @@ export function SoneMarkdownEditor({
       setLiveReady((n) => n + 1);
     };
     if (liveModule) create(liveModule);
-    else void loadLiveMarkdown().then(create);
+    else
+      loadLiveMarkdown().then(create, (error: unknown) => {
+        if (cancelled) return;
+        console.error("SurfaceOne: the live editor did not load.", error);
+        setLiveFailed(true);
+      });
     return () => {
       cancelled = true;
       created?.destroy();
@@ -796,7 +808,7 @@ export function SoneMarkdownEditor({
       role={showTabs ? "tabpanel" : undefined}
       aria-labelledby={showTabs ? `${id}-tab-edit` : undefined}
     >
-      {live ? (
+      {live && !liveFailed ? (
         <div
           ref={liveHost}
           className="markdown-editor-live"

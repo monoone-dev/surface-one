@@ -132,14 +132,20 @@ let liveModule: LiveMarkdownModule | null = null;
 let liveModuleLoading: Promise<LiveMarkdownModule> | null = null;
 
 export function preloadLiveMarkdown(): void {
-  void loadLiveMarkdown();
+  loadLiveMarkdown().catch(() => undefined);
 }
 
 function loadLiveMarkdown(): Promise<LiveMarkdownModule> {
-  liveModuleLoading ??= import("./live/live-markdown").then((module) => {
-    liveModule = module;
-    return module;
-  });
+  liveModuleLoading ??= import("./live/live-markdown").then(
+    (module) => {
+      liveModule = module;
+      return module;
+    },
+    (error: unknown) => {
+      liveModuleLoading = null;
+      throw error;
+    },
+  );
   return liveModuleLoading;
 }
 
@@ -244,9 +250,13 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
     },
   );
 
+  /** The live editor could not be loaded: the plain textarea takes over. */
+  protected readonly liveFailed = signal(false);
+
   private readonly _preloadLive = effect(() => {
+    this.liveFailed.set(false);
     if (this.live() && this.browser) {
-      void loadLiveMarkdown();
+      preloadLiveMarkdown();
     }
   });
 
@@ -283,7 +293,11 @@ export class SoneMarkdownEditorComponent extends SoneValueAccessor<string> {
     if (liveModule) {
       mount(liveModule);
     } else {
-      void loadLiveMarkdown().then(mount);
+      loadLiveMarkdown().then(mount, (error: unknown) => {
+        if (cancelled) return;
+        console.error("SurfaceOne: the live editor did not load.", error);
+        this.liveFailed.set(true);
+      });
     }
     onCleanup(() => {
       cancelled = true;

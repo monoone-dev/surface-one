@@ -80,13 +80,17 @@ function loadLiveMarkdown(): Promise<LiveModule> {
       liveModule = module;
       return module;
     },
+    (error: unknown) => {
+      liveModuleLoading = null;
+      throw error;
+    },
   );
   return liveModuleLoading;
 }
 
 /** Starts loading the live editor (CodeMirror) ahead of a `live` editor's first mount. */
 export function preloadLiveMarkdown(): void {
-  void loadLiveMarkdown();
+  loadLiveMarkdown().catch(() => undefined);
 }
 
 /** What a `SoneMarkdownEditor` template ref exposes. */
@@ -487,6 +491,8 @@ export const SoneMarkdownEditor = defineComponent({
         imageSource: props.imageSource,
       };
     });
+    /** The live editor could not be loaded: the plain textarea takes over. */
+    const liveFailed = ref(false);
     let unmountLive: (() => void) | null = null;
     const mountLive = (el: HTMLElement | null): void => {
       unmountLive?.();
@@ -520,7 +526,12 @@ export const SoneMarkdownEditor = defineComponent({
         liveSurface.value = created;
       };
       if (liveModule) create(liveModule);
-      else void loadLiveMarkdown().then(create);
+      else
+        loadLiveMarkdown().then(create, (error: unknown) => {
+          if (cancelled) return;
+          console.error("SurfaceOne: the live editor did not load.", error);
+          liveFailed.value = true;
+        });
       unmountLive = () => {
         cancelled = true;
         created?.destroy();
@@ -532,7 +543,8 @@ export const SoneMarkdownEditor = defineComponent({
       watch(
         () => props.live,
         (live) => {
-          if (live) void loadLiveMarkdown();
+          liveFailed.value = false;
+          if (live) preloadLiveMarkdown();
         },
         { immediate: true },
       );
@@ -712,7 +724,7 @@ export const SoneMarkdownEditor = defineComponent({
               "aria-labelledby": showTabs.value ? `${id}-tab-edit` : undefined,
             },
             [
-              props.live
+              props.live && !liveFailed.value
                 ? h("div", {
                     ref: liveHost,
                     class: "markdown-editor-live",
