@@ -465,6 +465,37 @@ export function toggleCodeBlock(state: EditorState): EditorState {
   };
 }
 
+/** The quotes, list markers and indentation before a code fence, the fence, and its info. */
+const CODE_FENCE =
+  /^((?:[ \t]|>|[-*+][ \t]|\d{1,9}[.)][ \t])*)(`{3,}|~{3,})(.*)$/;
+
+/**
+ * What a new line starts with when the line at `lineStart` opens or belongs to a code block:
+ * the block's own indentation or quotes, plus the line's. `null` outside code.
+ */
+function codeLineLead(
+  value: string,
+  lineStart: number,
+  line: string,
+): string | null {
+  let open: { readonly fence: string; readonly lead: string } | null = null;
+  for (const text of [...value.slice(0, lineStart).split("\n"), line]) {
+    const match = CODE_FENCE.exec(text);
+    if (!match) continue;
+    const [, prefix, fence, info] = match;
+    if (open) {
+      if (fence.startsWith(open.fence) && info.trim() === "") open = null;
+    } else if (fence[0] === "~" || !info.includes("`")) {
+      open = { fence, lead: prefix.replace(/[^>\t]/g, " ") };
+    }
+  }
+  if (!open) return null;
+  if (CODE_FENCE.exec(line)?.[2] === open.fence) return open.lead;
+  return line.startsWith(open.lead)
+    ? open.lead + (/^[ \t]*/.exec(line.slice(open.lead.length))?.[0] ?? "")
+    : "";
+}
+
 /**
  * @deprecated Internal helper of `sone-markdown` / `sone-markdown-editor`, not part of the
  * supported API; it will stop being exported in a major release.
@@ -478,6 +509,13 @@ export function continueList(state: EditorState): EditorState | null {
   const lineEndIdx = value.indexOf("\n", selectionStart);
   const lineEnd = lineEndIdx === -1 ? value.length : lineEndIdx;
   const line = value.slice(lineStart, lineEnd);
+  // Code is not a list, even when a line of it starts with a dash.
+  const lead = codeLineLead(value, lineStart, line);
+  if (lead !== null) {
+    return lead && selectionStart >= lineStart + lead.length
+      ? insertAt(value, selectionStart, "\n" + lead)
+      : null;
+  }
   const indent = INDENT.exec(line)?.[0] ?? "";
   const body = line.slice(indent.length);
 

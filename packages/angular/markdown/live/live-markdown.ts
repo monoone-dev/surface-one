@@ -40,6 +40,7 @@ import {
   openLineAboveHeading,
   settleSelection,
 } from "./live-blocks";
+import { closeFences, deleteEmptyFence, leaveLastFence } from "./live-fences";
 import { highlightSyntax } from "./live-highlight";
 import { liveReveal, syncRevealFocus } from "./live-reveal";
 import {
@@ -132,10 +133,14 @@ export class LiveMarkdownSurface
             {
               key: "Backspace",
               run: (view) =>
+                deleteEmptyFence(view) ||
                 deleteBlockMarker(view, () => options.onIndent?.(-1) ?? false),
             },
             { key: "Enter", run: openLineAboveHeading },
-            { key: "ArrowDown", run: (view) => enterTable(view, 1) },
+            {
+              key: "ArrowDown",
+              run: (view) => leaveLastFence(view) || enterTable(view, 1),
+            },
             { key: "ArrowUp", run: (view) => enterTable(view, -1) },
           ]),
         ),
@@ -158,6 +163,7 @@ export class LiveMarkdownSurface
         options.labels ? markdownTaskLabels.of(options.labels) : [],
         liveReveal,
         settleSelection,
+        closeFences,
         livePreview,
         liveTables,
         this.images.of(imageExtension(this.config.imageSource)),
